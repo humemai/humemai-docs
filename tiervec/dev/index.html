@@ -1451,7 +1451,7 @@
 <ul>
 <li><strong>Exact tail.</strong> Recent writes sit in a bounded buffer that is scanned exactly, so a write is visible to the next query without waiting for an index build.</li>
 <li><strong>Sealed segments.</strong> Older vectors live in immutable HNSW graph segments. Below a size threshold no graph is built and every search is an exact scan. Segments are merged in the background and swapped in atomically.</li>
-<li><strong>Tombstones with a version floor</strong> handle deletes and updates, including ids that a database reuses after a delete.</li>
+<li><strong>Tombstones that carry a version</strong> handle deletes and updates, including ids that a database reuses after a delete. A search reads one version of the index and never waits for a write.</li>
 <li><strong>Scalar twins of every kernel</strong> (flat, IVF, and graph), chosen once per JVM, so every index, the graph tier and the tiered index included, also runs without the Vector API module.</li>
 <li><strong>Pure Java</strong>, no native dependencies. It also builds into a GraalVM native image, where every kernel except hamming (fp32, int8, SQ8, and block) uses the Vector API too (see <a href="#native-image">Native image</a>).</li>
 </ul>
@@ -1519,7 +1519,7 @@
 <li>Graph search is approximate. At the default <code>ef</code> (100), a query equal to an inserted vector is missed at about 1.2e-4 to 4.0e-4 per probe at 100,000 to 200,000 vectors, and the rate rises with the size of the index. A search at <code>ef</code> 1000 found 1,254 of the 1,260 misses that were diagnosed. The hardware of this measurement is not recorded. (<a href="STATUS/#graph-self-search-recall">details</a>)</li>
 <li>A filtered search with a small allowed share (about 0.01) spends most of its cost on a walk that falls back to an exact scan. The opt-in <code>filterScanBelow</code> skips the walk, it is off by default, a filter that says how many ids it allows (<code>SizedIdFilter</code>) is scanned exactly when it allows at most <code>ef</code>, and the range of shares where a scan pays is not measured yet (<a href="https://github.com/humemai/tiervec/issues/12">#12</a>, <a href="DESIGN/#graph-index">docs/DESIGN.md</a>).</li>
 <li>Only <code>checkpoint</code> writes to disk: what was applied after the last one is replayed by the host. Every <code>checkpoint</code> writes the whole tail again. <code>open</code> copies the files into heap memory by default. With <code>Config.withVectorStorage(TieredIndex.VectorStorage.MAPPED)</code> it leaves the fp32 vectors in the mapped files, which saves heap and usually makes fp32 searches slower; everything else stays on the heap (<a href="SEGMENT-FORMAT/#mapped-vectors">docs/SEGMENT-FORMAT.md</a>).</li>
-<li>A search that meets a batch waits for it, and a stream of batches that follow each other faster than one scan takes can starve a search (<a href="STATUS/#atomic-batches">docs/STATUS.md</a>).</li>
+<li>A search answers from the state of the index when it started and keeps that state in memory until it returns, so a long search holds on to segments that a merge has replaced meanwhile (<a href="DESIGN/#batches">docs/DESIGN.md</a>). There is no search at an older state that the caller chooses.</li>
 <li>In a native image a result can differ from the JVM by rounding. AVX-512 and SVE are not used (<a href="https://github.com/humemai/tiervec/issues/52">#52</a>).</li>
 </ul>
 <h2 id="build-and-test">Build and test<a class="headerlink" href="#build-and-test" title="Permanent link">&para;</a></h2>
