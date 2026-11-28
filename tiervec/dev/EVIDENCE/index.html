@@ -952,6 +952,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#16-merge-by-insertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #16, merge by insertion
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#106-generated-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1453,6 +1464,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#16-merge-by-insertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #16, merge by insertion
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#106-generated-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1778,6 +1800,42 @@
 <td><a href="https://github.com/humemai/tiervec/issues/106">#106</a>, real embeddings</td>
 <td>DBpedia entities, OpenAI embeddings cut to 768 dimensions, 100,000 and 999,000 vectors</td>
 <td><a href="https://github.com/humemai/tiervec/tree/main/results/106/real"><code>results/106/real/</code></a></td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/16">#16</a>, merge by insertion</td>
+<td>the same real embeddings, 100,000 base rows and 10 generations of writes</td>
+<td><a href="https://github.com/humemai/tiervec/tree/main/results/16"><code>results/16/</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="16-merge-by-insertion">#16, merge by insertion<a class="headerlink" href="#16-merge-by-insertion" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Can <code>MergeMode.INSERT</code> replace <code>MergeMode.REBUILD</code> as the default?</td>
+</tr>
+<tr>
+<td>Claims</td>
+<td>At 100,000 base rows, <code>INSERT</code> misses the search latency bound in both cells with deletes, so <code>REBUILD</code> stays the default. Its recall stayed within the bound in all four cells, and its merges took much less time with 10% added per generation. The figures are in <a href="../BENCHMARKS/#the-study-at-100000-rows">BENCHMARKS.md</a>.</td>
+</tr>
+<tr>
+<td>Does not claim</td>
+<td>Nothing about 999,000 rows (that stage did not run), longer churn than 10 generations, other <code>alpha</code> values, more than one search thread, or other hardware.</td>
+</tr>
+<tr>
+<td>Pin</td>
+<td>Commit <a href="https://github.com/humemai/tiervec/commit/96f56d9c08a6c6e3c92446ca2e28e4f35123f1ce"><code>96f56d9</code></a>, JDK 25. The <a href="https://github.com/humemai/tiervec/issues/16#issuecomment-7211257104">rules, pins, and checksums</a> were written before the first run.</td>
+</tr>
+<tr>
+<td>Command and tables</td>
+<td><a href="https://github.com/humemai/tiervec/blob/main/results/16/README.md"><code>results/16/README.md</code></a>. The tables come from <code>report.py</code> in that folder, not from <code>evidence_tables.py</code>.</td>
 </tr>
 </tbody>
 </table>
