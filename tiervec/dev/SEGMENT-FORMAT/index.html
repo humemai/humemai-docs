@@ -2286,7 +2286,7 @@
 </tr>
 </tbody>
 </table>
-<p>"Every change" is the fast tests of a pull request. "Slow runs" is a push to <code>main</code>, the daily run, and a pull request with the label <code>ci:slow</code>. None of these tests cuts the power. With the default heap reader no file is mapped while a merge replaces it; what the mapped reader changes, on Windows above all, is in <a href="#mapped-vectors">Mapped vectors</a>.</p>
+<p>"Every change" is the fast tests of a pull request. "Slow runs" is a push to <code>main</code> that changes the library or its tests, the daily run, and a pull request with the label <code>ci:slow</code>. None of these tests cuts the power. With the default heap reader no file is mapped while a merge replaces it; what the mapped reader changes, on Windows above all, is in <a href="#mapped-vectors">Mapped vectors</a>.</p>
 <h3 id="what-a-crash-leaves-behind">What a crash leaves behind<a class="headerlink" href="#what-a-crash-leaves-behind" title="Permanent link">&para;</a></h3>
 <p>The table is for a process kill (the page cache survives). A crash after a step leaves:</p>
 <table>

@@ -1553,7 +1553,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mvn -B -ntp verify -Ppr       # the fast tests of an ordinary pull request (without the tag "postmerge")
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mvn -B -ntp verify -Pslow     # the long concurrency and stress tests (tag "slow")
 </code></pre></div>
-<p>The fast tests run on every pull request, on JDK 21 and 25. An ordinary pull request leaves out the few of them that carry the tag <code>postmerge</code>. The slow tests take about 40 minutes per JDK, so they do not run on an ordinary pull request either: see <a href="#what-ci-runs-and-when">What CI runs, and when</a>. You do not have to run them on your own machine.</p>
+<p>The fast tests run on every pull request that changes a file they read, on JDK 21 and 25. An ordinary pull request leaves out the few of them that carry the tag <code>postmerge</code>. The slow tests take about 40 minutes per JDK, so they do not run on an ordinary pull request either: see <a href="#what-ci-runs-and-when">What CI runs, and when</a>. You do not have to run them on your own machine.</p>
 <h3 id="build-the-documentation">Build the documentation<a class="headerlink" href="#build-the-documentation" title="Permanent link">&para;</a></h3>
 <p>The site at <a href="https://docs.humem.ai/tiervec/dev/">https://docs.humem.ai/tiervec/dev/</a> is built with MkDocs Material from the README, the other Markdown files in the repository root, and <code>docs/</code>. The hook <code>docs-site/hooks.py</code> turns the root files into pages and rewrites relative links: a link to another page stays a link to that page, and a link to any other file in the repository becomes a link to it on GitHub. The design system in <code>docs/brand</code> is a vendored copy. Do not edit it: change it in <a href="https://github.com/humemai/design-system">humemai/design-system</a> and vendor it again. <code>bash docs/brand/verify.sh</code> checks the copy. To build the site as the check does:</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv run --no-project --python 3.12 --with-requirements docs-site/requirements.txt mkdocs build --strict
@@ -1580,6 +1580,7 @@
 <li><code>docs build (strict)</code></li>
 </ul>
 <p>The other jobs (the benchmark smoke, and the arm64 and native image jobs where they run) are not required. A failure there is read like any other failure.</p>
+<p>A fast test check shows as skipped when the pull request changes no file the fast tests read. A skipped check is not a failure, and it is not a pass either: no test ran.</p>
 <h3 id="what-ci-runs-and-when">What CI runs, and when<a class="headerlink" href="#what-ci-runs-and-when" title="Permanent link">&para;</a></h3>
 <p>The checks of an ordinary pull request should end in about 10 minutes, counted from the creation of the runs to the end of the last job, and never take more than 15 (<a href="https://github.com/humemai/tiervec/issues/154">#154</a>). A test or a job that would make them longer runs on <code>main</code> after the merge, on a schedule, or on request instead.</p>
 <table>
@@ -1592,7 +1593,7 @@
 <tbody>
 <tr>
 <td>Every pull request</td>
-<td>The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, the benchmark smoke, the documentation build and the workflow check. The Maven Central dry run and the measurement workflows start only when the files they cover change.</td>
+<td>The documentation build and the workflow check. The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, and the benchmark smoke, each when the pull request changes a file it reads (below). The Maven Central dry run and the measurement workflows start only when the files they cover change.</td>
 </tr>
 <tr>
 <td>A pull request that changes <code>src/smoke</code>, <code>META-INF/native-image</code>, <code>Kern.java</code>, <code>Kernels.java</code>, <code>NKernels.java</code> or <code>native-image.yml</code></td>
@@ -1607,8 +1608,8 @@
 <td>The same, the slow tests on JDK 21 and 25 (about 40 minutes each), and the two slow crash tests on Windows x64.</td>
 </tr>
 <tr>
-<td>Every push to <code>main</code></td>
-<td>The jobs of every pull request with all fast tests, the arm64 fast tests and the slow tests. The native image jobs run when the push changes <code>src/main</code>, <code>src/smoke</code> or their workflow file.</td>
+<td>A push to <code>main</code></td>
+<td>The documentation build and the workflow check. Every job of <code>ci.yml</code> (all fast tests, the arm64 fast tests, the benchmark smoke), unless the push changes only text or the results of past runs. The slow tests when it changes <code>src/main</code>, <code>src/test</code>, <code>pom.xml</code> or <code>slow-tests.yml</code>. The native image jobs when it changes <code>src/main</code>, <code>src/smoke</code> or their workflow file.</td>
 </tr>
 <tr>
 <td>Every day at 19:17 UTC</td>
@@ -1616,6 +1617,14 @@
 </tr>
 </tbody>
 </table>
+<p>The organization can run a limited number of jobs at once, so a job runs only when it can say something new (<a href="https://github.com/humemai/tiervec/issues/205">#205</a>). On a pull request the job <code>changed files</code> of <code>ci.yml</code> decides:</p>
+<ul>
+<li>Neither the fast tests nor the benchmark smoke read text (<code>docs/</code>, <code>docs-site/</code>, the Markdown files in the root), <code>research/</code>, <code>results/</code>, <code>src/smoke/</code>, or the other workflows. The one exception is <code>docs/API.md</code>, which a fast test reads.</li>
+<li>The benchmark smoke alone reads <code>src/bench/</code>, <code>scripts/</code> and <code>.github/scripts/</code>. The fast tests alone read <code>src/test/</code>.</li>
+<li>Every other file, <code>src/main/</code>, <code>pom.xml</code> and <code>ci.yml</code> included, runs both. So does a pull request from a <code>release/</code> branch, and a failure of the job <code>changed files</code>.</li>
+</ul>
+<p>When you add a test or a benchmark step that reads a file from one of the places a job does not read, change the rules in <code>ci.yml</code> in the same pull request.</p>
+<p>Slow tests of pushes to <code>main</code> run one at a time. A run in progress is never cancelled; the newest push waits for it and replaces an older push that was still waiting, which then shows as cancelled. A release commit (message starting with <code>Release</code>) has a run of its own.</p>
 <p>The tag <code>postmerge</code> is for a test of the fast set that takes long and that a pull request can merge without, because a cheaper run of the same check stays in the pull request. Today these are three of the four runs of <code>RidReuseTest</code>, about a minute each on a runner; the fourth runs on every pull request. To run all fast tests on a branch before the merge, use <code>gh workflow run ci.yml --ref &lt;branch&gt;</code> (it needs write access). On Linux the label <code>ci:slow</code> covers the same ground: <code>RidReuseLongTest</code> has those configurations and seeds, with every case of the probe.</p>
 <p>To ask for the slow tests on a pull request, add the label <code>ci:slow</code>. If you cannot set labels, ask for it in the pull request and the maintainer adds it. The slow tests start when the label is added and run again on every later push to that pull request. Ask for them when a change touches what they cover: concurrent readers and writers, seals and merges, record-id reuse, or the batch paths. On a pull request without the label, the slow tests show as one skipped check, which is not a failure.</p>
 <p>The slow tests also run by hand on any branch: <code>gh workflow run slow-tests.yml --ref &lt;branch&gt;</code>.</p>
