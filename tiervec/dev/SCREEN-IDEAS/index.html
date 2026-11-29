@@ -1008,6 +1008,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-repair-of-s12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The repair of S12
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1117,6 +1128,28 @@
     <span class="md-ellipsis">
       
         S9 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-rows-lose-all-ways-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why rows lose all ways in
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s12-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S12 results
       
     </span>
   </a>
@@ -1521,6 +1554,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-repair-of-s12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The repair of S12
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1630,6 +1674,28 @@
     <span class="md-ellipsis">
       
         S9 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-rows-lose-all-ways-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why rows lose all ways in
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s12-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S12 results
       
     </span>
   </a>
@@ -1935,11 +2001,29 @@
 <td>The bar of S6 for the live graph, at <code>alpha</code> 1.2. On <code>a10k</code> with <code>--turnover 15 --checkpoints 15</code>, with each of the seeds 1, 2, and 3: for <code>graph-a12</code> against <code>rebuild</code>, <code>recallChurnMean</code> is at least the control's minus 0.005 and <code>recallFinal</code> at least the control's minus 0.01; and <code>unreached</code> of <code>graph-a12</code> in <code>graph.tsv</code> is at most 10 at every checkpoint. The insert merge is not judged, because the long churn runs it at the default <code>alpha</code> only</td>
 <td>failed: <code>graph-a12</code> missed the bound on unreached rows with every seed (up to 9,213 rows), and the mean-recall bound with seed 3 (0.0060 below <code>rebuild</code>); the final-recall bound held (<a href="#s9-results">results</a>)</td>
 </tr>
+<tr>
+<td>S12</td>
+<td>Keep a spanning tree of layer 0 (<code>keepReachable</code>, new, off by default), for the <a href="#why-rows-lose-all-ways-in">measured causes</a>: <a href="#the-repair-of-s12">the repair</a>. <a href="https://arxiv.org/abs/1707.00143">NSG</a> spans its graph once after the build and links the nodes that the tree misses to their approximate nearest neighbors (section 3.5, step iv). Lucene 10.6.0 has a pass that connects the components of a finished graph and does not call it, as too expensive by the comment in <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/util/hnsw/HnswGraphBuilder.java"><code>HnswGraphBuilder</code></a>. <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
+<td>The tree forbids or repairs each measured cause (removed rows, dropped edges, a moved entry), so no live row is unreached at any checkpoint, and recall stays within the bounds of S6</td>
+<td>The bar of S6 with the repair on. On <code>a10k</code> with <code>--turnover 15 --checkpoints 15</code>, with each of the seeds 1, 2, and 3: for <code>graph-a10-tree</code> against <code>rebuild</code>, and for <code>tier-m1-insert-tree</code> against <code>tier-m1</code>, <code>recallChurnMean</code> is at least the control's minus 0.005 and <code>recallFinal</code> at least the control's minus 0.01; <code>unreached</code> of <code>graph-a10-tree</code> and of <code>tier-m1-insert-tree</code> in <code>graph.tsv</code> is at most 10 at every checkpoint; and no run has a failing violation. The controls run without the repair</td>
+<td>failed: no checkpoint had an unreached row, but the mean-recall bound was missed with the seeds 2 and 3 by <code>graph-a10-tree</code> (0.0062 and 0.0066 below <code>rebuild</code>) and with seed 3 by <code>tier-m1-insert-tree</code> (0.0055 below <code>tier-m1</code>); the final-recall bounds held (<a href="#s12-results">results</a>); not merged</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
 <p><code>--turnover 15 --checkpoints 15</code> on <code>a10k</code>: 150 rounds, each retiring a tenth of the rows, with a checkpoint every 10 rounds, on the data and the write mix of the screen. The rows that arrive come from one cluster after another, so the distribution goes around the 8 clusters many times. The control of the live graph is the arm <code>rebuild</code>, a new graph from the live rows at every checkpoint; the control of the insert merge is <code>tier-m1</code>, whose every merge rebuilds the same layout. The variants are <code>graph-a10</code>, <code>graph-a12</code>, <code>rebuild</code>, <code>tier-m1</code>, and <code>tier-m1-insert</code>. The bars of S4, S5, and S6 were written on 2026-11-28, before any run of them. The bar of S9 was written on 2026-11-28, after the runs of S4 and S6 and before any long churn with two passes.</p>
 <p>The bars of S1 and S2 were changed on 2026-11-28, before their first run on <code>a10k</code>. They named <code>recallLowest</code> (see <a href="#the-data-of-the-screen">above</a>), one seed, and for S2 the default tier. At the default <code>maxSegments</code> of 8 the count rule merges the smallest segments, so by the code the largest one, which <code>MergeMode.INSERT</code> needs, is not among them under churn. S2 is so judged with <code>maxSegments</code> 1, where every merge takes the largest segment; <code>tier</code> and <code>tier-insert</code> still run, to show what the default layout does.</p>
+<h3 id="the-repair-of-s12">The repair of S12<a class="headerlink" href="#the-repair-of-s12" title="Permanent link">&para;</a></h3>
+<p>The bar of S12 was written on 2026-11-29, after the <a href="#why-rows-lose-all-ways-in">connectivity trace</a> and before the code of the repair or any run with it. The variants are those of the long churn without <code>graph-a12</code>, with <code>graph-a10-tree</code> (<code>graph graph.alpha=1.0 reachable=true</code>) and <code>tier-m1-insert-tree</code> (<code>tier maxSegments=1 mergeMode=INSERT reachable=true</code>). <code>graph-a10</code> and <code>tier-m1-insert</code> run beside them and are reported, as are the distance computations per search and per written row, which have no bar. The setting <code>reachable</code> exists on commit <code>c3b638c</code> only: the idea <a href="#s12-results">failed</a>, and the code was not merged.</p>
+<p><code>reachable=true</code>, in detail. Every live row but the entry has a parent, a row that lists it on layer 0, and following parents leads to the entry.</p>
+<ul>
+<li>A list that is pruned keeps every row whose parent is its owner, in place of another entry, or beside them when all its entries are such rows. A repair that forces an edge into a full list does not replace such a row either.</li>
+<li>A new row takes as its parent the neighbor with the fewest children among those that list it. When none lists it, the nearest one is made to list it.</li>
+<li>When a new row of a higher level becomes the entry, it is made to list the old entry and becomes its parent.</li>
+<li>Deleted rows keep their lists and are walked until <code>consolidate()</code> removes them, so the tree holds between two calls.</li>
+<li><code>consolidate()</code> builds the tree again after its repairs, breadth first from the entry, each row taking at most 2 children in a first pass and any number in a second. Then it takes every live row that the tree does not reach, searches layer 0 from the entry with the vector of the row (beam 64), makes the nearest row found list it, and grows the tree on from it. One link so brings back a whole cut part.</li>
+<li>A graph that is sealed has been through <code>consolidate()</code>. A graph that is made from a sealed one builds its tree before its first change.</li>
+</ul>
 <h3 id="the-filter-screen">The filter screen<a class="headerlink" href="#the-filter-screen" title="Permanent link">&para;</a></h3>
 <p>The screen of S7 and S8. It replays no runbook: the program <code>FilterScreen</code> (in <code>src/bench/java</code>) builds one graph and searches it with filters. <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=filtered-walk</code> runs it once for each of the seeds 1, 2, and 3. The cells, the arms, and the bars were written on 2026-11-28, before the program or any run of it existed.</p>
 <p><strong>Data and graph.</strong> 100,000 rows of 768 dimensions, cosine, drawn as the screen draws them (8 clusters, noise of length 0.8 in every dimension), except that each row takes one of all 8 clusters at random (the load of a runbook fills half of them). A query is a new row of a random cluster. No row is deleted. One <code>GraphIndex</code> with the default parameters (<code>M</code> 16, <code>efConstruction</code> 200, <code>alpha</code> 1.0, fp32) is built on one thread and sealed, so it is a <code>SealedGraph</code>, what a tier searches as a segment. All arms search that one graph with <code>k</code> 10 and <code>ef</code> 100, and the same 500 queries are used in every cell.</p>
@@ -3368,6 +3452,368 @@
 <p>The bound on unreached rows failed with every seed: at its worst checkpoint <code>graph-a12</code> left 9,139 to 9,213 of 10,000 rows unreached at layer 0, and <code>rebuild</code> at most 2. The mean-recall bound failed with seed 3, and the final-recall bound held with every seed. The graph came apart, as was expected when the bar was registered. The default <code>alpha</code> stays 1.0.</p>
 <p>Two passes still did better than one. <code>recallChurnMean</code> was 0.0016 to 0.0060 below that of <code>rebuild</code>, against 0.0448 to 0.0751 with one pass, and more than 10 rows were first unreached at checkpoint 4 to 6, against checkpoint 1. The most unreached rows stayed about the same (9,138 to 9,223 with one pass). A written row took 1.33 to 1.36 times the distance computations of one pass, 2.46 to 2.68 times those of <code>graph-a10</code>, and 6.99 to 7.25 times those of <code>rebuild</code>.</p>
 <p>The other four variants repeat their runs of S6. With the seeds 2 and 3, every column of <code>results.tsv</code> but the heap and all of <code>graph.tsv</code> are equal. With seed 1, whose runner in S6 had 8 vector lanes, one <code>distancesPerRowWritten</code> differs by 0.1 and a few cells of <code>graph.tsv</code> differ, while the unreached rows are equal at every checkpoint.</p>
+<h3 id="why-rows-lose-all-ways-in">Why rows lose all ways in<a class="headerlink" href="#why-rows-lose-all-ways-in" title="Permanent link">&para;</a></h3>
+<p>Measured on 2026-11-29 on the live graph at <code>alpha</code> 1.0 over the <a href="#the-long-churn">long churn</a>, with the program <code>ConnectivityTrace</code> (<code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=connectivity</code>), on commit <code>822d964</code>, run <a href="https://github.com/humemai/tiervec/actions/runs/46205112393">46205112393</a>, one job per seed. It drives the graph as the arm <code>graph-a10</code> does. With each seed its runbook has the SHA-256 of the runbook of <a href="#s6-results">S6</a>, and its unreached rows at the 16 checkpoints equal those of <code>graph-a10</code> there.</p>
+<p>It compares the layer-0 graph before and after every <code>consolidate()</code> with the graph before it, so each change falls into a <code>consolidate()</code> or into the writes between two of them. A row is newly cut off when the walk from the entry reached it before and does not after. For those rows the later graph is walked again with one change undone: with the rows that the phase removed still walked, with the dropped edges between rows that live in both graphs put back, with both, or from the entry of the earlier graph.</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th>Phase</th>
+<th>Entry moved</th>
+<th>Comparisons that cut rows off</th>
+<th>Rows newly cut off</th>
+<th>Reached if the removed rows are still walked</th>
+<th>Reached if the dropped edges are put back</th>
+<th>Reached with both</th>
+<th>Reached from the old entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>consolidate()</code></td>
+<td>no</td>
+<td>15 of 58</td>
+<td>20,798</td>
+<td>19,027</td>
+<td>3,305</td>
+<td>20,798</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>consolidate()</code></td>
+<td>yes</td>
+<td>11 of 16</td>
+<td>26,180</td>
+<td>3,389</td>
+<td>12</td>
+<td>3,404</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td>writes between two</td>
+<td>no</td>
+<td>7 of 71</td>
+<td>3,366</td>
+<td>-</td>
+<td>2,462</td>
+<td>2,462</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td>writes between two</td>
+<td>yes</td>
+<td>1 of 3</td>
+<td>887</td>
+<td>-</td>
+<td>0</td>
+<td>0</td>
+<td>887</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>consolidate()</code></td>
+<td>no</td>
+<td>26 of 62</td>
+<td>21,010</td>
+<td>14,366</td>
+<td>7,509</td>
+<td>21,010</td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>consolidate()</code></td>
+<td>yes</td>
+<td>5 of 12</td>
+<td>6,080</td>
+<td>25</td>
+<td>25</td>
+<td>46</td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td>writes between two</td>
+<td>no</td>
+<td>12 of 72</td>
+<td>3,652</td>
+<td>-</td>
+<td>3,649</td>
+<td>3,649</td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td>writes between two</td>
+<td>yes</td>
+<td>1 of 2</td>
+<td>2,364</td>
+<td>-</td>
+<td>0</td>
+<td>0</td>
+<td>2,364</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>consolidate()</code></td>
+<td>no</td>
+<td>22 of 62</td>
+<td>19,541</td>
+<td>19,479</td>
+<td>2,593</td>
+<td>19,541</td>
+<td>-</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>consolidate()</code></td>
+<td>yes</td>
+<td>7 of 12</td>
+<td>10,025</td>
+<td>3,379</td>
+<td>23</td>
+<td>3,393</td>
+<td>-</td>
+</tr>
+<tr>
+<td>3</td>
+<td>writes between two</td>
+<td>no</td>
+<td>9 of 72</td>
+<td>4,797</td>
+<td>-</td>
+<td>4,796</td>
+<td>4,796</td>
+<td>-</td>
+</tr>
+<tr>
+<td>3</td>
+<td>writes between two</td>
+<td>yes</td>
+<td>0 of 2</td>
+<td>0</td>
+<td>-</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th>Edges between clusters after the load</th>
+<th>Fewest at any comparison</th>
+<th>Unreached rows, all comparisons: in clusters at least 99% unreached</th>
+<th>In other clusters</th>
+<th>Rows born unreached in the write phases</th>
+<th>Most unreached rows at a checkpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>806</td>
+<td>13</td>
+<td>364,032</td>
+<td>889</td>
+<td>27,869</td>
+<td>8,523</td>
+</tr>
+<tr>
+<td>2</td>
+<td>939</td>
+<td>1</td>
+<td>259,937</td>
+<td>693</td>
+<td>20,952</td>
+<td>6,836</td>
+</tr>
+<tr>
+<td>3</td>
+<td>913</td>
+<td>10</td>
+<td>174,900</td>
+<td>10,635</td>
+<td>14,222</td>
+<td>8,469</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed:</p>
+<ul>
+<li>The clusters hang together by few edges, 806 to 939 after the load and 1 to 13 at the fewest, and rows are cut off by whole clusters: 94.3% to 99.8% of the unreached rows were in clusters that were unreached almost entirely.</li>
+<li>A <code>consolidate()</code> that kept the entry cut rows off only through what it changed: with both changes undone, every one of them is reached. Walking the removed rows alone reaches 68.4% to 99.7% of them, and putting the dropped edges back alone 13.3% to 35.7%. So the main cause is that paths went through deleted rows, which <code>consolidate()</code> removes.</li>
+<li>A <code>consolidate()</code> that moved the entry, because the old one was deleted, cut off rows of which 0.8% to 33.8% are reached even with both changes undone. The others could not be reached from the new entry before it either: the connections between those parts run one way.</li>
+<li>Between two calls, the cuts came from dropped edges while the entry stayed (all but a few rows with the seeds 2 and 3, 2,462 of 3,366 with seed 1, where the edges put back are only those between rows that live in both graphs), and from a new entry when it moved.</li>
+<li>Rows that arrive in a cluster that is cut off are born unreached.</li>
+</ul>
+<p>Read from the code and not measured: <code>consolidate()</code> refills a list from the live neighbors of the removed row, one step only, and the rule drops far candidates; a full list that takes a new neighbor keeps an old one that would have no other incoming edge, which a whole cluster does not trigger; the new entry is a row of the highest level, whatever it reaches; and the repair of unreached rows searches from the row that the upper layers lead to, which lies inside the cut part.</p>
+<h3 id="s12-results">S12 results<a class="headerlink" href="#s12-results" title="Permanent link">&para;</a></h3>
+<p>S12 failed. <a href="#the-repair-of-s12">The repair</a> left no row unreached at any checkpoint, and recall under churn did not follow: the mean-recall bound was missed with the seeds 2 and 3 by <code>graph-a10-tree</code> and with seed 3 by <code>tier-m1-insert-tree</code>. The final-recall bound held in every comparison. The runs are on commit <code>c3b638c</code>, once per seed, with seed 1 on a runner with 8 vector lanes and the seeds 2 and 3 on runners with 16, and none has a failing violation. The repair was tried on a branch and is not in the library.</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th>Variant / control</th>
+<th><code>recallChurnMean</code></th>
+<th>Difference (needs -0.005 or more)</th>
+<th><code>recallFinal</code></th>
+<th>Difference (needs -0.01 or more)</th>
+<th>Most unreached rows at any checkpoint, variant / control (variant at most 10)</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>graph-a10-tree</code> / <code>rebuild</code></td>
+<td>0.9767 / 0.9799</td>
+<td>-0.0032 (holds)</td>
+<td>0.9810 / 0.9850</td>
+<td>-0.0040 (holds)</td>
+<td>0 / 0 (holds)</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46206014338">46206014338</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>tier-m1-insert-tree</code> / <code>tier-m1</code></td>
+<td>0.9829 / 0.9869</td>
+<td>-0.0040 (holds)</td>
+<td>0.9840 / 0.9870</td>
+<td>-0.0030 (holds)</td>
+<td>0 / 0 (holds)</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46206014338">46206014338</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>graph-a10-tree</code> / <code>rebuild</code></td>
+<td>0.9738 / 0.9800</td>
+<td>-0.0062 (fails)</td>
+<td>0.9710 / 0.9730</td>
+<td>-0.0020 (holds)</td>
+<td>0 / 2 (holds)</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46206016728">46206016728</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>tier-m1-insert-tree</code> / <code>tier-m1</code></td>
+<td>0.9829 / 0.9865</td>
+<td>-0.0036 (holds)</td>
+<td>0.9770 / 0.9710</td>
+<td>+0.0060 (holds)</td>
+<td>0 / 0 (holds)</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46206016728">46206016728</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>graph-a10-tree</code> / <code>rebuild</code></td>
+<td>0.9727 / 0.9793</td>
+<td>-0.0066 (fails)</td>
+<td>0.9700 / 0.9790</td>
+<td>-0.0090 (holds)</td>
+<td>0 / 0 (holds)</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46206019117">46206019117</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>tier-m1-insert-tree</code> / <code>tier-m1</code></td>
+<td>0.9795 / 0.9850</td>
+<td>-0.0055 (fails)</td>
+<td>0.9800 / 0.9830</td>
+<td>-0.0030 (holds)</td>
+<td>0 / 0 (holds)</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46206019117">46206019117</a></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th>Variant</th>
+<th>The same without the repair: <code>recallChurnMean</code> / <code>recallFinal</code> / most unreached rows</th>
+<th>With the repair over without: <code>distancesPerSearch</code></th>
+<th><code>distancesPerRowWritten</code></th>
+<th>Over the control: <code>distancesPerSearch</code></th>
+<th><code>distancesPerRowWritten</code></th>
+<th>Edges between clusters at checkpoint 15, with / without / control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>graph-a10-tree</code></td>
+<td>0.9772 / 0.9800 / 8,523</td>
+<td>1.002</td>
+<td>0.831</td>
+<td>1.098</td>
+<td>2.445</td>
+<td>0.0004 / 0.0008 / 0.0142</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>tier-m1-insert-tree</code></td>
+<td>0.9836 / 0.9860 / 7,954</td>
+<td>1.000</td>
+<td>0.846</td>
+<td>0.973</td>
+<td>0.554</td>
+<td>0.0005 / 0.0004 / 0.0116</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>graph-a10-tree</code></td>
+<td>0.9750 / 0.9720 / 6,836</td>
+<td>1.002</td>
+<td>0.863</td>
+<td>1.090</td>
+<td>2.432</td>
+<td>0.0002 / 0.0001 / 0.0153</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>tier-m1-insert-tree</code></td>
+<td>0.9824 / 0.9760 / 8,391</td>
+<td>1.001</td>
+<td>0.788</td>
+<td>0.972</td>
+<td>0.553</td>
+<td>0.0008 / 0.0006 / 0.0130</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>graph-a10-tree</code></td>
+<td>0.9700 / 0.9730 / 8,469</td>
+<td>1.003</td>
+<td>0.897</td>
+<td>1.090</td>
+<td>2.426</td>
+<td>0.0004 / 0.0002 / 0.0148</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>tier-m1-insert-tree</code></td>
+<td>0.9810 / 0.9800 / 8,105</td>
+<td>1.000</td>
+<td>0.841</td>
+<td>0.972</td>
+<td>0.551</td>
+<td>0.0005 / 0.0002 / 0.0118</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The tree cost nothing in distances: a written row took 0.79 to 0.90 times what it took without the repair, and a search 1.000 to 1.003 times. A probable reason for the cheaper writes, read from the code and not measured: without the repair, <code>consolidate()</code> searches once for every row that is unreached, and the tree searches once for each part that is cut off.</li>
+<li>Against the same variant without the repair, <code>recallChurnMean</code> moved by -0.0015 to +0.0027. So the recall that the long churn loses against a rebuild does not come mainly from rows that the entry cannot reach, which fits a search that starts layer 0 where the upper layers lead. What it comes from is not measured. The graphs with the repair still ended with far fewer edges between clusters (0.0002 to 0.0008 of their edges) than the rebuilds (0.0116 to 0.0153).</li>
+</ul>
+<p><code>INSERT</code> stays off by default.</p>
 <h3 id="segments-against-one-graph-results">Segments against one graph: results<a class="headerlink" href="#segments-against-one-graph-results" title="Permanent link">&para;</a></h3>
 <p>By the <a href="#when-segments-lose-on-a-shape">rule</a>, segments lose on no shape that it judges, so it sends no shape to a timed run. These are screen results on generated data: nothing is timed, and no default changes.</p>
 <p>The runs are on commit <code>86d0138</code> (<a href="https://github.com/humemai/tiervec/pull/187">#187</a>), once per seed (<a href="https://github.com/humemai/tiervec/actions/runs/46135169572">46135169572</a> with seed 1, <a href="https://github.com/humemai/tiervec/actions/runs/46135171683">46135171683</a> with seed 2, <a href="https://github.com/humemai/tiervec/actions/runs/46135174329">46135174329</a> with seed 3), all on runners with 16 vector lanes, and none has a failing violation. <code>tier</code> built no graph on <code>p20</code> and <code>p200</code> (<code>rowsBuiltPerRowWritten</code> 0.000 with every seed), so the rule judges neither; their numbers are in the summaries of the runs. It judges <code>p2000</code> and <code>a10k</code>.</p>
