@@ -1,0 +1,2110 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases on the JVM (experimental)">
+      
+      
+        <meta name="author" content="HumemAI">
+      
+      
+        <link rel="canonical" href="https://docs.humem.ai/tiervec/dev/ARCADEDB-INTEGRATION/">
+      
+      
+        <link rel="prev" href="../ID-EPOCH-AND-REPLAY/">
+      
+      
+        <link rel="next" href="../SEGMENT-FORMAT/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../brand/export/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ArcadeDB integration notes - tiervec</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Schibsted+Grotesk:300,300i,400,400i,700,700i%7CDM+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Schibsted Grotesk";--md-code-font:"DM Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../brand/css/mkdocs.css">
+    
+      <link rel="stylesheet" href="../stylesheets/tiervec.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#arcadedb-integration-notes" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="tiervec" class="md-header__button md-logo" aria-label="tiervec" data-md-component="logo">
+      
+  <img src="../brand/logo/mark-white.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tiervec
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ArcadeDB integration notes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/humemai/tiervec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    humemai/tiervec
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../STATUS/" class="md-tabs__link">
+          
+  
+  
+  Status
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../DESIGN/" class="md-tabs__link">
+          
+  
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../API/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../RELEASING/" class="md-tabs__link">
+          
+  
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="tiervec" class="md-nav__button md-logo" aria-label="tiervec" data-md-component="logo">
+      
+  <img src="../brand/logo/mark-white.svg" alt="logo">
+
+    </a>
+    tiervec
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/humemai/tiervec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    humemai/tiervec
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Status
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STATUS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DESIGN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELATED-WORK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Id epoch and replay
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArcadeDB integration notes
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArcadeDB integration notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#findings-in-short" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings in short
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-new-index-type-has-to-implement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a new index type has to implement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-index-hears-about-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an index hears about writes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How an index hears about writes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-a-local-transaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In a local transaction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-another-node-or-from-crash-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From another node, or from crash recovery
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rebuild-truncate-reload-and-close" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rebuild, truncate, reload, and close
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deletes-and-record-id-reuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deletes and record id reuse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-maps-cleanly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What maps cleanly
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is missing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is missing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-the-tiervec-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the tiervec side
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-the-arcadedb-side-what-a-fork-has-to-add" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the ArcadeDB side (what a fork has to add)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#riskiest-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Riskiest points
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-shape-for-the-prototype" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A shape for the prototype
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps-and-the-tests-that-decide-trust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps and the tests that decide trust
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SEGMENT-FORMAT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segment files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API and stability policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROVIDER-CONTRACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BENCHMARKS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AGENT-MEMORY-BENCHMARK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent-memory benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SCREEN-IDEAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Screen ideas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EVIDENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELEASING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SUPPORT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../THIRD_PARTY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Third-party code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#findings-in-short" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings in short
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-new-index-type-has-to-implement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a new index type has to implement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-index-hears-about-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an index hears about writes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How an index hears about writes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-a-local-transaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In a local transaction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-another-node-or-from-crash-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From another node, or from crash recovery
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rebuild-truncate-reload-and-close" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rebuild, truncate, reload, and close
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deletes-and-record-id-reuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deletes and record id reuse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-maps-cleanly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What maps cleanly
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is missing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is missing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-the-tiervec-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the tiervec side
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-the-arcadedb-side-what-a-fork-has-to-add" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the ArcadeDB side (what a fork has to add)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#riskiest-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Riskiest points
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-shape-for-the-prototype" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A shape for the prototype
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps-and-the-tests-that-decide-trust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps and the tests that decide trust
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../DESIGN/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Design
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="arcadedb-integration-notes">ArcadeDB integration notes<a class="headerlink" href="#arcadedb-integration-notes" title="Permanent link">&para;</a></h1>
+<div class="hm-banner">
+<p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
+</div>
+<p>This page is the first step of <a href="https://github.com/humemai/tiervec/issues/78">#78</a>: a reading of ArcadeDB's index interface and its vector indexes, compared with the <a href="../PROVIDER-CONTRACT/">host contract</a> and the <a href="../ID-EPOCH-AND-REPLAY/">id epoch and replay protocol</a>. It comes from reading source only. Nothing was built or run, no ArcadeDB code was changed, and nothing was sent to the ArcadeDB project.</p>
+<p>The source read is ArcadeDB <code>26.12.1-SNAPSHOT</code> at commit <code>7412dc0e05</code>. A reference such as <code>index/IndexInternal.java:59</code> is a path under <code>engine/src/main/java/com/arcadedb/</code> and a line at that commit. Paths in other modules are written in full.</p>
+<h2 id="findings-in-short">Findings in short<a class="headerlink" href="#findings-in-short" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The library's model (ids, one batch per committed transaction, replay from records) fits ArcadeDB, but not through the public index interface alone. A new index type has to patch the engine.</li>
+<li>Commits that arrive from another node, and commits replayed by crash recovery, do not go through <code>put</code> or <code>remove</code>. The engine applies their pages and then notifies a few index classes by name. An adapter that listens only to the commit of the local transaction misses vectors.</li>
+<li>The sparse vector index already solves the same problem with a log in the transaction's own pages and a hook that publishes under the commit's file locks. The adapter should copy that shape.</li>
+<li>A record id can be given to a new record as soon as the deleting transaction has committed. The library is safe because its ids are not record ids. The adapter's mapping from id back to record is where the hazard moves.</li>
+<li>ArcadeDB's default does not flush the log at commit, and a restore can rewind records. Either can leave persisted index state ahead of the records, which the contract forbids. The first prototype should be memory only.</li>
+</ul>
+<h2 id="what-a-new-index-type-has-to-implement">What a new index type has to implement<a class="headerlink" href="#what-a-new-index-type-has-to-implement" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What ArcadeDB has</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type name</td>
+<td>A closed enum, <code>INDEX_TYPE</code>, with per-type switches such as <code>isMaintainedInTransaction()</code>. A new type is a new constant.</td>
+<td><code>schema/Schema.java:561</code></td>
+</tr>
+<tr>
+<td>Factory</td>
+<td><code>IndexFactoryHandler.create(builder)</code>, registered by type name in the schema.</td>
+<td><code>index/IndexFactoryHandler.java:26</code>, <code>schema/LocalSchema.java:625</code></td>
+</tr>
+<tr>
+<td>Files</td>
+<td>Each index is bound to a paginated component with a file id, and component factories are registered by file extension.</td>
+<td><code>schema/LocalSchema.java:600</code>, <code>index/IndexInternal.java:276</code></td>
+</tr>
+<tr>
+<td>Reads and writes</td>
+<td><code>Index.get</code>, <code>put</code>, <code>remove</code>, plus <code>putReplay</code> and <code>removeReplay</code>, which the commit calls.</td>
+<td><code>index/IndexInternal.java:395</code></td>
+</tr>
+<tr>
+<td>Build</td>
+<td><code>build(batchSize, sharesCallerTransaction, callback)</code> scans records. A build inside the caller's transaction must not commit.</td>
+<td><code>index/IndexInternal.java:59</code>, <code>index/IndexInternal.java:92</code></td>
+</tr>
+<tr>
+<td>Lifecycle</td>
+<td><code>flush</code>, <code>releaseBackgroundResources</code>, <code>close</code>, <code>drop</code>, <code>onSuperseded</code>, <code>isWarm</code>, <code>warmUp</code>, suspend and resume of maintenance, <code>checkIntegrity</code>, <code>getStats</code>.</td>
+<td><code>index/IndexInternal.java:203</code>, <code>index/IndexInternal.java:247</code></td>
+</tr>
+<tr>
+<td>DDL and queries</td>
+<td>SQL and Cypher DDL, rebuild, and the vector search functions name the vector class directly.</td>
+<td>see below</td>
+</tr>
+</tbody>
+</table>
+<p>In main sources, 27 lines in 14 files test or cast to <code>LSMVectorIndex</code>, and 19 of those lines, in 11 files, are outside the vector package. The search functions collect only that class (<code>function/sql/vector/SQLFunctionVectorNeighbors.java:215</code>), so a new type is invisible to <code>vector.neighbors</code> until a search interface is extracted. This count does not include places that switch on the type enum.</p>
+<p>An index exists once per bucket, and the search function asks each sub-index and merges the answers (<code>function/sql/vector/SQLFunctionVectorNeighbors.java:334</code>). The adapter therefore owns one tier per bucket. The default is one bucket per type (<code>GlobalConfiguration.java:283</code>); a type with many buckets pays the per-tier costs of <a href="https://github.com/humemai/tiervec/issues/165">#165</a> and <a href="https://github.com/humemai/tiervec/issues/227">#227</a> each time.</p>
+<p>The columnar index is the closest precedent for node-local derived state: a class that satisfies <code>IndexInternal</code> with an empty index file as its schema face, keeps its data in its own directory, is owned by a database-level manager, and is left out of replication snapshots (<code>index/columnar/ColumnarIndex.java:51</code>, <code>index/columnar/ColumnarIndexManager.java:127</code>, <code>ha-raft/src/main/java/com/arcadedb/server/ha/raft/SnapshotInstaller.java:781</code>).</p>
+<h2 id="how-an-index-hears-about-writes">How an index hears about writes<a class="headerlink" href="#how-an-index-hears-about-writes" title="Permanent link">&para;</a></h2>
+<h3 id="in-a-local-transaction">In a local transaction<a class="headerlink" href="#in-a-local-transaction" title="Permanent link">&para;</a></h3>
+<ol>
+<li><code>DocumentIndexer</code> calls <code>put</code> and <code>remove</code> as records change, and on an update only when an indexed value changed (<code>database/DocumentIndexer.java:778</code>).</li>
+<li>While the transaction is open, the vector index only queues the operation on the transaction (<code>index/vector/LSMVectorIndex.java:12834</code>).</li>
+<li>At commit, <code>TransactionIndexContext.commit</code> replays the queue in the first phase, under file locks and before the page versions are checked (<code>database/TransactionIndexContext.java:506</code>, <code>database/TransactionContext.java:4934</code>). The commit can still fail after this.</li>
+<li>An index with state outside the transaction's pages registers an <code>IndexReplayConclusion</code>: <code>undoIndexReplay()</code> on rollback, <code>publishIndexReplay()</code> when the changes stand (<code>index/IndexReplayConclusion.java:57</code>). The publish runs while the file locks are still held (<code>database/TransactionContext.java:5871</code>).</li>
+</ol>
+<p>This last hook is the place for <code>TieredIndex.apply</code>: after the changes stand, serialized by the locks, one batch per transaction. <code>awaitCapacity</code> belongs before the commit, where the sparse index pays its own back pressure (<code>index/sparsevector/PaginatedSparseVectorEngine.java:2259</code>).</p>
+<p>A plain after-commit callback is not enough. It runs after the locks are released, so two conflicting commits can run their callbacks in either order; ArcadeDB added <code>OrderedAfterCommitCallback</code> for that reason (<code>database/TransactionContext.java:1740</code>, <code>database/OrderedAfterCommitCallback.java:41</code>).</p>
+<p>Two details of the replay matter for a new vector type:</p>
+<ul>
+<li>The dense vector index has its own branch for the ordered lane (all removals first, then the last write per record wins), selected by <code>instanceof LSMVectorIndex</code> (<code>database/TransactionIndexContext.java:538</code>). A new type does not get that branch.</li>
+<li>The append-only lane replays in insertion order (<code>database/TransactionIndexContext.java:513</code>), which is what ids minted at replay need: delete the old id, add the new one. The comment on the switch says that an index on this lane has no in-transaction read path (<code>index/IndexInternal.java:427</code>), but the sparse index reads the lane back to build its overlay of uncommitted rows (<code>index/sparsevector/LSMSparseVectorIndex.java:709</code>). The prototype should use this lane and build its overlay the same way.</li>
+</ul>
+<h3 id="from-another-node-or-from-crash-recovery">From another node, or from crash recovery<a class="headerlink" href="#from-another-node-or-from-crash-recovery" title="Permanent link">&para;</a></h3>
+<p><code>TransactionManager.applyChanges</code> writes the pages of a logged transaction without replaying any index operation: no <code>put</code>, <code>remove</code>, or conclusion hook runs (<code>engine/TransactionManager.java:1880</code>). The replication layer calls it for entries that arrive from the cluster (<code>ha-raft/src/main/java/com/arcadedb/server/ha/raft/ArcadeStateMachine.java:3252</code>); the comment of the vector index says that this includes a follower's commit as the leader applies it (<code>index/vector/LSMVectorIndex.java:15339</code>). Recovery calls it too. Index state follows through a hard-coded dispatch on the page's component class: the sparse posting log (<code>engine/TransactionManager.java:2506</code>, then <code>engine/TransactionManager.java:2591</code>) and the dense vector pages (<code>engine/TransactionManager.java:2518</code>, then <code>engine/TransactionManager.java:2595</code>).</p>
+<p>The sparse posting log is an append-only component written inside the transaction that writes the records, so one log record covers both, a rollback removes both, and every node decodes the same entries in the same order (<code>index/sparsevector/SparsePostingLog.java:73</code>, <code>index/sparsevector/PaginatedSparseVectorEngine.java:2216</code>). It decodes past a cursor after a local commit, after a replicated apply, and at first use after an open. It does not read the log while the schema loads, because the schema loads before recovery has replayed the pages (<code>index/sparsevector/PaginatedSparseVectorEngine.java:2297</code>). The contract asks for the same: open after the host's recovery.</p>
+<p>A commit without the write-ahead log appends nothing to that log on purpose (<code>index/sparsevector/PaginatedSparseVectorEngine.java:2216</code>), so an adapter needs its own rule for bulk loads with the log off: discard persisted state after an unclean stop.</p>
+<h2 id="rebuild-truncate-reload-and-close">Rebuild, truncate, reload, and close<a class="headerlink" href="#rebuild-truncate-reload-and-close" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>REBUILD INDEX</code> uses an in-place strategy for some index kinds and otherwise drops the index and creates it again (<code>query/sql/parser/RebuildIndexStatement.java:585</code>). <code>TRUNCATE</code> outside a transaction drops the indexes, deletes in batches, and rebuilds them (<code>query/sql/parser/TruncateTypeStatement.java:53</code>). Both map to <code>drop</code> plus a new directory.</li>
+<li>A scan build goes through <code>put</code> in chunked transactions, so the prototype needs no separate path. <code>rebuildFrom</code> with a snapshot position is a later optimization.</li>
+<li>A schema reload publishes a new index instance for the same files (<code>index/IndexInternal.java:203</code>). Two instances must never open two tiers on one directory, so a database-level registry has to own the tiers, keyed by an identifier stored in the index metadata. An index name is not stable: the vector index takes the name of a new file after compaction.</li>
+<li>At close, the database calls <code>flush</code> on every index before the pages reach the disk, then <code>releaseBackgroundResources</code> (<code>database/LocalDatabase.java:4739</code>). A checkpoint written from <code>flush</code> is ahead of the data files at that moment.</li>
+<li>The dense vector index renumbers its own vector ids when it compacts (<code>index/vector/LSMVectorIndex.java:1177</code>). The adapter must mint its own ids and never take those. With its own ids, log compaction drops dead entries without renumbering, and the epoch does not change.</li>
+</ul>
+<h2 id="deletes-and-record-id-reuse">Deletes and record id reuse<a class="headerlink" href="#deletes-and-record-id-reuse" title="Permanent link">&para;</a></h2>
+<p>A freed slot is kept from reuse only by the transaction that deleted the record, and by a running statement that holds it (<code>engine/LocalBucket.java:709</code>). Any later transaction can give the record id to a new record. This breaks the "record handle as the key" model of the <a href="../ID-EPOCH-AND-REPLAY/#id-models">protocol</a>. With a minted id per vector version it does not touch the library. It does touch the adapter:</p>
+<ul>
+<li>The delete of the old id has to commit with the record delete, in the same pages.</li>
+<li>The library removes the id only at publish, and a search that started earlier can still return it, by which time the record id may name another record. The adapter has to load the record and then check that the id is still live for that record id, dropping the hit otherwise. Checking before the load is not enough.</li>
+<li><code>remove</code> receives a record id, not a vector id, so the adapter keeps a map from record id to live id, as the dense index does (<code>index/vector/LSMVectorIndex.java:13286</code>).</li>
+</ul>
+<h2 id="what-maps-cleanly">What maps cleanly<a class="headerlink" href="#what-maps-cleanly" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ArcadeDB</th>
+<th>tiervec</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>publishIndexReplay</code> and <code>undoIndexReplay</code></td>
+<td><code>apply</code>, only when changes stand</td>
+<td>Staging is the replay buffer.</td>
+</tr>
+<tr>
+<td><code>put</code> and <code>remove</code> replayed at commit</td>
+<td><code>Batch</code> of adds and deletes</td>
+<td>An update is a new id plus a delete, as the contract says.</td>
+</tr>
+<tr>
+<td>Pages written in the transaction</td>
+<td><code>RecordSource</code> and the high-water id</td>
+<td>Needs the adapter's id log.</td>
+</tr>
+<tr>
+<td>Command deadline and termination (<code>WorkGuard</code>)</td>
+<td><code>SearchContext.expired()</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Allow-list of record ids, <code>PredicateRidSet</code></td>
+<td><code>LongPredicate</code>, <code>SizedIdFilter</code></td>
+<td>Map id to record id, then test. <code>listCandidates</code> gives a size (<code>index/vector/PredicateRidSet.java:54</code>).</td>
+</tr>
+<tr>
+<td><code>getStats()</code> as a map</td>
+<td><code>metrics()</code> as a map</td>
+<td></td>
+</tr>
+<tr>
+<td><code>close</code>, <code>releaseBackgroundResources</code></td>
+<td><code>close()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>drop</code>, <code>TRUNCATE</code>, rebuild</td>
+<td>Delete the directory, new tier</td>
+<td><code>drop()</code> itself is planned in the library.</td>
+</tr>
+<tr>
+<td>Index thread pools</td>
+<td><code>HostEnv.executor()</code></td>
+<td>The build permit and the memory budget need an adapter policy.</td>
+</tr>
+<tr>
+<td>Java 21</td>
+<td>Java 21</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-is-missing">What is missing<a class="headerlink" href="#what-is-missing" title="Permanent link">&para;</a></h2>
+<h3 id="on-the-tiervec-side">On the tiervec side<a class="headerlink" href="#on-the-tiervec-side" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Why ArcadeDB needs it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public scorer for one pair of vectors</td>
+<td>A transaction sees its own rows (<code>index/vector/LSMVectorIndex.java:12192</code>), which the adapter scores itself.</td>
+<td><code>planned</code>, no issue</td>
+</tr>
+<tr>
+<td>Suspend and resume of maintenance</td>
+<td><code>suspendBackgroundMaintenance</code> around bulk loads.</td>
+<td><code>planned</code>, no issue</td>
+</tr>
+<tr>
+<td><code>flush</code>, <code>drop</code>, <code>clear</code>, <code>verify</code></td>
+<td>The matching <code>IndexInternal</code> methods.</td>
+<td><code>planned</code></td>
+</tr>
+<tr>
+<td>Build of a cold index off the calling thread, streaming rebuild</td>
+<td>First search after open must not build on the query thread.</td>
+<td><a href="https://github.com/humemai/tiervec/issues/13">#13</a></td>
+</tr>
+<tr>
+<td>Check that ids increase</td>
+<td>The replay depends on it.</td>
+<td><a href="https://github.com/humemai/tiervec/issues/7">#7</a></td>
+</tr>
+<tr>
+<td>A measured threshold between scan and walk</td>
+<td>By default ArcadeDB scores an allow-list directly when it covers at most the fraction 0.2 of the vectors (<code>GlobalConfiguration.java:1643</code>); the tier scans at most <code>ef</code> ids.</td>
+<td><a href="https://github.com/humemai/tiervec/issues/12">#12</a></td>
+</tr>
+<tr>
+<td>Grouped search</td>
+<td><code>vector.neighbors</code> has <code>groupBy</code> (<code>index/vector/LSMVectorIndex.java:10811</code>).</td>
+<td>Not offered. Refuse at creation.</td>
+</tr>
+<tr>
+<td>Product and binary quantization, int8 input</td>
+<td>Dense index options. The library takes <code>float[]</code>.</td>
+<td>Refuse at creation, or decode in the adapter.</td>
+</tr>
+<tr>
+<td>A sentence on rewinds</td>
+<td>See risk 2: an epoch change on "a restore that renumbers" does not cover a restore that only goes back in time.</td>
+<td>Contract text</td>
+</tr>
+</tbody>
+</table>
+<h3 id="on-the-arcadedb-side-what-a-fork-has-to-add">On the ArcadeDB side (what a fork has to add)<a class="headerlink" href="#on-the-arcadedb-side-what-a-fork-has-to-add" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A type constant, factory, component, DDL path, and a search interface in place of the direct references to <code>LSMVectorIndex</code>.</li>
+<li>A branch in <code>applyChanges</code> for the adapter's log component, or a general listener that replaces the class dispatch.</li>
+<li>A database-level owner for node-local tiers, with the order of open (after recovery), close, drop, and snapshot install.</li>
+<li>A way to know which commits are durable, to bound <code>checkpoint</code>.</li>
+<li>Exclusion of the tier directory from replication snapshots, as for the columnar directory (<code>ha-raft/src/main/java/com/arcadedb/server/ha/raft/SnapshotHttpHandler.java:1205</code>).</li>
+</ul>
+<p>Scores need a conversion. The dense index returns a distance, lower is better, computed from the JVector score (<code>index/vector/LSMVectorIndex.java:8658</code>). If JVector's scores are <code>(1 + cos) / 2</code>, <code>1 / (1 + d^2)</code>, and <code>(1 + dot) / 2</code>, then for a tiervec score <code>s</code> the distance is <code>1 - s</code> for cosine, <code>-s</code> for L2 (squared), and <code>-(1 + s) / 2</code> for dot. JVector was not read for this page, so a parity test decides.</p>
+<h2 id="riskiest-points">Riskiest points<a class="headerlink" href="#riskiest-points" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>A path that skips the adapter.</strong> Follower applies, commits a node receives only as pages, and recovery replay no index operation. A missed path loses vectors with no error.</li>
+<li><strong>Persisted state ahead of the records.</strong> The default of <code>arcadedb.txWalFlush</code> is 0, no flush at commit (<code>GlobalConfiguration.java:229</code>). With group commit the publish hook also runs before the deferred flush has finished (<code>database/TransactionContext.java:1955</code>). Bulk loads can switch the log off, and recovery can stop at a gap. A restore, a point-in-time recovery, or a snapshot install can put older records beside a newer tier directory. Ids above the recovered maximum are dropped, but a delete that the tier persisted and the host no longer has stays deleted: the record is live and never found. The adapter must delete the directory on every rewind, and an epoch stored inside the database cannot detect one, because it is rewound too.</li>
+<li><strong>Record id reuse at read time.</strong> A wrong record with a plausible distance, only under concurrent deletes and inserts.</li>
+<li><strong>Two tiers on one directory</strong> after a schema reload, or a tier opened before recovery.</li>
+<li><strong>Work under file locks.</strong> <code>apply</code> runs while the commit holds its locks. A very large transaction, or a tail past its soft limit, lengthens them. <code>apply</code> must never wait, and its time has to be measured against transaction size.</li>
+<li><strong>Filter cost.</strong> A predicate that loads records is called for candidates of the walk and, on fallback, for every live id.</li>
+<li><strong>Fork upkeep.</strong> The engine changes sit in the commit path and in files that change often.</li>
+</ol>
+<h2 id="a-shape-for-the-prototype">A shape for the prototype<a class="headerlink" href="#a-shape-for-the-prototype" title="Permanent link">&para;</a></h2>
+<p>This is a proposal, not a decision.</p>
+<ul>
+<li>One index type in a fork, one append-only log component per bucket index, written during the commit replay in the transaction's pages. An entry holds the operation, the id, the record id, and for an add the vector, so that applying never reads a record. The cost is a second copy of each vector, to be measured.</li>
+<li>Ids come from a counter in the log's header, taken under the file lock, so id order is commit order. On a cluster, a page version conflict serializes two writers.</li>
+<li>One catch-up function reads committed entries past a cursor and calls <code>apply</code>. It runs from the publish hook, after a replicated apply, and at first use after an open. The same entries serve <code>RecordSource</code>.</li>
+<li>The registry keeps, per tier, the map from id to record id and from record id to live id.</li>
+<li>Memory only at first: build from the log at open, no <code>checkpoint</code>. The contract calls this safe, and it removes risk 2 until the rest is trusted.</li>
+</ul>
+<h2 id="next-steps-and-the-tests-that-decide-trust">Next steps and the tests that decide trust<a class="headerlink" href="#next-steps-and-the-tests-that-decide-trust" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Work</th>
+<th>Test that decides</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Library only: a test host that rewinds its records between checkpoint and open; file issues for the scorer and for suspend and resume.</td>
+<td>Rewind with and without discarding the directory.</td>
+<td>Discarding gives exactly the host's live set. Keeping it shows the loss, which documents the rule.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Fork: type, log, registry, publish hook, memory only, one node.</td>
+<td>Random inserts, updates, deletes, and rollbacks, several writes per record per transaction, conflicts that fail after the replay.</td>
+<td>After every step an exact search over all ids equals a scan of the bucket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Same.</td>
+<td>Atomic batches: transactions that move many vectors while searchers run.</td>
+<td>A search sees all of a transaction or none of it.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Same.</td>
+<td>Record id reuse: delete and insert in a loop under concurrent search.</td>
+<td>The run reports reused record ids above zero, and every hit's distance equals the distance recomputed from the record returned.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Same.</td>
+<td>Kill the JVM before and after the log write (ArcadeDB's commit fail points), during recovery, and during a rebuild, then reopen.</td>
+<td>The live set equals the bucket scan.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Replica path.</td>
+<td>Three nodes, writes sent to the leader and to followers, a restarted follower, a snapshot install, and a failover.</td>
+<td>Every node's index equals its own bucket.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Persistence, with a checkpoint only behind durable pages.</td>
+<td>Kill during a checkpoint, power-cut directories, log off bulk load, restore into the same path.</td>
+<td>The live set equals the bucket scan, or the index goes cold and rebuilds.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Query path: <code>vector.neighbors</code> and Cypher, filters, overlay of uncommitted rows.</td>
+<td><code>WHERE</code> filters at 100%, 50%, 20%, 5%, 1%, and 0.1% selectivity, one record, and none; search inside the writing transaction before and after commit; score parity with the dense index.</td>
+<td>Equal to brute force where the plan is a scan, a stated recall floor where it walks, predicate calls and time recorded, equal answers inside and after the transaction.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>MMDBBench against the existing dense index, under the same rules as the other studies.</td>
+<td>Only after steps 1 to 4 pass.</td>
+<td>Published with the harness.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="not-checked">Not checked<a class="headerlink" href="#not-checked" title="Permanent link">&para;</a></h2>
+<p>Read in part or not at all: the commit protocol of the replication layer, how backup and restore treat an unknown directory in a database, <code>GraphBatch</code> and the importers, the dense index's graph build and persistence, async transactions, JVector's score definitions, and the Cypher search clause. Statements about the dense index come from the cited lines and their comments, not from running them.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ID-EPOCH-AND-REPLAY/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Id epoch and replay">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Id epoch and replay
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../SEGMENT-FORMAT/" class="md-footer__link md-footer__link--next" aria-label="Next: Segment files">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Segment files
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 HumemAI
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/humemai/tiervec" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
