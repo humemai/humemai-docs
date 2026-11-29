@@ -1040,6 +1040,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-filter-pick-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The filter pick screen
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1172,6 +1183,17 @@
     <span class="md-ellipsis">
       
         S12 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s13-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S13 results
       
     </span>
   </a>
@@ -1608,6 +1630,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-filter-pick-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The filter pick screen
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1740,6 +1773,17 @@
     <span class="md-ellipsis">
       
         S12 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s13-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S13 results
       
     </span>
   </a>
@@ -2068,6 +2112,13 @@
 <td>The bar of S6 with the repair on. On <code>a10k</code> with <code>--turnover 15 --checkpoints 15</code>, with each of the seeds 1, 2, and 3: for <code>graph-a10-tree</code> against <code>rebuild</code>, and for <code>tier-m1-insert-tree</code> against <code>tier-m1</code>, <code>recallChurnMean</code> is at least the control's minus 0.005 and <code>recallFinal</code> at least the control's minus 0.01; <code>unreached</code> of <code>graph-a10-tree</code> and of <code>tier-m1-insert-tree</code> in <code>graph.tsv</code> is at most 10 at every checkpoint; and no run has a failing violation. The controls run without the repair</td>
 <td>failed: no checkpoint had an unreached row, but the mean-recall bound was missed with the seeds 2 and 3 by <code>graph-a10-tree</code> (0.0062 and 0.0066 below <code>rebuild</code>) and with seed 3 by <code>tier-m1-insert-tree</code> (0.0055 below <code>tier-m1</code>); the final-recall bounds held (<a href="#s12-results">results</a>); not merged</td>
 </tr>
+<tr>
+<td>S13</td>
+<td>A plan per query from two samples of the filter: the exact scan when few rows are expected to pass or few of the rows near the query pass, the walk of <a href="#s7-and-s8-results">S8</a> when the filter looks unrelated to the query, and the shipped walk when it follows the query (<a href="#the-filter-pick-screen">the rule</a>), arm <code>pick</code>; <a href="https://github.com/humemai/tiervec/issues/162">#162</a></td>
+<td>In every cell the rule costs about what the better of today's two plans costs, at the recall of the walk, and the filter-aware walk makes it cheaper on random filters of a large share</td>
+<td>The three bars of the <a href="#the-filter-pick-screen">filter pick screen</a>, with each of the seeds 1, 2, and 3</td>
+<td>failed: bars 1 and 2 held in all 18 cells with every seed; bar 3 was missed with every seed (0.944 to 0.996 times the distances of the best current plan on the random filter at shares of 0.1 or more) (<a href="#s13-results">results</a>)</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2142,6 +2193,23 @@
 <li>Gain: in each of the three cells with share 0.1, <code>distancesPerQuery</code> of the arm is at most 0.7 times the smaller of those of <code>walk</code> and <code>scanfirst</code>.</li>
 </ol>
 <p>An idea passes when all three hold. <code>filterCallsPerQuery</code> and <code>scanRate</code> have no bar: what a call costs depends on the predicate of the host, so the timed comparison has to weigh them. A screen times nothing. A pass only sends an arm to the timed comparison of <a href="https://github.com/humemai/tiervec/issues/162">#162</a>, under the adoption rule that is to be written there before it, and no default or threshold changes.</p>
+<h3 id="the-filter-pick-screen">The filter pick screen<a class="headerlink" href="#the-filter-pick-screen" title="Permanent link">&para;</a></h3>
+<p>The screen of S13. It is the <a href="#the-filter-screen">filter screen</a> at 10,000 rows, with its data, graph parameters, <code>k</code>, <code>ef</code>, queries, kinds of filter, and metrics, and with these differences: the allowed shares are 0.5, 0.3, 0.1, 0.03, 0.01, and 0.001 (5,000 down to 10 rows), which makes 18 cells, and the arms are <code>walk</code>, <code>scanfirst</code>, <code>acorn</code>, <code>navix</code>, <code>pick</code>, and <code>pick-current</code>. <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=filtered-pick</code> runs it once for each of the seeds 1, 2, and 3. The rule, the cells, and the bars were written on 2026-11-29, before the program that follows the rule had run. The constants of the rule come from the cells of <a href="#s7-and-s8-results">S7 and S8</a> at 100,000 rows, not from a run at this size.</p>
+<p><strong>The rule</strong> (arm <code>pick</code>, class <code>FilterPick</code> in <code>src/bench/java</code>), for one query with beam <code>ef</code> and one sealed segment with <code>n</code> live rows:</p>
+<ol>
+<li><code>s</code> is the share of passing rows among the live rows of the 256-row sample that the library takes for <code>filterScanBelow</code>. If <code>s</code> × <code>n</code> is at most 20 × <code>ef</code>, 2,000 rows here, scan. A filter that states a count of at most <code>ef</code> is scanned without a sample, as today.</li>
+<li>Else search the upper layers. From the node reached there, take the first 256 live rows breadth first on layer 0 and ask the predicate about them. <code>l</code> is the share of them that passes. No distance is computed for them. <code>c</code> = <code>l</code> / <code>s</code> estimates how the filter follows the query.</li>
+<li>If <code>c</code> is below 0.5, scan. Else, if <code>c</code> is at most 1.5, take the walk of <code>navix</code> (<a href="#s7-and-s8-results">S8</a>). Else take the shipped walk.</li>
+</ol>
+<p><code>pick-current</code> is the same rule with the shipped walk in place of the walk of <code>navix</code>. It has no bar and shows what the filter-aware walk adds.</p>
+<p><strong>Counting.</strong> <code>filterCallsPerQuery</code> includes the calls of both samples. The distances of the upper layers count once: where the plan of step 3 is a walk, which searches them a second time in the benchmark, the first count is left out, and a scan chosen in step 3 pays for them. <code>pick.tsv</code> has for each cell how often each plan was chosen and the two sampled shares.</p>
+<p><strong>Pass bars.</strong> The best current plan of a cell is the one of <code>walk</code> and <code>scanfirst</code> with the fewer <code>distancesPerQuery</code> among those whose <code>recall</code> is at least that of <code>walk</code> minus 0.01. Each bar holds with each of the seeds 1, 2, and 3, with all arms from the same run:</p>
+<ol>
+<li>Recall: in each of the 18 cells, <code>recall</code> of <code>pick</code> is at least that of <code>walk</code> minus 0.01.</li>
+<li>Cost: in each of the 18 cells, <code>distancesPerQuery</code> of <code>pick</code> is at most 1.1 times that of the best current plan.</li>
+<li>Gain: there is a share of 0.1 or more, the same with all three seeds, at which with the random filter <code>distancesPerQuery</code> of <code>pick</code> is at most 0.7 times that of the best current plan.</li>
+</ol>
+<p>S13 passes when all three hold. <code>filterCallsPerQuery</code> has no bar. A pass sends the rule to a confirmation at 100,000 rows, under rules written before that run, and no default or threshold changes.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
@@ -4307,6 +4375,254 @@
 <li>Against the same variant without the repair, <code>recallChurnMean</code> moved by -0.0015 to +0.0027. So the recall that the long churn loses against a rebuild does not come mainly from rows that the entry cannot reach, which fits a search that starts layer 0 where the upper layers lead. What it comes from is not measured. The graphs with the repair still ended with far fewer edges between clusters (0.0002 to 0.0008 of their edges) than the rebuilds (0.0116 to 0.0153).</li>
 </ul>
 <p><code>INSERT</code> stays off by default.</p>
+<h3 id="s13-results">S13 results<a class="headerlink" href="#s13-results" title="Permanent link">&para;</a></h3>
+<p>S13 failed. It held bars 1 and 2 in every cell with every seed and missed bar 3: with the random filter at the shares of 0.1 or more, <code>pick</code> computed 0.944 to 0.996 times the distances of the best current plan, and the bar asks for at most 0.7 at one of these shares. The bars are those of commit <code>0097fb0</code>, written before the first run, and are unchanged. The library is unchanged.</p>
+<p>The run is on commit <code>907b7ed</code> (<a href="https://github.com/humemai/tiervec/pull/207">#207</a>), <a href="https://github.com/humemai/tiervec/actions/runs/46221561641">46221561641</a>, one job per seed, all on runners with 16 vector lanes. No job has a failure, and no query of any arm had fewer than 10 hits. The run on <code>0097fb0</code> itself did not compile; the commit after it renames a variable and changes nothing else. Without a filter, the graph at <code>ef</code> 100 has a recall of 0.9834 to 0.9840 with 1,053 to 1,060 distances per query at this size.</p>
+<table>
+<thead>
+<tr>
+<th>Bar</th>
+<th>Cells that hold, seed 1</th>
+<th>seed 2</th>
+<th>seed 3</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, recall</td>
+<td>18 of 18</td>
+<td>18 of 18</td>
+<td>18 of 18</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2, cost</td>
+<td>18 of 18</td>
+<td>18 of 18</td>
+<td>18 of 18</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>3, gain with the random filter, shares 0.5, 0.3, and 0.1</td>
+<td>0 of 3</td>
+<td>0 of 3</td>
+<td>0 of 3</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Random filter, share</th>
+<th>Best current plan</th>
+<th>Distances of <code>pick</code> over those of that plan, lowest to highest of the seeds (bar 3 asks 0.7 or less)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5</td>
+<td><code>walk</code></td>
+<td>0.944 to 0.949</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td><code>walk</code></td>
+<td>0.991 to 0.996</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td><code>scanfirst</code></td>
+<td>0.946 to 0.950</td>
+</tr>
+</tbody>
+</table>
+<p>Recall@10 / distances per query, the mean of the three seeds, and the plans that <code>pick</code> chose:</p>
+<table>
+<thead>
+<tr>
+<th>Filter, share</th>
+<th><code>walk</code></th>
+<th><code>scanfirst</code></th>
+<th><code>navix</code></th>
+<th><code>pick</code></th>
+<th><code>pick-current</code></th>
+<th>Plan of <code>pick</code>: walk / scan / NaviX walk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>random, 0.5</td>
+<td>0.9971 / 1,248</td>
+<td>0.9999 / 5,055</td>
+<td>0.9998 / 1,181</td>
+<td>0.9998 / 1,181</td>
+<td>0.9971 / 1,248</td>
+<td>0.00 / 0.00 / 1.00</td>
+</tr>
+<tr>
+<td>random, 0.3</td>
+<td>0.9992 / 1,339</td>
+<td>1.0000 / 3,055</td>
+<td>0.9998 / 1,330</td>
+<td>0.9998 / 1,330</td>
+<td>0.9992 / 1,339</td>
+<td>0.00 / 0.00 / 1.00</td>
+</tr>
+<tr>
+<td>random, 0.1</td>
+<td>0.9999 / 1,527</td>
+<td>0.9999 / 1,055</td>
+<td>0.9999 / 942</td>
+<td>0.9999 / 1,000</td>
+<td>0.9999 / 1,000</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>random, 0.03</td>
+<td>1.0000 / 5,056</td>
+<td>1.0000 / 355</td>
+<td>0.9993 / 407</td>
+<td>1.0000 / 300</td>
+<td>1.0000 / 300</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>random, 0.01</td>
+<td>0.9999 / 5,161</td>
+<td>0.9999 / 155</td>
+<td>0.9999 / 221</td>
+<td>0.9999 / 100</td>
+<td>0.9999 / 100</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>random, 0.001</td>
+<td>1.0000 / 5,071</td>
+<td>1.0000 / 65</td>
+<td>1.0000 / 66</td>
+<td>1.0000 / 10</td>
+<td>1.0000 / 10</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>positive, 0.5</td>
+<td>0.9837 / 1,056</td>
+<td>0.9999 / 5,055</td>
+<td>0.9837 / 1,049</td>
+<td>0.9837 / 1,066</td>
+<td>0.9837 / 1,066</td>
+<td>1.00 / 0.00 / 0.00</td>
+</tr>
+<tr>
+<td>positive, 0.3</td>
+<td>0.9837 / 1,056</td>
+<td>0.9999 / 3,055</td>
+<td>0.9837 / 1,045</td>
+<td>0.9837 / 1,062</td>
+<td>0.9837 / 1,062</td>
+<td>1.00 / 0.00 / 0.00</td>
+</tr>
+<tr>
+<td>positive, 0.1</td>
+<td>0.9907 / 1,127</td>
+<td>1.0000 / 1,055</td>
+<td>0.9794 / 848</td>
+<td>1.0000 / 1,000</td>
+<td>1.0000 / 1,000</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>positive, 0.03</td>
+<td>0.9994 / 1,371</td>
+<td>1.0000 / 355</td>
+<td>1.0000 / 1,109</td>
+<td>1.0000 / 300</td>
+<td>1.0000 / 300</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>positive, 0.01</td>
+<td>1.0000 / 1,588</td>
+<td>1.0000 / 155</td>
+<td>1.0000 / 702</td>
+<td>1.0000 / 100</td>
+<td>1.0000 / 100</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>positive, 0.001</td>
+<td>1.0000 / 5,071</td>
+<td>1.0000 / 65</td>
+<td>1.0000 / 75</td>
+<td>1.0000 / 10</td>
+<td>1.0000 / 10</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>negative, 0.5</td>
+<td>0.3862 / 5,061</td>
+<td>1.0000 / 5,055</td>
+<td>0.6339 / 1,987</td>
+<td>0.9982 / 5,052</td>
+<td>0.9979 / 5,055</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>negative, 0.3</td>
+<td>0.2179 / 5,109</td>
+<td>1.0000 / 3,055</td>
+<td>0.7585 / 2,005</td>
+<td>0.9991 / 3,051</td>
+<td>0.9980 / 3,060</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>negative, 0.1</td>
+<td>0.9768 / 6,028</td>
+<td>1.0000 / 1,055</td>
+<td>0.9514 / 983</td>
+<td>1.0000 / 1,000</td>
+<td>1.0000 / 1,000</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>negative, 0.03</td>
+<td>1.0000 / 5,361</td>
+<td>1.0000 / 355</td>
+<td>0.9999 / 457</td>
+<td>1.0000 / 300</td>
+<td>1.0000 / 300</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>negative, 0.01</td>
+<td>1.0000 / 5,161</td>
+<td>1.0000 / 155</td>
+<td>1.0000 / 188</td>
+<td>1.0000 / 100</td>
+<td>1.0000 / 100</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+<tr>
+<td>negative, 0.001</td>
+<td>1.0000 / 5,071</td>
+<td>1.0000 / 65</td>
+<td>1.0000 / 65</td>
+<td>1.0000 / 10</td>
+<td>1.0000 / 10</td>
+<td>0.00 / 1.00 / 0.00</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The two samples told the three kinds of filter apart. At the shares 0.5 and 0.3, the share of passing rows near the query was 0.982 to 0.996 with the positive filter, 0.002 to 0.011 with the negative one, and within 0.001 of the share of the first sample with the random one (all as means of a run). In every cell and seed, at least 0.99 of the queries took the plan in the last column.</li>
+<li>At 10,000 rows a share of 0.1 or less allows at most 1,000 rows, so step 1 scans there whatever the filter is. <code>pick</code> computes 0.15 to 0.95 times the distances of the best current plan in those cells only because it does not search the upper layers before such a scan, which <code>scanfirst</code> does.</li>
+<li>The walk of NaviX was chosen with the random filter at 0.5 and 0.3. It saved 0.4% to 5.6% of the distances of the shipped walk there, with a recall of 0.9998 against 0.9971 and 0.9992, and it asked the filter 4.3 and 3.7 times as often. At this size the shipped walk is already cheap on such a filter, which leaves little to gain.</li>
+<li><code>pick-current</code>, the rule without the walk of NaviX, held bars 1 and 2 too.</li>
+<li>The run also shows a weakness of the shipped search. With the negative filter at the shares 0.5 and 0.3, <code>walk</code> had a recall of 0.37 to 0.41 and of 0.21 to 0.22, with 5,059 to 5,137 distances per query, and it scanned for at most 2.6% of the queries. In the code, a walk that goes past its budget, 5,000 distances here, is replaced by the scan only when it has collected fewer than <code>ef</code> rows; with <code>ef</code> rows it returns them. In the runs of <a href="#s7-and-s8-results">S7 and S8</a> at 100,000 rows the negative filters ended in a scan. <code>pick</code> scanned these cells, with a recall of 0.996 to 1.000 and no more distances than <code>walk</code>.</li>
+</ul>
 <h3 id="segments-against-one-graph-results">Segments against one graph: results<a class="headerlink" href="#segments-against-one-graph-results" title="Permanent link">&para;</a></h3>
 <p>By the <a href="#when-segments-lose-on-a-shape">rule</a>, segments lose on no shape that it judges, so it sends no shape to a timed run. These are screen results on generated data: nothing is timed, and no default changes.</p>
 <p>The runs are on commit <code>86d0138</code> (<a href="https://github.com/humemai/tiervec/pull/187">#187</a>), once per seed (<a href="https://github.com/humemai/tiervec/actions/runs/46135169572">46135169572</a> with seed 1, <a href="https://github.com/humemai/tiervec/actions/runs/46135171683">46135171683</a> with seed 2, <a href="https://github.com/humemai/tiervec/actions/runs/46135174329">46135174329</a> with seed 3), all on runners with 16 vector lanes, and none has a failing violation. <code>tier</code> built no graph on <code>p20</code> and <code>p200</code> (<code>rowsBuiltPerRowWritten</code> 0.000 with every seed), so the rule judges neither; their numbers are in the summaries of the runs. It judges <code>p2000</code> and <code>a10k</code>.</p>
