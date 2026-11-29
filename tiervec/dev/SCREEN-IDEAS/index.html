@@ -1008,6 +1008,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-segment-search-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The segment search screen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-repair-of-s12" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1128,6 +1139,17 @@
     <span class="md-ellipsis">
       
         S9 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s10-and-s11-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S10 and S11 results
       
     </span>
   </a>
@@ -1554,6 +1576,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-segment-search-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The segment search screen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-repair-of-s12" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1674,6 +1707,17 @@
     <span class="md-ellipsis">
       
         S9 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s10-and-s11-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S10 and S11 results
       
     </span>
   </a>
@@ -2002,6 +2046,20 @@
 <td>failed: <code>graph-a12</code> missed the bound on unreached rows with every seed (up to 9,213 rows), and the mean-recall bound with seed 3 (0.0060 below <code>rebuild</code>); the final-recall bound held (<a href="#s9-results">results</a>)</td>
 </tr>
 <tr>
+<td>S10</td>
+<td>A beam for each segment by its size: the existing setting <code>splitBeam</code>, with which segment s gets max(k, ceil(<code>ef</code> × rows(s) / rows of all searched segments)) instead of <code>ef</code>. Lucene 10.6.0 also sizes its first pass over a segment by the segment's share, with a margin, and then searches again the segments whose hits all made the global top (<a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java"><code>AbstractKnnVectorQuery</code></a>); that second pass is not part of this idea. <a href="https://github.com/humemai/tiervec/issues/4">#4</a></td>
+<td>The full beam in every segment computes far more distances than the answer needs, and a beam by size keeps the recall of the tier. It may miss the recall bound: the distribution moves, so segments hold different clusters, and a split by size does not know which segment holds the neighbors of a query</td>
+<td>The <a href="#the-segment-search-screen">segment search screen</a>, with each of the seeds 1, 2, and 3: on <code>a10k</code> and <code>a100k</code>, <code>recallChurnMean</code> of <code>tier-split</code> is at least that of <code>tier</code> minus 0.005 and its <code>distancesPerSearch</code> at most 0.6 times that of <code>tier</code>; on <code>p2000</code>, <code>recallChurnMean</code> is at least that of <code>tier</code> minus 0.005 and <code>distancesPerSearch</code> at most that of <code>tier</code>; no run has a failing violation</td>
+<td>failed: with every seed, recall below <code>tier</code> by 0.1069 to 0.1137 on <code>a10k</code> and 0.3386 to 0.3409 on <code>a100k</code>; the distance bounds held (<a href="#s10-and-s11-results">results</a>)</td>
+</tr>
+<tr>
+<td>S11</td>
+<td>One beam over all segments (<code>sharedBeam</code>, new, off by default): the walks of the segments take turns, always the one whose nearest candidate is nearest of all, and a walk ends when that candidate is farther than both the <code>ef</code>-th nearest row found in all segments and the <code>k</code>-th nearest row found in its own. The shared queue and the floor per segment follow Lucene's <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/knn/MultiLeafKnnCollector.java"><code>MultiLeafKnnCollector</code></a>, whose greediness of 0.9 leaves a tenth of the beam to each segment on its own (here <code>k</code> 10 of <code>ef</code> 100), and which Elastic <a href="https://www.elastic.co/search-labs/blog/multi-graph-vector-search">describes</a> as faster at slightly lower recall. <a href="https://github.com/humemai/tiervec/issues/4">#4</a></td>
+<td>The work goes to the segments that hold rows near the query, and the walks of the others end early, so the recall stays near that of the tier with far fewer distance computations</td>
+<td>As S10, with <code>tier-shared</code> in place of <code>tier-split</code></td>
+<td>failed: with every seed, recall below <code>tier</code> by 0.0168 to 0.0197 on <code>a10k</code> and 0.1930 to 0.1978 on <code>a100k</code>; the distance bounds held (<a href="#s10-and-s11-results">results</a>); not merged</td>
+</tr>
+<tr>
 <td>S12</td>
 <td>Keep a spanning tree of layer 0 (<code>keepReachable</code>, new, off by default), for the <a href="#why-rows-lose-all-ways-in">measured causes</a>: <a href="#the-repair-of-s12">the repair</a>. <a href="https://arxiv.org/abs/1707.00143">NSG</a> spans its graph once after the build and links the nodes that the tree misses to their approximate nearest neighbors (section 3.5, step iv). Lucene 10.6.0 has a pass that connects the components of a finished graph and does not call it, as too expensive by the comment in <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/util/hnsw/HnswGraphBuilder.java"><code>HnswGraphBuilder</code></a>. <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>The tree forbids or repairs each measured cause (removed rows, dropped edges, a moved entry), so no live row is unreached at any checkpoint, and recall stays within the bounds of S6</td>
@@ -2013,6 +2071,17 @@
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
 <p><code>--turnover 15 --checkpoints 15</code> on <code>a10k</code>: 150 rounds, each retiring a tenth of the rows, with a checkpoint every 10 rounds, on the data and the write mix of the screen. The rows that arrive come from one cluster after another, so the distribution goes around the 8 clusters many times. The control of the live graph is the arm <code>rebuild</code>, a new graph from the live rows at every checkpoint; the control of the insert merge is <code>tier-m1</code>, whose every merge rebuilds the same layout. The variants are <code>graph-a10</code>, <code>graph-a12</code>, <code>rebuild</code>, <code>tier-m1</code>, and <code>tier-m1-insert</code>. The bars of S4, S5, and S6 were written on 2026-11-28, before any run of them. The bar of S9 was written on 2026-11-28, after the runs of S4 and S6 and before any long churn with two passes.</p>
 <p>The bars of S1 and S2 were changed on 2026-11-28, before their first run on <code>a10k</code>. They named <code>recallLowest</code> (see <a href="#the-data-of-the-screen">above</a>), one seed, and for S2 the default tier. At the default <code>maxSegments</code> of 8 the count rule merges the smallest segments, so by the code the largest one, which <code>MergeMode.INSERT</code> needs, is not among them under churn. S2 is so judged with <code>maxSegments</code> 1, where every merge takes the largest segment; <code>tier</code> and <code>tier-insert</code> still run, to show what the default layout does.</p>
+<h3 id="the-segment-search-screen">The segment search screen<a class="headerlink" href="#the-segment-search-screen" title="Permanent link">&para;</a></h3>
+<p>The screen of S10 and S11: the screen preset on its data above, with <code>-f shapes=p2000,a10k,a100k</code>, 3 turnovers and 10 checkpoints (the defaults), once for each of the seeds 1, 2, and 3. The judged variants are <code>tier</code>, <code>tier-split</code> (<code>tier splitBeam=true</code>), and <code>tier-shared</code> (<code>tier sharedBeam=true</code>), compared in the same run. Three more variants are reported and decide nothing: <code>tier-split-ef200</code> and <code>tier-shared-ef200</code> (the same with <code>graph.efSearch=200</code>), and <code>graph-a10</code>, one graph that is updated in place. The bars of S10 and S11 were written on 2026-11-29, before any run of these variants on these shapes and before the code of S11. The setting <code>sharedBeam</code> exists on commit <code>4b10483</code> only: the idea <a href="#s10-and-s11-results">failed</a>, and the code was not merged.</p>
+<p><code>sharedBeam</code>, in detail:</p>
+<ul>
+<li>It applies to a search without a filter of the host, with scan-first off (<code>filterScanBelow</code> 0), over two or more segments. Every other search takes the path it takes without the setting. The tails are scanned exactly, as before.</li>
+<li>In each segment the upper layers are searched as before. The node reached on layer 0 is the first candidate of that segment.</li>
+<li>Two sets hold distances of rows that may be returned: one for all segments, of the <code>ef</code> nearest, and one for each segment, of its <code>k</code> nearest. A candidate or a neighbor is worth following when the first set has fewer than <code>ef</code> rows or it is nearer than their farthest, or when the same holds for the set of its segment and <code>k</code>.</li>
+<li>The segment whose nearest candidate is nearest of all takes the next step: the candidate is removed, and its neighbors that are worth following become candidates and enter the sets. The walk of a segment ends when its nearest candidate is farther than both sets allow, or when it has none left.</li>
+<li>In a segment with hidden rows, a walk that has computed more than <code>max(50 * ef, rows / 20)</code> distances on layer 0 with fewer than <code>k</code> rows that may be returned is replaced by an exact scan of the segment, as a filtered walk is.</li>
+<li>Each segment returns its best rows as before, and the tier merges them with the hits of the tails.</li>
+</ul>
 <h3 id="the-repair-of-s12">The repair of S12<a class="headerlink" href="#the-repair-of-s12" title="Permanent link">&para;</a></h3>
 <p>The bar of S12 was written on 2026-11-29, after the <a href="#why-rows-lose-all-ways-in">connectivity trace</a> and before the code of the repair or any run with it. The variants are those of the long churn without <code>graph-a12</code>, with <code>graph-a10-tree</code> (<code>graph graph.alpha=1.0 reachable=true</code>) and <code>tier-m1-insert-tree</code> (<code>tier maxSegments=1 mergeMode=INSERT reachable=true</code>). <code>graph-a10</code> and <code>tier-m1-insert</code> run beside them and are reported, as are the distance computations per search and per written row, which have no bar. The setting <code>reachable</code> exists on commit <code>c3b638c</code> only: the idea <a href="#s12-results">failed</a>, and the code was not merged.</p>
 <p><code>reachable=true</code>, in detail. Every live row but the entry has a parent, a row that lists it on layer 0, and following parents leads to the entry.</p>
@@ -3452,6 +3521,428 @@
 <p>The bound on unreached rows failed with every seed: at its worst checkpoint <code>graph-a12</code> left 9,139 to 9,213 of 10,000 rows unreached at layer 0, and <code>rebuild</code> at most 2. The mean-recall bound failed with seed 3, and the final-recall bound held with every seed. The graph came apart, as was expected when the bar was registered. The default <code>alpha</code> stays 1.0.</p>
 <p>Two passes still did better than one. <code>recallChurnMean</code> was 0.0016 to 0.0060 below that of <code>rebuild</code>, against 0.0448 to 0.0751 with one pass, and more than 10 rows were first unreached at checkpoint 4 to 6, against checkpoint 1. The most unreached rows stayed about the same (9,138 to 9,223 with one pass). A written row took 1.33 to 1.36 times the distance computations of one pass, 2.46 to 2.68 times those of <code>graph-a10</code>, and 6.99 to 7.25 times those of <code>rebuild</code>.</p>
 <p>The other four variants repeat their runs of S6. With the seeds 2 and 3, every column of <code>results.tsv</code> but the heap and all of <code>graph.tsv</code> are equal. With seed 1, whose runner in S6 had 8 vector lanes, one <code>distancesPerRowWritten</code> differs by 0.1 and a few cells of <code>graph.tsv</code> differ, while the unreached rows are equal at every checkpoint.</p>
+<h3 id="s10-and-s11-results">S10 and S11 results<a class="headerlink" href="#s10-and-s11-results" title="Permanent link">&para;</a></h3>
+<p>Both failed. With every seed, <code>tier-split</code> and <code>tier-shared</code> held the distance bound on <code>a10k</code> and <code>a100k</code> and missed the recall bound there. The runs are on commit <code>4b10483</code>, once per seed, with seed 1 on a runner with 8 vector lanes and the seeds 2 and 3 on runners with 16, and none has a failing violation. <code>sharedBeam</code> was tried on a branch and is not in the library.</p>
+<p><code>tier-split</code> (S10):</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th>Shape</th>
+<th><code>recallChurnMean</code> <code>tier-split</code> / <code>tier</code></th>
+<th>Difference (needs -0.005 or more)</th>
+<th><code>distancesPerSearch</code> <code>tier-split</code> / <code>tier</code></th>
+<th>Ratio</th>
+<th>Bound of the ratio</th>
+<th>Failing violations</th>
+<th>Holds</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>p2000</code></td>
+<td>0.9999 / 0.9999</td>
+<td>+0.0000 (holds)</td>
+<td>1559.1 / 1559.1</td>
+<td>1.000 (holds)</td>
+<td>1</td>
+<td>0</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204347973">46204347973</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>a10k</code></td>
+<td>0.8922 / 0.9991</td>
+<td>-0.1069 (fails)</td>
+<td>3003.8 / 5326.5</td>
+<td>0.564 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204347973">46204347973</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>a100k</code></td>
+<td>0.5803 / 0.9198</td>
+<td>-0.3395 (fails)</td>
+<td>5310.3 / 12758.7</td>
+<td>0.416 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204347973">46204347973</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>p2000</code></td>
+<td>0.9999 / 0.9999</td>
+<td>+0.0000 (holds)</td>
+<td>1567.3 / 1567.3</td>
+<td>1.000 (holds)</td>
+<td>1</td>
+<td>0</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204350868">46204350868</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>a10k</code></td>
+<td>0.8856 / 0.9993</td>
+<td>-0.1137 (fails)</td>
+<td>3029.4 / 5313.4</td>
+<td>0.570 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204350868">46204350868</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>a100k</code></td>
+<td>0.5772 / 0.9158</td>
+<td>-0.3386 (fails)</td>
+<td>5324.5 / 12876.8</td>
+<td>0.413 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204350868">46204350868</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>p2000</code></td>
+<td>1.0000 / 1.0000</td>
+<td>+0.0000 (holds)</td>
+<td>1570.2 / 1570.2</td>
+<td>1.000 (holds)</td>
+<td>1</td>
+<td>0</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204353550">46204353550</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>a10k</code></td>
+<td>0.8864 / 0.9991</td>
+<td>-0.1127 (fails)</td>
+<td>3063.9 / 5472.9</td>
+<td>0.560 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204353550">46204353550</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>a100k</code></td>
+<td>0.5895 / 0.9304</td>
+<td>-0.3409 (fails)</td>
+<td>5415.9 / 12951.9</td>
+<td>0.418 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204353550">46204353550</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>tier-shared</code> (S11):</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th>Shape</th>
+<th><code>recallChurnMean</code> <code>tier-shared</code> / <code>tier</code></th>
+<th>Difference (needs -0.005 or more)</th>
+<th><code>distancesPerSearch</code> <code>tier-shared</code> / <code>tier</code></th>
+<th>Ratio</th>
+<th>Bound of the ratio</th>
+<th>Failing violations</th>
+<th>Holds</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>p2000</code></td>
+<td>0.9999 / 0.9999</td>
+<td>+0.0000 (holds)</td>
+<td>1559.1 / 1559.1</td>
+<td>1.000 (holds)</td>
+<td>1</td>
+<td>0</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204347973">46204347973</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>a10k</code></td>
+<td>0.9823 / 0.9991</td>
+<td>-0.0168 (fails)</td>
+<td>3147.2 / 5326.5</td>
+<td>0.591 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204347973">46204347973</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>a100k</code></td>
+<td>0.7246 / 0.9198</td>
+<td>-0.1952 (fails)</td>
+<td>6185.2 / 12758.7</td>
+<td>0.485 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204347973">46204347973</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>p2000</code></td>
+<td>0.9999 / 0.9999</td>
+<td>+0.0000 (holds)</td>
+<td>1567.3 / 1567.3</td>
+<td>1.000 (holds)</td>
+<td>1</td>
+<td>0</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204350868">46204350868</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>a10k</code></td>
+<td>0.9797 / 0.9993</td>
+<td>-0.0196 (fails)</td>
+<td>3168.5 / 5313.4</td>
+<td>0.596 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204350868">46204350868</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>a100k</code></td>
+<td>0.7228 / 0.9158</td>
+<td>-0.1930 (fails)</td>
+<td>6244.4 / 12876.8</td>
+<td>0.485 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204350868">46204350868</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>p2000</code></td>
+<td>1.0000 / 1.0000</td>
+<td>+0.0000 (holds)</td>
+<td>1570.2 / 1570.2</td>
+<td>1.000 (holds)</td>
+<td>1</td>
+<td>0</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204353550">46204353550</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>a10k</code></td>
+<td>0.9794 / 0.9991</td>
+<td>-0.0197 (fails)</td>
+<td>3194.3 / 5472.9</td>
+<td>0.584 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204353550">46204353550</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>a100k</code></td>
+<td>0.7326 / 0.9304</td>
+<td>-0.1978 (fails)</td>
+<td>6230.4 / 12951.9</td>
+<td>0.481 (holds)</td>
+<td>0.6</td>
+<td>0</td>
+<td>no</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46204353550">46204353550</a></td>
+</tr>
+</tbody>
+</table>
+<p>All variants of the runs; the last three decide nothing:</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Variant</th>
+<th><code>recallChurnMean</code>, seeds 1 / 2 / 3</th>
+<th>Difference to <code>tier</code></th>
+<th><code>distancesPerSearch</code> over <code>tier</code></th>
+<th><code>distancesPerRowWritten</code> over <code>tier</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier</code></td>
+<td>0.9999 / 0.9999 / 1.0000</td>
+<td>-</td>
+<td>1 (1559.1 / 1567.3 / 1570.2 distances)</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-split</code></td>
+<td>0.9999 / 0.9999 / 1.0000</td>
+<td>+0.0000 to +0.0000</td>
+<td>1.000 to 1.000</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-shared</code></td>
+<td>0.9999 / 0.9999 / 1.0000</td>
+<td>+0.0000 to +0.0000</td>
+<td>1.000 to 1.000</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-split-ef200</code></td>
+<td>1.0000 / 1.0000 / 1.0000</td>
+<td>+0.0000 to +0.0001</td>
+<td>1.099 to 1.102</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-shared-ef200</code></td>
+<td>1.0000 / 1.0000 / 1.0000</td>
+<td>+0.0000 to +0.0001</td>
+<td>1.099 to 1.102</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>graph-a10</code></td>
+<td>0.9994 / 0.9994 / 0.9997</td>
+<td>-0.0005 to -0.0003</td>
+<td>0.283 to 0.286</td>
+<td>2.057 to 2.076</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier</code></td>
+<td>0.9991 / 0.9993 / 0.9991</td>
+<td>-</td>
+<td>1 (5326.5 / 5313.4 / 5472.9 distances)</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-split</code></td>
+<td>0.8922 / 0.8856 / 0.8864</td>
+<td>-0.1137 to -0.1069</td>
+<td>0.560 to 0.570</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-shared</code></td>
+<td>0.9823 / 0.9797 / 0.9794</td>
+<td>-0.0197 to -0.0168</td>
+<td>0.584 to 0.596</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-split-ef200</code></td>
+<td>0.9657 / 0.9647 / 0.9630</td>
+<td>-0.0361 to -0.0334</td>
+<td>0.695 to 0.705</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-shared-ef200</code></td>
+<td>0.9967 / 0.9971 / 0.9967</td>
+<td>-0.0024 to -0.0022</td>
+<td>0.632 to 0.646</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>graph-a10</code></td>
+<td>0.9747 / 0.9741 / 0.9733</td>
+<td>-0.0258 to -0.0244</td>
+<td>0.225 to 0.231</td>
+<td>1.654 to 1.679</td>
+</tr>
+<tr>
+<td><code>a100k</code></td>
+<td><code>tier</code></td>
+<td>0.9198 / 0.9158 / 0.9304</td>
+<td>-</td>
+<td>1 (12758.7 / 12876.8 / 12951.9 distances)</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>a100k</code></td>
+<td><code>tier-split</code></td>
+<td>0.5803 / 0.5772 / 0.5895</td>
+<td>-0.3409 to -0.3386</td>
+<td>0.413 to 0.418</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a100k</code></td>
+<td><code>tier-shared</code></td>
+<td>0.7246 / 0.7228 / 0.7326</td>
+<td>-0.1978 to -0.1930</td>
+<td>0.481 to 0.485</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a100k</code></td>
+<td><code>tier-split-ef200</code></td>
+<td>0.7306 / 0.7236 / 0.7353</td>
+<td>-0.1951 to -0.1892</td>
+<td>0.550 to 0.553</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a100k</code></td>
+<td><code>tier-shared-ef200</code></td>
+<td>0.8435 / 0.8501 / 0.8574</td>
+<td>-0.0763 to -0.0657</td>
+<td>0.615 to 0.618</td>
+<td>1.000 to 1.000</td>
+</tr>
+<tr>
+<td><code>a100k</code></td>
+<td><code>graph-a10</code></td>
+<td>0.7089 / 0.7116 / 0.7182</td>
+<td>-0.2122 to -0.2042</td>
+<td>0.195 to 0.198</td>
+<td>0.549 to 0.552</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>On <code>p2000</code> the tier had 5 graphs for its 5 collections at every checkpoint (<code>graph.tsv</code>), and the two ideas computed exactly the distances of <code>tier</code>, as they do with one segment in each collection, so the shape says nothing about them. On <code>a10k</code> the tier had 5 to 8 segments, and on <code>a100k</code> 7 or 8.</li>
+<li>The shared bound lost far less recall than the split at about the same distances on <code>a10k</code>, and less on <code>a100k</code>, where it computed more.</li>
+<li><code>tier-shared</code> ended close to one graph of all rows at the same <code>ef</code>: 0.9794 to 0.9823 against 0.9733 to 0.9747 of <code>graph-a10</code> on <code>a10k</code>, and 0.7228 to 0.7326 against 0.7089 to 0.7182 on <code>a100k</code>, with 2.45 to 2.59 times the distances of that graph. A probable reading: with one bound the segments are searched like one set of rows with a beam of <code>ef</code>, and the lead of the tier in recall at equal <code>ef</code> comes from giving each segment a beam of its own, which is the work that these ideas take away.</li>
+<li><code>tier-shared-ef200</code> held the recall bound on <code>a10k</code> at 0.632 to 0.646 times the distances, above the 0.6 of the bar, and missed it on <code>a100k</code>. It was registered as reported only and decides nothing.</li>
+<li>All variants ran at fixed settings. Whether any of them needs fewer distances than the tier at equal recall is not measured: that takes a run of each over several values of <code>ef</code>, registered with its bar first.</li>
+</ul>
 <h3 id="why-rows-lose-all-ways-in">Why rows lose all ways in<a class="headerlink" href="#why-rows-lose-all-ways-in" title="Permanent link">&para;</a></h3>
 <p>Measured on 2026-11-29 on the live graph at <code>alpha</code> 1.0 over the <a href="#the-long-churn">long churn</a>, with the program <code>ConnectivityTrace</code> (<code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=connectivity</code>), on commit <code>822d964</code>, run <a href="https://github.com/humemai/tiervec/actions/runs/46205112393">46205112393</a>, one job per seed. It drives the graph as the arm <code>graph-a10</code> does. With each seed its runbook has the SHA-256 of the runbook of <a href="#s6-results">S6</a>, and its unreached rows at the 16 checkpoints equal those of <code>graph-a10</code> there.</p>
 <p>It compares the layer-0 graph before and after every <code>consolidate()</code> with the graph before it, so each change falls into a <code>consolidate()</code> or into the writes between two of them. A row is newly cut off when the walk from the entry reached it before and does not after. For those rows the later graph is walked again with one change undone: with the rows that the phase removed still walked, with the dropped edges between rows that live in both graphs put back, with both, or from the entry of the earlier graph.</p>
