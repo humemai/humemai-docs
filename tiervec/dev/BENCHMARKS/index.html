@@ -1042,6 +1042,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Paced writes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-merge-policy-study-at-100000-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The merge policy study at 100,000 rows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1088,6 +1105,17 @@
     <span class="md-ellipsis">
       
         The cost of reading a version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-cost-of-the-fixed-lane-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The cost of the fixed lane order
       
     </span>
   </a>
@@ -1633,6 +1661,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Paced writes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-merge-policy-study-at-100000-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The merge policy study at 100,000 rows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1679,6 +1724,17 @@
     <span class="md-ellipsis">
       
         The cost of reading a version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-cost-of-the-fixed-lane-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The cost of the fixed lane order
       
     </span>
   </a>
@@ -2241,6 +2297,61 @@
 </tbody>
 </table>
 <p>The run fails when a count is wrong, the worker failed, an answer is malformed, the tier did not become idle, or recall at <code>--ef</code> is below <code>--min-recall</code>. The options and their defaults are the method <code>PacedWrites.defaults()</code>.</p>
+<h3 id="the-merge-policy-study-at-100000-rows">The merge policy study at 100,000 rows<a class="headerlink" href="#the-merge-policy-study-at-100000-rows" title="Permanent link">&para;</a></h3>
+<p>The study asked whether the default merge policy should become one large segment plus a small recent one: <code>maxSegments</code> 2, <code>mergeFan</code> 2, <code>mergeTriggerRatio</code> 0.10, <code>splitBeam</code> true. Its <a href="https://github.com/humemai/tiervec/issues/4#issuecomment-7213369181">rules</a> were posted before any timed run, and the <a href="https://github.com/humemai/tiervec/issues/4#issuecomment-7257781005">result</a> was run on 2026-11-28 and 29. The result files and the script that computes the figures are in <a href="https://github.com/humemai/tiervec/blob/main/results/4/README.md">results/4/</a>.</p>
+<ul>
+<li><strong>Run.</strong> Commit <code>6088804</code>. 100,000 base rows, then 80,000 adds at 400 per second (sift128, L2) or 100 per second (dbpedia768, cosine), with 100 searches per second beside them. <code>tailLimit</code> 2000, <code>smallLimit</code> 1000, <code>M</code> 16, <code>efConstruction</code> 200, float32, <code>k</code> 10. Five rounds, a fresh JVM per run.</li>
+<li><strong>Machine.</strong> i9-12900HK, turbo off, cores 0 to 11, 4 build threads, Temurin 25.0.5 with an 8 GB heap, G1, and the Vector API module.</li>
+<li><strong>Rule.</strong> The default changes only if the candidate matches its latency at equal recall (gate 1), rebuilds at most 13 rows per row added (gate 2), and keeps up with no back-pressure wait (gate 3) on both data sets, and if the revert line against one sealed graph of all rows does not fire.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Check (rule), candidate in all 5 runs</th>
+<th>sift128</th>
+<th>dbpedia768</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate 1: p50 over the current default at recall 0.95 (upper end of the interval at most 1.05)</td>
+<td>0.47 [0.45, 0.50] PASS</td>
+<td>0.35 [0.34, 0.37] PASS</td>
+</tr>
+<tr>
+<td>Gate 1: the same at recall 0.99</td>
+<td>0.42 [0.41, 0.45] PASS</td>
+<td>0.39 [0.37, 0.43] PASS</td>
+</tr>
+<tr>
+<td>Gate 2: rows rebuilt per row added (at most 13)</td>
+<td>11.76 to 11.89 PASS</td>
+<td>11.76 to 11.85 PASS</td>
+</tr>
+<tr>
+<td>Gate 3: share of the stream with a seal or merge running (at most 0.8)</td>
+<td>0.45 to 0.46</td>
+<td>0.47 to 0.48</td>
+</tr>
+<tr>
+<td>Gate 3: back-pressure waits (none)</td>
+<td>2,883 to 5,405 FAIL</td>
+<td>8,723 to 19,070 FAIL</td>
+</tr>
+<tr>
+<td>Longest delay of one add (reported, no rule)</td>
+<td>721 to 1,352 ms</td>
+<td>2,205 to 4,787 ms</td>
+</tr>
+<tr>
+<td>Revert line against one sealed graph</td>
+<td>5 of 5 runs fail: FIRES</td>
+<td>5 of 5 runs fail: FIRES</td>
+</tr>
+</tbody>
+</table>
+<p>Gates 1 and 2 pass, gate 3 fails, and the revert line fires on both data sets, so the default stays and the candidate stays opt-in.</p>
+<p>Not covered: other data sets, more than 180,000 rows, deletes and replacements, more than one writer or searcher, other hosts, and the sweep of <code>smallLimit</code> and <code>tailLimit</code>.</p>
 <h2 id="the-cost-of-polling">The cost of polling<a class="headerlink" href="#the-cost-of-polling" title="Permanent link">&para;</a></h2>
 <p><code>PollCost</code>, in <code>src/bench</code>, compares a search that has a <code>SearchContext</code> with the same search without one (<a href="https://github.com/humemai/tiervec/issues/11">issue #11</a>). The context never expires and does what a host does at each poll: it reads a cancel flag and <code>System.nanoTime()</code> against a deadline. One JVM builds a tier of 20,000 vectors of dimension 128 and times 200 queries in three cells: <code>tail</code> (the exact scan of a tail), <code>walk</code> (the graph walk of one segment) and <code>scan</code> (the exact scan of a segment under a filter that passes one id in ten). Each of 40 rounds times both arms, and the arm that goes first alternates. A cell reports the median over the rounds of the time with the context divided by the time without it. The run fails when the two arms answer differently.</p>
 <p>The workflow <code>poll-cost.yml</code> runs it in 10 fresh JVMs on JDK 21 and on JDK 25 and prints the median, the smallest and the largest ratio of the JVMs. It starts by hand, and on a pull request that changes the harness or the workflow. It has no speed bar: a study writes its bound down before the run, as <a href="../ROADMAP/#how-to-read-measurements">ROADMAP.md</a> asks. The cells compare the two paths of the same build. They do not compare it with a build that has no polling code.</p>
@@ -2631,6 +2742,142 @@
 </table>
 <p>All 8 figures are within the margin. With hidden rows the code with versions was faster, by 7% to 8%. Without them it was about 0.5% slower on JDK 25 and showed no difference on JDK 21. Of 1152 runs none failed and none was unclean under the throttle rule, and the A/A control stayed between 0.9972 and 1.0033. The comparison covers the three changes together and says nothing about which of them moved a figure.</p>
 <p>Not covered: search while writes run, many search threads, filters, <code>SearchContext</code>, SQ8, mapped vector storage, a tail with replaced or deleted slots, a frozen tail, other dimensions, sizes, and shares of hidden rows, checkpoint and open, aarch64, 16 float lanes, and native images.</p>
+<h2 id="the-cost-of-the-fixed-lane-order">The cost of the fixed lane order<a class="headerlink" href="#the-cost-of-the-fixed-lane-order" title="Permanent link">&para;</a></h2>
+<p>Since <a href="https://github.com/humemai/tiervec/pull/105">#105</a> the graph kernels of a JVM add the lanes in a fixed order (<a href="https://github.com/humemai/tiervec/issues/169">issue #169</a>). The study below measured what that costs. Its <a href="https://github.com/humemai/tiervec/issues/169#issuecomment-7224291468">pass rules</a> were posted before any timed run, and the <a href="https://github.com/humemai/tiervec/issues/169#issuecomment-7257418051">result</a> was run on 2026-11-29. The harness, the result files, and the script that computes the figures are in <a href="https://github.com/humemai/tiervec/blob/main/results/169/README.md">results/169/</a>.</p>
+<ul>
+<li><strong>Arms.</strong> <code>cbc3be7</code>, the parent of the merge of #105 (before), against <code>9128fa7</code>, that merge (after), and <code>cbc3be7</code> a second time in its own JVMs as the A/A control.</li>
+<li><strong>Figures.</strong> Nanoseconds per call of three graph kernels at 128 and 768 dimensions, and the p50 of single-thread search on 20,000 vectors of dimension 128 at the default <code>efSearch</code>, on two JDKs. A run is a fresh JVM. A figure is the geometric mean of after / before over 24 rounds, with a 95% bootstrap interval over rounds.</li>
+<li><strong>Machine.</strong> One x86-64 machine with AVX2 (8 float lanes), turbo off, every JVM on the same two cores, JDK 21.0.12 and 25.0.5 with a 1 GB heap and the Vector API module.</li>
+<li><strong>Rule.</strong> <code>COST</code> when the lower end of the interval is above 1.03, <code>WITHIN</code> when the upper end is at most 1.03, and <code>AT THE MARGIN</code> when a narrow interval contains 1.03.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Figure, dimension</th>
+<th>JDK</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+<th style="text-align: right;">After / before [95% interval]</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>search p50, 20,000 rows, 128</td>
+<td>21</td>
+<td style="text-align: right;">111.20 µs</td>
+<td style="text-align: right;">121.27 µs</td>
+<td style="text-align: right;">1.0967 [1.0880, 1.1052]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td>search p50, 20,000 rows, 128</td>
+<td>25</td>
+<td style="text-align: right;">112.71 µs</td>
+<td style="text-align: right;">120.83 µs</td>
+<td style="text-align: right;">1.0714 [1.0641, 1.0785]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>dot</code>, 128</td>
+<td>21</td>
+<td style="text-align: right;">16.63 ns</td>
+<td style="text-align: right;">21.33 ns</td>
+<td style="text-align: right;">1.2833 [1.2773, 1.2894]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>dot</code>, 128</td>
+<td>25</td>
+<td style="text-align: right;">15.59 ns</td>
+<td style="text-align: right;">19.97 ns</td>
+<td style="text-align: right;">1.2788 [1.2736, 1.2836]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>l2</code>, 128</td>
+<td>21</td>
+<td style="text-align: right;">18.76 ns</td>
+<td style="text-align: right;">23.53 ns</td>
+<td style="text-align: right;">1.2571 [1.2523, 1.2625]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>l2</code>, 128</td>
+<td>25</td>
+<td style="text-align: right;">17.27 ns</td>
+<td style="text-align: right;">21.85 ns</td>
+<td style="text-align: right;">1.2663 [1.2597, 1.2731]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>dotQ8</code>, 128</td>
+<td>21</td>
+<td style="text-align: right;">22.62 ns</td>
+<td style="text-align: right;">26.84 ns</td>
+<td style="text-align: right;">1.1884 [1.1839, 1.1934]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>dotQ8</code>, 128</td>
+<td>25</td>
+<td style="text-align: right;">21.48 ns</td>
+<td style="text-align: right;">27.01 ns</td>
+<td style="text-align: right;">1.2568 [1.2393, 1.2750]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>dot</code>, 768</td>
+<td>21</td>
+<td style="text-align: right;">87.19 ns</td>
+<td style="text-align: right;">89.66 ns</td>
+<td style="text-align: right;">1.0273 [1.0151, 1.0389]</td>
+<td>AT THE MARGIN</td>
+</tr>
+<tr>
+<td><code>dot</code>, 768</td>
+<td>25</td>
+<td style="text-align: right;">82.40 ns</td>
+<td style="text-align: right;">89.35 ns</td>
+<td style="text-align: right;">1.0888 [1.0795, 1.0989]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>l2</code>, 768</td>
+<td>21</td>
+<td style="text-align: right;">97.19 ns</td>
+<td style="text-align: right;">102.03 ns</td>
+<td style="text-align: right;">1.0457 [1.0400, 1.0514]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>l2</code>, 768</td>
+<td>25</td>
+<td style="text-align: right;">96.31 ns</td>
+<td style="text-align: right;">101.39 ns</td>
+<td style="text-align: right;">1.0570 [1.0502, 1.0641]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>dotQ8</code>, 768</td>
+<td>21</td>
+<td style="text-align: right;">138.74 ns</td>
+<td style="text-align: right;">144.30 ns</td>
+<td style="text-align: right;">1.0425 [1.0397, 1.0456]</td>
+<td>COST</td>
+</tr>
+<tr>
+<td><code>dotQ8</code>, 768</td>
+<td>25</td>
+<td style="text-align: right;">137.18 ns</td>
+<td style="text-align: right;">139.55 ns</td>
+<td style="text-align: right;">1.0199 [1.0151, 1.0248]</td>
+<td>WITHIN</td>
+</tr>
+</tbody>
+</table>
+<p>Of the 14 figures 12 are <code>COST</code>, 1 is at the margin, and 1 is within it. Of 1152 runs 0 failed and 0 were unclean under the throttle rule.</p>
+<p>Not covered: aarch64, 16 float lanes, native images, other JDKs, search at 768 dimensions, SQ8 search, and concurrent search.</p>
 <h2 id="the-ci-smoke">The CI smoke<a class="headerlink" href="#the-ci-smoke" title="Permanent link">&para;</a></h2>
 <p>The job <code>bench smoke (JDK 21)</code> and <code>(JDK 25)</code> compiles the harness with the library and runs it at n = 10,000 and dimension 768, with 100 queries, one extra beam width (32), shares 0.1 and 0.01, and 15 seconds of the concurrent phase. It is not a required check, and it runs beside the fast tests. It proves that the harness runs, that its answers agree with its own exact scan, and that the checks above hold on a small tier. It prints timings and has no speed bar: the runner is shared, so a timing is only a ratio inside one run.</p>
 <p>The recall floors of the smoke are 0.90 for the unfiltered and the walk cells and 0.99 for the cells that scan first. In the first runs (CI run 43133522549, JDK 21 and 25) recall was 1.0000 unfiltered, 0.997 to 1.0000 for the filtered walk and 1.0000 for every scan-first cell, and a run took 21 to 23 seconds (the job about 30 seconds). The floors leave room for a different structure of the segments from one run to the next, and they are far above what a broken index gives: a tier that returned only its tail would find at most the 20 percent of the data that the tail holds, and the scan-first path is exact apart from a swapped tie at the boundary of the top <code>k</code>. A control step of the job runs the harness with a floor that cannot be met (recall of at least 1.5) and requires exit code 1 and a <code>BENCH-FAILURE</code> line, so the failure path is not a path that never runs.</p>
