@@ -1062,6 +1062,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-budget-scan-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The budget scan screen
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1216,6 +1227,17 @@
     <span class="md-ellipsis">
       
         S14 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s15-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S15 results
       
     </span>
   </a>
@@ -1674,6 +1696,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-budget-scan-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The budget scan screen
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1828,6 +1861,17 @@
     <span class="md-ellipsis">
       
         S14 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s15-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S15 results
       
     </span>
   </a>
@@ -2170,6 +2214,13 @@
 <td>The four bars of the <a href="#the-storage-screen">storage screen</a>, with each of the seeds 1, 2, and 3</td>
 <td>passed with every seed: on <code>a10k</code>, 0.437 times the bytes per row held and 0.316 to 0.339 times the heap; passed <a href="#the-storage-screen-at-100000-rows">at 100,000 rows</a> too with every seed, on commit <code>c7ea44d</code>: 0.306 times the bytes held, 0.308 to 0.309 times the heap, 1.055 times the distances per search, and <code>recallChurnMean</code> from 0.0011 below to 0.0014 above the control; without codes (<code>tier-mapped</code>) 266 to 271 bytes per row against 1,178 to 1,184 with them (runs <a href="https://github.com/humemai/tiervec/actions/runs/46222058386">46222058386</a>, <a href="https://github.com/humemai/tiervec/actions/runs/46222060463">46222060463</a>, <a href="https://github.com/humemai/tiervec/actions/runs/46222062566">46222062566</a>; <a href="#s14-results">results at the small sizes</a>)</td>
 </tr>
+<tr>
+<td>S15</td>
+<td>Scan whenever a filtered walk passes its budget, whatever it collected (<a href="#the-budget-scan-screen">the rules</a>). Lucene 10.6.0 also replaces a filtered search that passes its visit limit with an exact search: <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java"><code>AbstractKnnVectorQuery.getLeafResults</code></a> returns the hits of the approximate search only when its count of visited vectors is exact and it holds enough of them, and a search that <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/AbstractKnnCollector.java">reached the limit</a> <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/TopKnnCollector.java">does not report one</a>. There the limit is the number of documents that pass the filter plus one; here the budget stays as it is. <a href="https://github.com/humemai/tiervec/issues/209">#209</a></td>
+<td>A walk that its budget stops has not finished, so the rows that it holds can miss much of the answer, and the scan returns the exact answer</td>
+<td>The two bars of the <a href="#the-budget-scan-screen">budget scan screen</a>, with each of the seeds 1, 2, and 3</td>
+<td>passed with every seed: recall@10 of at least 0.9998 in each of the 10 cells past the budget, and the recall and distances of the rule before in the other 8 (<a href="#s15-results">results</a>); the change is in the library</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2209,7 +2260,7 @@
 <p>Each cell reports its correlation as <a href="https://arxiv.org/abs/2506.23397">NaviX</a> measures it, here with 100 neighbors: the share of the 100 nearest of all rows that are allowed, divided by the allowed share. 1 means no correlation.</p>
 <p><strong>Arms.</strong></p>
 <ul>
-<li><code>walk</code>: the shipped filtered search with <code>filterScanBelow</code> 0. The walk traverses every neighbor and collects those that pass. When it has computed more than <code>max(50 * ef, rows / 20)</code> distances, 5,000 here, and has collected fewer than <code>ef</code>, an exact scan follows.</li>
+<li><code>walk</code>: the shipped filtered search with <code>filterScanBelow</code> 0. The walk traverses every neighbor and collects those that pass. When it has computed more than <code>max(50 * ef, rows / 20)</code> distances, 5,000 here, and has collected fewer than <code>ef</code>, an exact scan follows. That is the walk of the runs of S7, S8, and S13. Since <a href="#s15-results">S15</a> the library scans after every walk that passes that budget, and the arm <code>walk-ef</code> keeps the rule described here.</li>
 <li><code>scanfirst</code>: the shipped filtered search with <code>filterScanBelow</code> 1: the upper layers, the 256-row sample of the share, then the exact scan.</li>
 <li><code>acorn</code> (S7) and <code>navix</code> (S8): benchmark code only. The upper layers are searched as shipped, without the filter. On layer 0 the node reached there is a candidate whether it passes or not, and apart from it only rows that pass become candidates. A walk stops when its nearest candidate is farther than the worst of <code>ef</code> collected rows, or when it has computed more than 5,000 distances on layer 0. A walk that ends with fewer than <code>ef</code> rows collected, for either reason or because no candidate is left, is followed by the exact scan. The predicate is asked at most once per row in a walk; a scan asks it again.</li>
 </ul>
@@ -2312,6 +2363,27 @@
 <li>Gain: there is a share of 0.1 or more, the same with all three seeds, at which with the random filter <code>distancesPerQuery</code> of <code>pick</code> is at most 0.7 times that of the best current plan.</li>
 </ol>
 <p>S13 passes when all three hold. <code>filterCallsPerQuery</code> has no bar. A pass sends the rule to a confirmation at 100,000 rows, under rules written before that run, and no default or threshold changes.</p>
+<h3 id="the-budget-scan-screen">The budget scan screen<a class="headerlink" href="#the-budget-scan-screen" title="Permanent link">&para;</a></h3>
+<p>The screen of S15. It is the <a href="#the-filter-pick-screen">filter pick screen</a> with its 18 cells, its data, graph, <code>k</code>, <code>ef</code>, queries, and metrics at 10,000 rows, and with other arms, all from one run. <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=filtered-budget</code> runs it once for each of the seeds 1, 2, and 3. These rules were written on 2026-11-29, before the arm <code>walk-ef</code>, the change, or any run of them existed. The recall of the walk with the rule before was known then from the same cells (<a href="#s13-results">S13</a>).</p>
+<p><strong>The rules.</strong> A filtered walk has a budget of <code>max(50 * ef, rows / 20)</code> distance computations on layer 0, 5,000 here. A walk passes its budget when the budget stops it, which is when it has computed more than that and its own stop rule has not ended it.</p>
+<ul>
+<li>Before: the exact scan follows a walk that passed its budget only when it has collected fewer than <code>ef</code> rows. Otherwise the walk returns the rows that it holds.</li>
+<li>S15: the exact scan follows every walk that passed its budget, whatever it collected.</li>
+</ul>
+<p><strong>Arms.</strong></p>
+<ul>
+<li><code>walk-ef</code>: the rule before, as benchmark code that copies the walk of the library, so that it stays measurable when the library has changed.</li>
+<li><code>walk</code>: the shipped filtered search with <code>filterScanBelow</code> 0, from the library of the commit of the run, which has the rule of S15.</li>
+<li><code>scanfirst</code>: as in the filter screen. Reported.</li>
+</ul>
+<p><code>filter.tsv</code> has a new column, <code>budgetRate</code>: for <code>walk-ef</code>, the share of the queries of the cell whose walk passed its budget. A cell passes its budget with a seed when at least one of its queries does with that seed.</p>
+<p><strong>Pass bars.</strong> Each holds with each of the seeds 1, 2, and 3, with <code>walk</code> and <code>walk-ef</code> from the same run:</p>
+<ol>
+<li>Recall: in every cell that passes its budget, <code>recall</code> of <code>walk</code> is at least 0.99.</li>
+<li>Unchanged: in every cell where no query passes its budget, <code>recall</code> and <code>distancesPerQuery</code> of <code>walk</code> equal those of <code>walk-ef</code>, as <code>filter.tsv</code> writes them.</li>
+</ol>
+<p>Reported, without a bar: for every cell that passes its budget, what <code>walk</code> computes more than <code>walk-ef</code>, in distances and in filter calls per query.</p>
+<p>S15 passes when both hold. It is a fix of a low recall, decided on <a href="https://github.com/humemai/tiervec/issues/209">#209</a>, and not a tuning: a pass merges the change, and nothing is timed.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
@@ -4723,7 +4795,7 @@
 <li>At 10,000 rows a share of 0.1 or less allows at most 1,000 rows, so step 1 scans there whatever the filter is. <code>pick</code> computes 0.15 to 0.95 times the distances of the best current plan in those cells only because it does not search the upper layers before such a scan, which <code>scanfirst</code> does.</li>
 <li>The walk of NaviX was chosen with the random filter at 0.5 and 0.3. It saved 0.4% to 5.6% of the distances of the shipped walk there, with a recall of 0.9998 against 0.9971 and 0.9992, and it asked the filter 4.3 and 3.7 times as often. At this size the shipped walk is already cheap on such a filter, which leaves little to gain.</li>
 <li><code>pick-current</code>, the rule without the walk of NaviX, held bars 1 and 2 too.</li>
-<li>The run also shows a weakness of the shipped search. With the negative filter at the shares 0.5 and 0.3, <code>walk</code> had a recall of 0.37 to 0.41 and of 0.21 to 0.22, with 5,059 to 5,137 distances per query, and it scanned for at most 2.6% of the queries. In the code, a walk that goes past its budget, 5,000 distances here, is replaced by the scan only when it has collected fewer than <code>ef</code> rows; with <code>ef</code> rows it returns them (<a href="https://github.com/humemai/tiervec/issues/209">#209</a>). In the runs of <a href="#s7-and-s8-results">S7 and S8</a> at 100,000 rows the negative filters ended in a scan. <code>pick</code> scanned these cells, with a recall of 0.996 to 1.000 and no more distances than <code>walk</code>.</li>
+<li>The run also shows a weakness of the shipped search. With the negative filter at the shares 0.5 and 0.3, <code>walk</code> had a recall of 0.37 to 0.41 and of 0.21 to 0.22, with 5,059 to 5,137 distances per query, and it scanned for at most 2.6% of the queries. In the code, a walk that goes past its budget, 5,000 distances here, is replaced by the scan only when it has collected fewer than <code>ef</code> rows; with <code>ef</code> rows it returns them (<a href="https://github.com/humemai/tiervec/issues/209">#209</a>). In the runs of <a href="#s7-and-s8-results">S7 and S8</a> at 100,000 rows the negative filters ended in a scan. <code>pick</code> scanned these cells, with a recall of 0.996 to 1.000 and no more distances than <code>walk</code>. <a href="#s15-results">S15</a> changed this rule.</li>
 </ul>
 <h3 id="s14-results">S14 results<a class="headerlink" href="#s14-results" title="Permanent link">&para;</a></h3>
 <p>S14 passed the <a href="#the-storage-screen">storage screen</a>: every bar held with every seed. The bars are those of commit <code>5f1855d</code>, written before the first run, and are unchanged. The library is unchanged, because both settings are in it already.</p>
@@ -5007,6 +5079,224 @@
 <li><code>p20</code> and <code>p200</code> build no segment, so the four reopened variants hold the same. The tier that is never reopened holds more there, 33,699 to 33,700 bytes per row against 13,903 on <code>p20</code> and 18,088 against 10,164 on <code>p200</code>. A probable reason, read from the design and not measured: a tail keeps the slots of replaced and deleted rows, and a tail that <code>open</code> restores holds the live rows only.</li>
 <li>On <code>a10k</code> with the vectors on the heap, <code>heapBytesPerRow</code> is 1,267 to 1,683 above <code>bytesHeldPerRow</code>; with them mapped, the two differ by 2 bytes. Why the heap holds more than the index counts is not measured.</li>
 <li><code>vectorStorage</code> acts on the segments that <code>open</code> reads only. A tier that runs holds the vectors of the segments that it built since then on the heap, so these figures are those of a tier right after it was opened.</li>
+</ul>
+<h3 id="s15-results">S15 results<a class="headerlink" href="#s15-results" title="Permanent link">&para;</a></h3>
+<p>S15 passed the <a href="#the-budget-scan-screen">budget scan screen</a>: both bars held with every seed, so the library now scans after every filtered walk that passes its budget. The bars are those of commit <code>86261fa</code>, written before the arm, the change, and the first run, and are unchanged.</p>
+<p>The run is on commit <code>f6929e7</code> (<a href="https://github.com/humemai/tiervec/pull/211">#211</a>), <a href="https://github.com/humemai/tiervec/actions/runs/46230569895">46230569895</a>, one job per seed, on runners with 16 vector lanes with the seeds 1 and 3 and with 8 with seed 2. No job has a failure, and no query of any arm had fewer than 10 hits. The run on <code>96e1aab</code>, the commit before it, did not compile; the commit after it renames a variable of the benchmark and changes nothing else.</p>
+<table>
+<thead>
+<tr>
+<th>Bar</th>
+<th>Cells that hold, seed 1</th>
+<th>seed 2</th>
+<th>seed 3</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, recall of 0.99 or more where the budget is passed</td>
+<td>10 of 10</td>
+<td>10 of 10</td>
+<td>10 of 10</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2, unchanged where no query passes the budget</td>
+<td>8 of 8</td>
+<td>8 of 8</td>
+<td>8 of 8</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>All 18 cells. The share of the queries past the budget and the added distances are the lowest to the highest of the three seeds; the other figures are their means.</p>
+<table>
+<thead>
+<tr>
+<th>Filter, share</th>
+<th>Queries past the budget</th>
+<th><code>walk-ef</code>: recall@10 / distances</th>
+<th><code>walk</code>: recall@10 / distances</th>
+<th>Distances added</th>
+<th>Filter calls, <code>walk-ef</code> / <code>walk</code></th>
+<th><code>scanfirst</code>: recall@10 / distances</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>random, 0.5</td>
+<td>0.000</td>
+<td>0.9971 / 1,248</td>
+<td>0.9971 / 1,248</td>
+<td>0</td>
+<td>465 / 465</td>
+<td>0.9999 / 5,055</td>
+</tr>
+<tr>
+<td>random, 0.3</td>
+<td>0.000</td>
+<td>0.9992 / 1,339</td>
+<td>0.9992 / 1,339</td>
+<td>0</td>
+<td>653 / 653</td>
+<td>1.0000 / 3,055</td>
+</tr>
+<tr>
+<td>random, 0.1</td>
+<td>0.000</td>
+<td>0.9999 / 1,527</td>
+<td>0.9999 / 1,527</td>
+<td>0</td>
+<td>1,192 / 1,192</td>
+<td>0.9999 / 1,055</td>
+</tr>
+<tr>
+<td>random, 0.03</td>
+<td>0.986 to 0.994</td>
+<td>1.0000 / 5,056</td>
+<td>1.0000 / 5,353</td>
+<td>296 to 298</td>
+<td>4,257 / 14,150</td>
+<td>1.0000 / 355</td>
+</tr>
+<tr>
+<td>random, 0.01</td>
+<td>1.000</td>
+<td>0.9999 / 5,161</td>
+<td>0.9999 / 5,161</td>
+<td>0</td>
+<td>15,007 / 15,007</td>
+<td>0.9999 / 155</td>
+</tr>
+<tr>
+<td>random, 0.001</td>
+<td>1.000</td>
+<td>1.0000 / 5,071</td>
+<td>1.0000 / 5,071</td>
+<td>0</td>
+<td>15,007 / 15,007</td>
+<td>1.0000 / 65</td>
+</tr>
+<tr>
+<td>positive, 0.5</td>
+<td>0.000</td>
+<td>0.9837 / 1,056</td>
+<td>0.9837 / 1,056</td>
+<td>0</td>
+<td>282 / 282</td>
+<td>0.9999 / 5,055</td>
+</tr>
+<tr>
+<td>positive, 0.3</td>
+<td>0.000</td>
+<td>0.9837 / 1,056</td>
+<td>0.9837 / 1,056</td>
+<td>0</td>
+<td>282 / 282</td>
+<td>0.9999 / 3,055</td>
+</tr>
+<tr>
+<td>positive, 0.1</td>
+<td>0.000</td>
+<td>0.9907 / 1,127</td>
+<td>0.9907 / 1,127</td>
+<td>0</td>
+<td>333 / 333</td>
+<td>1.0000 / 1,055</td>
+</tr>
+<tr>
+<td>positive, 0.03</td>
+<td>0.000</td>
+<td>0.9994 / 1,371</td>
+<td>0.9994 / 1,371</td>
+<td>0</td>
+<td>750 / 750</td>
+<td>1.0000 / 355</td>
+</tr>
+<tr>
+<td>positive, 0.01</td>
+<td>0.000</td>
+<td>1.0000 / 1,588</td>
+<td>1.0000 / 1,588</td>
+<td>0</td>
+<td>1,374 / 1,374</td>
+<td>1.0000 / 155</td>
+</tr>
+<tr>
+<td>positive, 0.001</td>
+<td>1.000</td>
+<td>1.0000 / 5,071</td>
+<td>1.0000 / 5,071</td>
+<td>0</td>
+<td>15,007 / 15,007</td>
+<td>1.0000 / 65</td>
+</tr>
+<tr>
+<td>negative, 0.5</td>
+<td>1.000</td>
+<td>0.3862 / 5,061</td>
+<td>1.0000 / 10,061</td>
+<td>5,000</td>
+<td>3,807 / 13,807</td>
+<td>1.0000 / 5,055</td>
+</tr>
+<tr>
+<td>negative, 0.3</td>
+<td>1.000</td>
+<td>0.2179 / 5,109</td>
+<td>1.0000 / 8,061</td>
+<td>2,922 to 2,982</td>
+<td>4,896 / 14,736</td>
+<td>1.0000 / 3,055</td>
+</tr>
+<tr>
+<td>negative, 0.1</td>
+<td>1.000</td>
+<td>0.9768 / 6,028</td>
+<td>1.0000 / 6,061</td>
+<td>26 to 40</td>
+<td>14,678 / 15,005</td>
+<td>1.0000 / 1,055</td>
+</tr>
+<tr>
+<td>negative, 0.03</td>
+<td>1.000</td>
+<td>1.0000 / 5,361</td>
+<td>1.0000 / 5,361</td>
+<td>0</td>
+<td>15,007 / 15,007</td>
+<td>1.0000 / 355</td>
+</tr>
+<tr>
+<td>negative, 0.01</td>
+<td>1.000</td>
+<td>1.0000 / 5,161</td>
+<td>1.0000 / 5,161</td>
+<td>0</td>
+<td>15,007 / 15,007</td>
+<td>1.0000 / 155</td>
+</tr>
+<tr>
+<td>negative, 0.001</td>
+<td>1.000</td>
+<td>1.0000 / 5,071</td>
+<td>1.0000 / 5,071</td>
+<td>0</td>
+<td>15,007 / 15,007</td>
+<td>1.0000 / 65</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>In the 10 cells past the budget, the recall@10 of <code>walk</code> was at least 0.9998 with every seed. In every cell and seed, the share of the queries that <code>walk</code> answered with a scan equals the share whose walk of <code>walk-ef</code> passed the budget.</li>
+<li>With the negative filter, recall@10 rose from 0.3706 to 0.4064 at the share 0.5, from 0.2146 to 0.2198 at 0.3, and from 0.9722 to 0.9808 at 0.1, to 1.0000. The cost was 5,000, 2,922 to 2,982, and 26 to 40 more distances per query, 1.988, 1.569 to 1.587, and 1.004 to 1.007 times as many as before, and up to 10,000 more filter calls. At 0.1 most of these walks had ended in a scan before (0.960 to 0.974 of the queries).</li>
+<li>One cell pays without a gain. With the random filter at 0.03, the rule before already had a recall of 1.0000; the scan adds 296 to 298 distances (1.059 times as many) and 9,860 to 9,940 filter calls per query, so the filter is asked 3.3 times as often (means).</li>
+<li>In the other 6 cells past the budget every query had ended in a scan before, and nothing changed.</li>
+<li>With the negative filter at 0.5, <code>walk</code> now computes 10,061 distances per query, where <code>scanfirst</code> computes 5,055: the walk comes on top of the scan. A host that expects such filters can set <code>filterScanBelow</code>.</li>
+<li>The copy agrees with the library that had the rule before: with the seeds 1 and 3, on runners with the 16 lanes of the <a href="#s13-results">S13</a> run, <code>walk-ef</code> has the recall, distances, filter calls, scan rate, and short answers that <code>walk</code> had there in all 18 cells. With seed 2, on 8 lanes here and 16 there, it does in 11 of 18.</li>
+<li>At 100,000 rows the change reaches more filters. This is read from the numbers of <a href="#s7-and-s8-results">S7 and S8</a> and not measured. With the random filter at 0.1 and the positive filter at 0.01, the walk of the rule before computed 5,086 to 5,089 distances per query, the budget of 5,000 plus the upper layers, and scanned at most 0.2% of the queries, at a recall of 0.8596 to 0.8662. Such walks are now followed by a scan, which adds a distance for every allowed row (10,000 and 1,000) and a filter call for every row.</li>
+<li>Nothing is timed. What the added filter calls cost depends on the predicate of the host. A segment with rows hidden by a replace or a delete is also searched as a filtered search, and the screen has no such cell.</li>
 </ul>
 <h3 id="segments-against-one-graph-results">Segments against one graph: results<a class="headerlink" href="#segments-against-one-graph-results" title="Permanent link">&para;</a></h3>
 <p>By the <a href="#when-segments-lose-on-a-shape">rule</a>, segments lose on no shape that it judges, so it sends no shape to a timed run. These are screen results on generated data: nothing is timed, and no default changes.</p>
