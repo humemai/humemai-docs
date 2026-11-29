@@ -1836,6 +1836,7 @@
 </div>
 <p>Every idea for the index is listed here before its first run, with its source, what it is expected to do, and the bar it has to pass. The result is added after the run. An idea that fails stays in the list with its numbers, so that it is not tried twice.</p>
 <p>The ideas are tested in two stages (<a href="https://github.com/humemai/tiervec/issues/159#issuecomment-7222822816">plan on #159</a>): many quick rounds on the <a href="../AGENT-MEMORY-BENCHMARK/#the-screen">screen</a>, at small sizes, and then a confirmation at larger sizes only for the ideas that pass, under rules written before that run. A screen has no timing, and its sizes and data are small and generated, so no default changes on a screen result alone.</p>
+<p>The links to runs on this page lead to GitHub Actions, which deletes the files of a run after 90 days. The result files of the cited runs are kept in <a href="https://github.com/humemai/tiervec/blob/main/results/screen/README.md">results/screen/</a>, one folder per run, with an <a href="https://github.com/humemai/tiervec/blob/main/results/screen/index.md">index</a> of what each run belongs to and which commit it ran on.</p>
 <h2 id="the-data-of-the-screen">The data of the screen<a class="headerlink" href="#the-data-of-the-screen" title="Permanent link">&para;</a></h2>
 <p>The <a href="https://github.com/humemai/tiervec/actions/runs/46041361120">first run</a> used 128 dimensions with noise in all of them and queries near stored rows. It ran the exact and tier arms only, and their lowest recall was 0.999 or more at every size, so a difference between two designs had no room to show.</p>
 <p>Harder data is chosen once, by this rule, written before any run on it. Only the baseline arms run while it is chosen (<code>exact</code>, <code>tier</code>, and <code>graph-a10</code>, the live graph at <code>alpha</code> 1.0), never an idea.</p>
@@ -1969,6 +1970,7 @@
 <li>Add its variants to <code>src/bench/agent-memory-screen.variants</code>, or give them to the run. A change in the library is tried on its branch, as a new setting or a new arm.</li>
 <li>Commit, then run the screen on that commit: <code>gh workflow run screen.yml --ref &lt;branch&gt;</code>.</li>
 <li>Write the result and the link to the run into the row, and set the status to <code>passed</code> or <code>failed</code>. Change a bar only before the first run.</li>
+<li>In the same pull request, <a href="https://github.com/humemai/tiervec/blob/main/results/screen/README.md#add-a-run">add the result files of the run</a> to <code>results/screen/</code>, whether the idea passed or failed, and name the commit of any code that is not merged (<a href="../CONTRIBUTING/#measurements">the rule</a>).</li>
 </ol>
 <h2 id="ideas">Ideas<a class="headerlink" href="#ideas" title="Permanent link">&para;</a></h2>
 <table>
