@@ -1151,6 +1151,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#many-small-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Many small collections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-ci-smoke" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1763,6 +1774,17 @@
     <span class="md-ellipsis">
       
         The cost of the fixed lane order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#many-small-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Many small collections
       
     </span>
   </a>
@@ -2906,6 +2928,80 @@
 </table>
 <p>Of the 14 figures 12 are <code>COST</code>, 1 is at the margin, and 1 is within it. Of 1152 runs 0 failed and 0 were unclean under the throttle rule.</p>
 <p>Not covered: aarch64, 16 float lanes, native images, other JDKs, search at 768 dimensions, SQ8 search, and concurrent search.</p>
+<h2 id="many-small-collections">Many small collections<a class="headerlink" href="#many-small-collections" title="Permanent link">&para;</a></h2>
+<p><strong>Lay out many small collections as one <code>TieredIndex</code> per collection on one <code>HostEnv</code>.</strong> The study of <a href="https://github.com/humemai/tiervec/issues/165">#165</a> compared that with one shared <code>TieredIndex</code> that holds every row and is searched with a <code>SizedIdFilter</code> for one collection. Its <a href="https://github.com/humemai/tiervec/issues/165#issuecomment-7256944338">rules</a> were posted before the first timed run and named the three cells marked "decides". The files and the scripts are in <a href="https://github.com/humemai/tiervec/tree/main/results/165"><code>results/165</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Collections x rows</th>
+<th style="text-align: right;">Per tier p50, µs</th>
+<th style="text-align: right;">Shared p50, µs</th>
+<th style="text-align: right;">Recall@10, per tier / shared</th>
+<th style="text-align: right;">Heap, per tier / shared</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000 x 200 (decides)</td>
+<td style="text-align: right;">57.2</td>
+<td style="text-align: right;">4,059</td>
+<td style="text-align: right;">1.0000 / 1.0000</td>
+<td style="text-align: right;">1.33</td>
+<td>one tier per collection</td>
+</tr>
+<tr>
+<td>1,000 x 2,000 (decides)</td>
+<td style="text-align: right;">149.8</td>
+<td style="text-align: right;">4,361</td>
+<td style="text-align: right;">1.0000 / 0.9920</td>
+<td style="text-align: right;">1.02</td>
+<td>one tier per collection</td>
+</tr>
+<tr>
+<td>10,000 x 200 (decides)</td>
+<td style="text-align: right;">57.4</td>
+<td style="text-align: right;">52,826</td>
+<td style="text-align: right;">1.0000 / 1.0000</td>
+<td style="text-align: right;">1.34</td>
+<td>one tier per collection</td>
+</tr>
+<tr>
+<td>10,000 x 20</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">741.1</td>
+<td style="text-align: right;">1.0000 / 1.0000</td>
+<td style="text-align: right;">4.53</td>
+<td>trade-off</td>
+</tr>
+<tr>
+<td>100 x 200</td>
+<td style="text-align: right;">45.9</td>
+<td style="text-align: right;">1,069</td>
+<td style="text-align: right;">1.0000 / 1.0000</td>
+<td style="text-align: right;">1.29</td>
+<td>one tier per collection</td>
+</tr>
+<tr>
+<td>100 x 2,000</td>
+<td style="text-align: right;">146.4</td>
+<td style="text-align: right;">506.0</td>
+<td style="text-align: right;">1.0000 / 0.9998</td>
+<td style="text-align: right;">1.33</td>
+<td>one tier per collection</td>
+</tr>
+</tbody>
+</table>
+<p>The conditions: generated data, 384 dimensions, one search thread, 5 rounds per cell, one laptop with turbo on, JDK 25.0.5, code <code>7d954a3</code>. The skewed mix, 100 x 20, and 1,000 x 20 were not read, because p50 differed between rounds by more than the limit. No other library took part, and nothing was written while the searches ran.</p>
+<p>What a host should also know:</p>
+<ul>
+<li><strong>Very small collections are a trade-off.</strong> At 10,000 x 20, one tier per collection used 4.5 times the heap of the shared tier.</li>
+<li><strong>An empty tier holds about 115 KiB of heap</strong> (<a href="https://github.com/humemai/tiervec/issues/227">#227</a>).</li>
+<li><strong>Reopening an idle tier is cheap.</strong> A cold open plus the first search took 1.2 to 6.6 ms at p50 (16.2 ms at the worst p99) for 20 to 2,000 rows, in 3 runs of 200 tiers per size.</li>
+<li><strong>Unloading cost more.</strong> <code>checkpoint</code> took 26.1 to 26.6 ms at p50, with or without a change since the last one, and <code>close</code> 0.024 to 0.027 ms (<a href="https://github.com/humemai/tiervec/issues/226">#226</a>).</li>
+<li><strong>Use a <code>HostEnv</code>.</strong> Without one every tier starts its own thread (1,000 threads for 1,000 tiers).</li>
+<li><strong>Raise the file limit.</strong> A tier that was opened from a directory, or checkpointed into one, keeps the lock file of that directory open until <code>close</code> (see the Javadoc of <code>checkpoint</code> and <code>open</code>). A host with 10,000 such tiers needs a limit above that.</li>
+</ul>
 <h2 id="the-ci-smoke">The CI smoke<a class="headerlink" href="#the-ci-smoke" title="Permanent link">&para;</a></h2>
 <p>The job <code>bench smoke (JDK 21)</code> and <code>(JDK 25)</code> compiles the harness with the library and runs it at n = 10,000 and dimension 768, with 100 queries, one extra beam width (32), shares 0.1 and 0.01, and 15 seconds of the concurrent phase. It is not a required check, and it runs beside the fast tests. It proves that the harness runs, that its answers agree with its own exact scan, and that the checks above hold on a small tier. It prints timings and has no speed bar: the runner is shared, so a timing is only a ratio inside one run.</p>
 <p>The recall floors of the smoke are 0.90 for the unfiltered and the walk cells and 0.99 for the cells that scan first. In the first runs (CI run 43133522549, JDK 21 and 25) recall was 1.0000 unfiltered, 0.997 to 1.0000 for the filtered walk and 1.0000 for every scan-first cell, and a run took 21 to 23 seconds (the job about 30 seconds). The floors leave room for a different structure of the segments from one run to the next, and they are far above what a broken index gives: a tier that returned only its tail would find at most the 20 percent of the data that the tail holds, and the scan-first path is exact apart from a swapped tie at the boundary of the top <code>k</code>. A control step of the job runs the harness with a floor that cannot be met (recall of at least 1.5) and requires exit code 1 and a <code>BENCH-FAILURE</code> line, so the failure path is not a path that never runs.</p>

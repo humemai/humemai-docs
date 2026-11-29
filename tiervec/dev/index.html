@@ -1483,6 +1483,7 @@
 <li><strong>Scalar twins of every kernel</strong> (flat, IVF, and graph), chosen once per JVM, so every index, the graph tier and the tiered index included, also runs without the Vector API module.</li>
 <li><strong>Pure Java</strong>, no native dependencies. It also builds into a GraalVM native image, where every kernel except hamming (fp32, int8, SQ8, and block) uses the Vector API too (see <a href="#native-image">Native image</a>).</li>
 </ul>
+<p><strong>Many small collections.</strong> Use one <code>TieredIndex</code> per collection, all on one <code>HostEnv</code>. One study on generated data compared that with one shared tier and a filter, and gives the costs (<a href="BENCHMARKS/#many-small-collections">docs/BENCHMARKS.md</a>).</p>
 <p>The repository also holds a standalone IVF (inverted file) index, which is not a tier segment yet. The host engine would own persistence, transactions and recovery: the tier can rebuild all of its derived state from the raw vectors. Serialization exists for the flat index and, as a first cut, for a settled tier: segment files with a manifest, written by <code>TieredIndex.checkpoint</code> and read by <code>TieredIndex.open</code> (<a href="SEGMENT-FORMAT/">docs/SEGMENT-FORMAT.md</a>). <a href="DESIGN/">docs/DESIGN.md</a> describes what the code does.</p>
 <h2 id="what-is-proven">What is proven<a class="headerlink" href="#what-is-proven" title="Permanent link">&para;</a></h2>
 <p>Every row says what the repository itself shows, and links the evidence. "Not measured yet" means no number is published here.</p>
