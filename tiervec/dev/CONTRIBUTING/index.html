@@ -1628,6 +1628,10 @@
 <td>The same, and the native image jobs.</td>
 </tr>
 <tr>
+<td>A pull request or a push to <code>main</code> that changes <code>rust/</code>, <code>src/main</code>, <code>pom.xml</code> or <code>rust.yml</code></td>
+<td>The same, and the Rust jobs on x86-64 and arm64 Linux: format, lints, the tests of the crate, and the <a href="https://github.com/humemai/tiervec/blob/main/rust/README.md#test">test in which Java writes and Rust reads</a>.</td>
+</tr>
+<tr>
 <td>A pull request from a <code>release/</code> branch</td>
 <td>The same with all fast tests, and the fast tests on arm64 Linux and arm64 macOS.</td>
 </tr>
@@ -1647,7 +1651,7 @@
 </table>
 <p>The organization can run a limited number of jobs at once, so a job runs only when it can say something new (<a href="https://github.com/humemai/tiervec/issues/205">#205</a>). On a pull request the job <code>changed files</code> of <code>ci.yml</code> decides:</p>
 <ul>
-<li>Neither the fast tests nor the benchmark smoke read text (<code>docs/</code>, <code>docs-site/</code>, the Markdown files in the root), <code>research/</code>, <code>results/</code>, <code>src/smoke/</code>, or the other workflows. The one exception is <code>docs/API.md</code>, which a fast test reads.</li>
+<li>Neither the fast tests nor the benchmark smoke read text (<code>docs/</code>, <code>docs-site/</code>, the Markdown files in the root), <code>research/</code>, <code>results/</code>, <code>rust/</code>, <code>src/smoke/</code>, or the other workflows. The one exception is <code>docs/API.md</code>, which a fast test reads.</li>
 <li>The benchmark smoke alone reads <code>src/bench/</code>, <code>scripts/</code> and <code>.github/scripts/</code>. The fast tests alone read <code>src/test/</code>.</li>
 <li>Every other file, <code>src/main/</code>, <code>pom.xml</code> and <code>ci.yml</code> included, runs both. So does a pull request from a <code>release/</code> branch, and a failure of the job <code>changed files</code>.</li>
 </ul>
