@@ -2168,7 +2168,7 @@
 <td>SQ8 codes on the heap and the fp32 vectors left in the mapped segment files: the existing settings <code>graph.sq8=true</code> and <code>vectorStorage=MAPPED</code>, on a tier that is reopened from its checkpoint; the first step of <a href="https://github.com/humemai/tiervec/issues/164">#164</a></td>
 <td>Most of the memory of a row in a segment is its fp32 vector, so this holds at most half the bytes per row of fp32 on the heap, and with the rerank in fp32 the recall stays</td>
 <td>The four bars of the <a href="#the-storage-screen">storage screen</a>, with each of the seeds 1, 2, and 3</td>
-<td>passed with every seed: on <code>a10k</code>, 0.437 times the bytes per row held and 0.316 to 0.339 times the heap; the run at 100,000 rows has no result yet (<a href="#s14-results">results</a>)</td>
+<td>passed with every seed: on <code>a10k</code>, 0.437 times the bytes per row held and 0.316 to 0.339 times the heap; passed <a href="#the-storage-screen-at-100000-rows">at 100,000 rows</a> too with every seed, on commit <code>c7ea44d</code>: 0.306 times the bytes held, 0.308 to 0.309 times the heap, 1.055 times the distances per search, and <code>recallChurnMean</code> from 0.0011 below to 0.0014 above the control; without codes (<code>tier-mapped</code>) 266 to 271 bytes per row against 1,178 to 1,184 with them (runs <a href="https://github.com/humemai/tiervec/actions/runs/46222058386">46222058386</a>, <a href="https://github.com/humemai/tiervec/actions/runs/46222060463">46222060463</a>, <a href="https://github.com/humemai/tiervec/actions/runs/46222062566">46222062566</a>; <a href="#s14-results">results at the small sizes</a>)</td>
 </tr>
 </tbody>
 </table>
