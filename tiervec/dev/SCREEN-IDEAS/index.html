@@ -1041,6 +1041,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-storage-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The storage screen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-pick-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1194,6 +1205,17 @@
     <span class="md-ellipsis">
       
         S13 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S14 results
       
     </span>
   </a>
@@ -1631,6 +1653,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-storage-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The storage screen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-pick-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1784,6 +1817,17 @@
     <span class="md-ellipsis">
       
         S13 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S14 results
       
     </span>
   </a>
@@ -2119,6 +2163,13 @@
 <td>The three bars of the <a href="#the-filter-pick-screen">filter pick screen</a>, with each of the seeds 1, 2, and 3</td>
 <td>failed: bars 1 and 2 held in all 18 cells with every seed; bar 3 was missed with every seed (0.944 to 0.996 times the distances of the best current plan on the random filter at shares of 0.1 or more) (<a href="#s13-results">results</a>)</td>
 </tr>
+<tr>
+<td>S14</td>
+<td>SQ8 codes on the heap and the fp32 vectors left in the mapped segment files: the existing settings <code>graph.sq8=true</code> and <code>vectorStorage=MAPPED</code>, on a tier that is reopened from its checkpoint; the first step of <a href="https://github.com/humemai/tiervec/issues/164">#164</a></td>
+<td>Most of the memory of a row in a segment is its fp32 vector, so this holds at most half the bytes per row of fp32 on the heap, and with the rerank in fp32 the recall stays</td>
+<td>The four bars of the <a href="#the-storage-screen">storage screen</a>, with each of the seeds 1, 2, and 3</td>
+<td>passed with every seed: on <code>a10k</code>, 0.437 times the bytes per row held and 0.316 to 0.339 times the heap; the run at 100,000 rows has no result yet (<a href="#s14-results">results</a>)</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2193,6 +2244,57 @@
 <li>Gain: in each of the three cells with share 0.1, <code>distancesPerQuery</code> of the arm is at most 0.7 times the smaller of those of <code>walk</code> and <code>scanfirst</code>.</li>
 </ol>
 <p>An idea passes when all three hold. <code>filterCallsPerQuery</code> and <code>scanRate</code> have no bar: what a call costs depends on the predicate of the host, so the timed comparison has to weigh them. A screen times nothing. A pass only sends an arm to the timed comparison of <a href="https://github.com/humemai/tiervec/issues/162">#162</a>, under the adoption rule that is to be written there before it, and no default or threshold changes.</p>
+<h3 id="the-storage-screen">The storage screen<a class="headerlink" href="#the-storage-screen" title="Permanent link">&para;</a></h3>
+<p>The screen of S14: the screen preset on its data above with its defaults (shapes <code>p20</code>, <code>p200</code>, <code>p2000</code>, and <code>a10k</code>, 3 turnovers, 10 checkpoints, the write mix), once for each of the seeds 1, 2, and 3, with these variants, given to the run. The bars were written on 2026-11-29, before the arm could reopen a tier and before any run of these variants.</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Settings of the arm <code>tier</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tier</code></td>
+<td>none</td>
+<td>Today's default, never reopened. Reported.</td>
+</tr>
+<tr>
+<td><code>tier-reopen</code></td>
+<td><code>reopen=true</code></td>
+<td>Today's storage after a reopen: fp32 vectors on the heap. The control.</td>
+</tr>
+<tr>
+<td><code>tier-mapped</code></td>
+<td><code>reopen=true vectorStorage=MAPPED</code></td>
+<td>Reported.</td>
+</tr>
+<tr>
+<td><code>tier-sq8</code></td>
+<td><code>reopen=true graph.sq8=true</code></td>
+<td>Reported.</td>
+</tr>
+<tr>
+<td><code>tier-sq8-mapped</code></td>
+<td><code>reopen=true graph.sq8=true vectorStorage=MAPPED</code></td>
+<td>The idea: SQ8 codes on the heap, fp32 vectors in the mapped segment files.</td>
+</tr>
+</tbody>
+</table>
+<p><code>reopen=true</code> is a setting of the benchmark arm, not of the library: before the searches of each checkpoint, the arm writes the tier with <code>checkpoint</code>, closes it, and opens it again. <code>vectorStorage</code> acts on the segments that <code>open</code> reads and on no others, so a segment that a seal or a merge builds between two reopens holds its vectors on the heap until the next one. The memory columns are read right after the last reopen. The tail is on the heap in fp32 with every variant.</p>
+<p><strong>Metrics.</strong> <code>bytesHeldPerRow</code> is what the index says it holds on the heap, without mapped bytes, and <code>heapBytesPerRow</code> is the heap that a full collection gives back after the close; both are per live row. <code>recallChurnMean</code>, <code>distancesPerSearch</code>, and <code>quantizedPerSearch</code> are as in the screen, and a computation on codes counts as one. The <code>COUNTERS</code> lines of <code>result.txt</code> say how many rows are in segments and in tails after the last reopen, the bytes of the mapped vectors, and the bytes of the files. Resident memory is not measured. The pages of a mapped file that searches and merges read take memory too, which these columns leave out.</p>
+<p><strong>Pass bars.</strong> Each holds with each of the seeds 1, 2, and 3, with <code>tier-sq8-mapped</code> and <code>tier-reopen</code> from the same run:</p>
+<ol>
+<li>Memory: on <code>a10k</code>, <code>bytesHeldPerRow</code> and <code>heapBytesPerRow</code> of <code>tier-sq8-mapped</code> are each at most 0.5 times those of <code>tier-reopen</code>. The other shapes are reported: <code>p20</code> and <code>p200</code> build no segment, and on <code>p2000</code> the tail limit of 2,000 rows is the size of a collection, so much of it is in the tail, which neither setting changes.</li>
+<li>Recall: on <code>p2000</code> and <code>a10k</code>, <code>recallChurnMean</code> of <code>tier-sq8-mapped</code> is at least that of <code>tier-reopen</code> minus 0.005.</li>
+<li>Cost: on <code>p2000</code> and <code>a10k</code>, <code>distancesPerSearch</code> of <code>tier-sq8-mapped</code> is at most 1.25 times that of <code>tier-reopen</code>.</li>
+<li>No run has a failing violation.</li>
+</ol>
+<p>S14 passes when all four hold. A pass sends it to a run at 100,000 rows, under bars written before that run, and no default changes.</p>
+<h4 id="the-storage-screen-at-100000-rows">The storage screen at 100,000 rows<a class="headerlink" href="#the-storage-screen-at-100000-rows" title="Permanent link">&para;</a></h4>
+<p>S14 passed the storage screen with each of the three seeds. These rules were written on 2026-11-29, after those runs and before any run of the storage screen at this size.</p>
+<p><code>gh workflow run screen.yml --ref &lt;branch&gt; -f shapes=a100k -f seed=&lt;seed&gt; -f variants=&lt;variants&gt;</code>, once for each of the seeds 1, 2, and 3, with the variants <code>tier-reopen</code> (the control), <code>tier-mapped</code> (reported), and <code>tier-sq8-mapped</code> (the idea), and everything else as in the storage screen. The four bars are those above, each judged on <code>a100k</code>: <code>bytesHeldPerRow</code> and <code>heapBytesPerRow</code> of <code>tier-sq8-mapped</code> are each at most 0.5 times those of <code>tier-reopen</code>; its <code>recallChurnMean</code> is at least that of <code>tier-reopen</code> minus 0.005; its <code>distancesPerSearch</code> is at most 1.25 times that of <code>tier-reopen</code>; and no run has a failing violation. Each holds with each seed. A pass changes no default and times nothing. The measurement of <a href="https://github.com/humemai/tiervec/issues/164">#164</a>, with latency at matched recall and resident bytes, stays open.</p>
 <h3 id="the-filter-pick-screen">The filter pick screen<a class="headerlink" href="#the-filter-pick-screen" title="Permanent link">&para;</a></h3>
 <p>The screen of S13. It is the <a href="#the-filter-screen">filter screen</a> at 10,000 rows, with its data, graph parameters, <code>k</code>, <code>ef</code>, queries, kinds of filter, and metrics, and with these differences: the allowed shares are 0.5, 0.3, 0.1, 0.03, 0.01, and 0.001 (5,000 down to 10 rows), which makes 18 cells, and the arms are <code>walk</code>, <code>scanfirst</code>, <code>acorn</code>, <code>navix</code>, <code>pick</code>, and <code>pick-current</code>. <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=filtered-pick</code> runs it once for each of the seeds 1, 2, and 3. The rule, the cells, and the bars were written on 2026-11-29, before the program that follows the rule had run. The constants of the rule come from the cells of <a href="#s7-and-s8-results">S7 and S8</a> at 100,000 rows, not from a run at this size.</p>
 <p><strong>The rule</strong> (arm <code>pick</code>, class <code>FilterPick</code> in <code>src/bench/java</code>), for one query with beam <code>ef</code> and one sealed segment with <code>n</code> live rows:</p>
@@ -4621,7 +4723,290 @@
 <li>At 10,000 rows a share of 0.1 or less allows at most 1,000 rows, so step 1 scans there whatever the filter is. <code>pick</code> computes 0.15 to 0.95 times the distances of the best current plan in those cells only because it does not search the upper layers before such a scan, which <code>scanfirst</code> does.</li>
 <li>The walk of NaviX was chosen with the random filter at 0.5 and 0.3. It saved 0.4% to 5.6% of the distances of the shipped walk there, with a recall of 0.9998 against 0.9971 and 0.9992, and it asked the filter 4.3 and 3.7 times as often. At this size the shipped walk is already cheap on such a filter, which leaves little to gain.</li>
 <li><code>pick-current</code>, the rule without the walk of NaviX, held bars 1 and 2 too.</li>
-<li>The run also shows a weakness of the shipped search. With the negative filter at the shares 0.5 and 0.3, <code>walk</code> had a recall of 0.37 to 0.41 and of 0.21 to 0.22, with 5,059 to 5,137 distances per query, and it scanned for at most 2.6% of the queries. In the code, a walk that goes past its budget, 5,000 distances here, is replaced by the scan only when it has collected fewer than <code>ef</code> rows; with <code>ef</code> rows it returns them. In the runs of <a href="#s7-and-s8-results">S7 and S8</a> at 100,000 rows the negative filters ended in a scan. <code>pick</code> scanned these cells, with a recall of 0.996 to 1.000 and no more distances than <code>walk</code>.</li>
+<li>The run also shows a weakness of the shipped search. With the negative filter at the shares 0.5 and 0.3, <code>walk</code> had a recall of 0.37 to 0.41 and of 0.21 to 0.22, with 5,059 to 5,137 distances per query, and it scanned for at most 2.6% of the queries. In the code, a walk that goes past its budget, 5,000 distances here, is replaced by the scan only when it has collected fewer than <code>ef</code> rows; with <code>ef</code> rows it returns them (<a href="https://github.com/humemai/tiervec/issues/209">#209</a>). In the runs of <a href="#s7-and-s8-results">S7 and S8</a> at 100,000 rows the negative filters ended in a scan. <code>pick</code> scanned these cells, with a recall of 0.996 to 1.000 and no more distances than <code>walk</code>.</li>
+</ul>
+<h3 id="s14-results">S14 results<a class="headerlink" href="#s14-results" title="Permanent link">&para;</a></h3>
+<p>S14 passed the <a href="#the-storage-screen">storage screen</a>: every bar held with every seed. The bars are those of commit <code>5f1855d</code>, written before the first run, and are unchanged. The library is unchanged, because both settings are in it already.</p>
+<p>The runs are on commit <code>5f1855d</code> (<a href="https://github.com/humemai/tiervec/pull/208">#208</a>), once per seed, all on runners with 16 vector lanes, and none has a violation.</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th>Shape</th>
+<th><code>bytesHeldPerRow</code> ratio (at most 0.5)</th>
+<th><code>heapBytesPerRow</code> ratio (at most 0.5)</th>
+<th><code>recallChurnMean</code>, idea / control (difference of -0.005 or more)</th>
+<th><code>distancesPerSearch</code> ratio (at most 1.25)</th>
+<th>Holds</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>p2000</code></td>
+<td>0.829, not judged</td>
+<td>0.835, not judged</td>
+<td>0.9999 / 0.9999 (+0.0000)</td>
+<td>1.060</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46221536230">46221536230</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>a10k</code></td>
+<td>0.437</td>
+<td>0.339</td>
+<td>0.9992 / 0.9991 (+0.0001)</td>
+<td>1.130</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46221536230">46221536230</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>p2000</code></td>
+<td>0.830, not judged</td>
+<td>0.826, not judged</td>
+<td>0.9999 / 0.9999 (+0.0000)</td>
+<td>1.060</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46221538368">46221538368</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>a10k</code></td>
+<td>0.437</td>
+<td>0.316</td>
+<td>0.9993 / 0.9993 (+0.0000)</td>
+<td>1.131</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46221538368">46221538368</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>p2000</code></td>
+<td>0.830, not judged</td>
+<td>0.833, not judged</td>
+<td>1.0000 / 1.0000 (+0.0000)</td>
+<td>1.059</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46221540515">46221540515</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>a10k</code></td>
+<td>0.437</td>
+<td>0.317</td>
+<td>0.9991 / 0.9991 (+0.0000)</td>
+<td>1.126</td>
+<td>yes</td>
+<td><a href="https://github.com/humemai/tiervec/actions/runs/46221540515">46221540515</a></td>
+</tr>
+</tbody>
+</table>
+<p>All variants, the lowest to the highest of the three seeds. Bytes are per live row; the distances of the last column are computed on codes.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Variant</th>
+<th><code>bytesHeldPerRow</code></th>
+<th><code>heapBytesPerRow</code></th>
+<th><code>recallChurnMean</code></th>
+<th><code>distancesPerSearch</code></th>
+<th>Of them on codes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p20</code></td>
+<td><code>tier</code></td>
+<td>33,699 to 33,700</td>
+<td>38,377 to 39,281</td>
+<td>1.0000</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p20</code></td>
+<td><code>tier-reopen</code></td>
+<td>13,903</td>
+<td>19,015 to 19,188</td>
+<td>1.0000</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p20</code></td>
+<td><code>tier-mapped</code></td>
+<td>13,903</td>
+<td>18,882 to 19,179</td>
+<td>1.0000</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p20</code></td>
+<td><code>tier-sq8</code></td>
+<td>13,903</td>
+<td>18,882 to 19,075</td>
+<td>1.0000</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p20</code></td>
+<td><code>tier-sq8-mapped</code></td>
+<td>13,903</td>
+<td>18,882</td>
+<td>1.0000</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p200</code></td>
+<td><code>tier</code></td>
+<td>18,088</td>
+<td>18,599 to 18,739</td>
+<td>1.0000</td>
+<td>200</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p200</code></td>
+<td><code>tier-reopen</code></td>
+<td>10,164</td>
+<td>10,666 to 10,765</td>
+<td>1.0000</td>
+<td>200</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p200</code></td>
+<td><code>tier-mapped</code></td>
+<td>10,164</td>
+<td>10,719 to 10,858</td>
+<td>1.0000</td>
+<td>200</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p200</code></td>
+<td><code>tier-sq8</code></td>
+<td>10,164</td>
+<td>10,685 to 10,891</td>
+<td>1.0000</td>
+<td>200</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p200</code></td>
+<td><code>tier-sq8-mapped</code></td>
+<td>10,164</td>
+<td>10,724 to 10,798</td>
+<td>1.0000</td>
+<td>200</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier</code></td>
+<td>6,516 to 6,581</td>
+<td>6,578 to 6,627</td>
+<td>0.9999 to 1.0000</td>
+<td>1,559 to 1,570</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-reopen</code></td>
+<td>6,508 to 6,572</td>
+<td>6,553 to 6,645</td>
+<td>0.9999 to 1.0000</td>
+<td>1,559 to 1,570</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-mapped</code></td>
+<td>5,018 to 5,078</td>
+<td>5,077 to 5,150</td>
+<td>0.9999 to 1.0000</td>
+<td>1,559 to 1,570</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-sq8</code></td>
+<td>6,886 to 6,952</td>
+<td>6,932 to 7,040</td>
+<td>0.9999 to 1.0000</td>
+<td>1,652 to 1,663</td>
+<td>448 to 451</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>tier-sq8-mapped</code></td>
+<td>5,396 to 5,457</td>
+<td>5,470 to 5,511</td>
+<td>0.9999 to 1.0000</td>
+<td>1,652 to 1,663</td>
+<td>448 to 451</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier</code></td>
+<td>4,398 to 4,415</td>
+<td>5,646 to 6,108</td>
+<td>0.9991 to 0.9993</td>
+<td>5,313 to 5,473</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-reopen</code></td>
+<td>4,398 to 4,415</td>
+<td>5,665 to 6,092</td>
+<td>0.9991 to 0.9993</td>
+<td>5,313 to 5,473</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-mapped</code></td>
+<td>1,077 to 1,083</td>
+<td>1,079 to 1,085</td>
+<td>0.9991 to 0.9993</td>
+<td>5,313 to 5,473</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-sq8</code></td>
+<td>5,242 to 5,261</td>
+<td>6,509 to 6,938</td>
+<td>0.9991 to 0.9993</td>
+<td>6,007 to 6,164</td>
+<td>4,444 to 4,572</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>tier-sq8-mapped</code></td>
+<td>1,920 to 1,929</td>
+<td>1,922 to 1,931</td>
+<td>0.9991 to 0.9993</td>
+<td>6,007 to 6,164</td>
+<td>4,444 to 4,572</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The fewest bytes on the heap are not those of the idea but of <code>tier-mapped</code>, without codes: on <code>a10k</code> the codes add 843 to 846 bytes per live row. What they buy is fewer fp32 distances, 1,544 to 1,591 per search against 5,313 to 5,473, and both counts include the exact scan of the tail on the heap. With <code>tier-mapped</code> every distance in a segment reads the mapped file; with codes the walk reads the heap, and the file is read for the rerank. Neither the pages that this touches nor the time is measured.</li>
+<li>Codes without mapping (<code>tier-sq8</code>) hold more than today, 5,242 to 5,261 bytes per row against 4,398 to 4,415 on <code>a10k</code>.</li>
+<li>On <code>p2000</code> the idea holds 0.83 times the bytes of the control: 5,903 to 6,090 of the 10,000 live rows of its five collections were in tails after the last reopen.</li>
+<li><code>p20</code> and <code>p200</code> build no segment, so the four reopened variants hold the same. The tier that is never reopened holds more there, 33,699 to 33,700 bytes per row against 13,903 on <code>p20</code> and 18,088 against 10,164 on <code>p200</code>. A probable reason, read from the design and not measured: a tail keeps the slots of replaced and deleted rows, and a tail that <code>open</code> restores holds the live rows only.</li>
+<li>On <code>a10k</code> with the vectors on the heap, <code>heapBytesPerRow</code> is 1,267 to 1,683 above <code>bytesHeldPerRow</code>; with them mapped, the two differ by 2 bytes. Why the heap holds more than the index counts is not measured.</li>
+<li><code>vectorStorage</code> acts on the segments that <code>open</code> reads only. A tier that runs holds the vectors of the segments that it built since then on the heap, so these figures are those of a tier right after it was opened.</li>
 </ul>
 <h3 id="segments-against-one-graph-results">Segments against one graph: results<a class="headerlink" href="#segments-against-one-graph-results" title="Permanent link">&para;</a></h3>
 <p>By the <a href="#when-segments-lose-on-a-shape">rule</a>, segments lose on no shape that it judges, so it sends no shape to a timed run. These are screen results on generated data: nothing is timed, and no default changes.</p>
