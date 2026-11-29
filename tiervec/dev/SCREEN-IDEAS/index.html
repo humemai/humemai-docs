@@ -1140,6 +1140,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-1-bit-code-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The 1-bit code screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1365,6 +1376,17 @@
     <span class="md-ellipsis">
       
         S19 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s20-and-s21-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S20 and S21 results
       
     </span>
   </a>
@@ -1862,6 +1884,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-1-bit-code-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The 1-bit code screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2087,6 +2120,17 @@
     <span class="md-ellipsis">
       
         S19 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s20-and-s21-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S20 and S21 results
       
     </span>
   </a>
@@ -2453,6 +2497,20 @@
 <td><a href="#the-filter-range-screen">The filter range screen</a></td>
 <td>the walk met its recall bound (lowest 0.9868); candidate shares went to timed runs; no change of the library (<a href="#s19-results">results</a>)</td>
 </tr>
+<tr>
+<td>S20</td>
+<td>One sign bit per dimension of a rotated residual, two floats per row, a distance estimate in the way of <a href="https://arxiv.org/abs/2405.12497">RaBitQ</a>, and an exact fp32 rerank of the <code>ef</code> results, walked on the graph; arm <code>rabitq</code> of the <a href="#the-1-bit-code-screen">1-bit code screen</a>; <a href="https://github.com/humemai/tiervec/issues/164">#164</a></td>
+<td>At most half the bytes per row of SQ8 codes with mapped fp32, for at most 3 times its fp32 reads at the same recall, and a centroid taken from part of the data costs at most 0.01 of recall</td>
+<td>The six bars of the <a href="#the-1-bit-code-screen">1-bit code screen</a>, on both data sets with each of the seeds 1, 2, and 3</td>
+<td>passed with every seed on <code>dbpedia768</code> and <code>dbpedia1536</code> at 100,000 rows: 0.26 to 0.29 times the bytes per row of <code>sq8</code>, 0.99 to 1.27 times its fp32 rows at recall 0.95 and 0.99; no time measured (run <a href="https://github.com/humemai/tiervec/actions/runs/46319515881">46319515881</a>; <a href="#s20-and-s21-results">results</a>)</td>
+</tr>
+<tr>
+<td>S21</td>
+<td>As S20, but the rerank reads a row only while the error bound of the estimate allows it to be among the best 10; arm <code>rabitq-bound</code>; <a href="https://github.com/humemai/tiervec/issues/164">#164</a></td>
+<td>Far fewer fp32 reads than S20 at about the same recall</td>
+<td>As S20</td>
+<td>passed with every seed on <code>dbpedia768</code> and <code>dbpedia1536</code> at 100,000 rows: 0.26 to 0.29 times the bytes per row of <code>sq8</code>, 0.19 to 0.95 times its fp32 rows at recall 0.95 and 0.99; no time measured (run <a href="https://github.com/humemai/tiervec/actions/runs/46319515881">46319515881</a>; <a href="#s20-and-s21-results">results</a>)</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2702,6 +2760,78 @@
 <li>Recall bound of the walk, which <a href="https://github.com/humemai/tiervec/issues/12">#12</a> asks to write before its study: recall@10 of <code>walk</code> is at least 0.95 in every cell with every seed. The result says whether it holds.</li>
 <li>Candidate for a fast path: for one data set and size, a share <code>T</code> such that at every share at or below <code>T</code>, with every kind of filter and every seed, <code>scanfirst</code> computes no more distances than <code>walk</code> and its recall@10 is at least that of <code>walk</code> minus 0.001. A candidate only goes to the timed runs. A threshold changes which hits a search can return, so this screen changes none.</li>
 </ul>
+<h2 id="the-1-bit-code-screen">The 1-bit code screen<a class="headerlink" href="#the-1-bit-code-screen" title="Permanent link">&para;</a></h2>
+<p>These rules of S20 and S21 were written on 2026-11-30, before any run of the program on the data of this screen. The program is <code>src/bench/java/ai/humem/tiervec/OneBitScreen.java</code>, run with <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=one-bit</code>. It asks whether 1-bit codes with an exact rerank are worth building, next to the SQ8 codes with mapped fp32 vectors that <a href="#s14-results">S14</a> passed. It times nothing and changes nothing in the library.</p>
+<ul>
+<li>Data: <code>dbpedia1536</code>, the first three shards of <a href="../BENCHMARKS/#real-data">the DBpedia set</a> at the revision pinned in <code>screen.yml</code>, 100,000 rows and 1,000 held-out queries, cosine. <code>dbpedia768</code>, the first 768 coordinates of the same rows, scaled to length 1 again. Seeds 1, 2, and 3. The seed orders the rows, and so the build, and draws the clusters and the rotation.</li>
+<li>One sealed graph with the default build parameters, built in fp32, as the library builds an SQ8 index too. Every variant walks this graph. <code>k</code> 10. The beam widths <code>ef</code> are 10, 20, 30, 40, 60, 80, 100, 140, 200, 280, 400, 560, 800, 1120, 1600, 2240, and 3200.</li>
+<li>The walk is a copy of the shipped walk of a sealed segment without a filter. With fp32 and with the SQ8 codes of the library, the program compares its hits with those of the library for every query at <code>ef</code> 10, 100, and 800, and any difference makes the job red.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Walk</th>
+<th>Rerank in fp32</th>
+<th>Judged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fp32</code></td>
+<td>fp32 rows, so every distance reads the mapped file: <code>vectorStorage=MAPPED</code> without codes</td>
+<td>none</td>
+<td>control</td>
+</tr>
+<tr>
+<td><code>sq8</code></td>
+<td>the SQ8 codes of the library: <code>graph.sq8=true</code> with <code>vectorStorage=MAPPED</code>, the idea of S14</td>
+<td>the <code>ef</code> results</td>
+<td>control</td>
+</tr>
+<tr>
+<td><code>ham</code></td>
+<td>one sign bit per dimension against the mean of that dimension, Hamming distance (the scheme of <code>quant=BINARY</code> of the flat index, <a href="https://github.com/humemai/tiervec/issues/73">#73</a>, on the graph)</td>
+<td>the <code>ef</code> results</td>
+<td>reported</td>
+</tr>
+<tr>
+<td><code>rabitq</code></td>
+<td>one sign bit per dimension of the residual against the centroid after a random orthogonal rotation, and per row the length of the residual and the cosine between the unit residual and its code; the estimate of RaBitQ with the query in fp32</td>
+<td>the <code>ef</code> results</td>
+<td>S20</td>
+</tr>
+<tr>
+<td><code>rabitq-bound</code></td>
+<td>the codes and the walk of <code>rabitq</code></td>
+<td>in the order of the estimates, a row only while its lower bound (epsilon 1.9) is below the 10th exact distance so far</td>
+<td>S21</td>
+</tr>
+<tr>
+<td><code>norot</code></td>
+<td><code>rabitq</code> without the rotation</td>
+<td>the <code>ef</code> results</td>
+<td>reported</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Parameters from part of the data: the variants with <code>-a</code> and <code>-one</code> (of <code>ham</code>, <code>rabitq</code>, and <code>rabitq-bound</code>) take the threshold or the centroid from some rows only and encode every row with it, as when rows of another distribution arrive after the parameters were set. The 16 clusters come from 10 rounds of spherical k-means that start from rows drawn with the seed. <code>-a</code> takes the rows of clusters in a random order until they hold at least half of the rows. <code>-one</code> takes the first 512 rows, in the order of the build, of the largest cluster; 512 is the calibration size of the flat index. SQ8 codes have no shared parameter, so they have no such variant.</li>
+<li>Query subsets: all queries; <code>outsideA</code>, those whose nearest cluster is not in the half of <code>-a</code>; <code>outsideOne</code>, those whose nearest cluster is not the largest.</li>
+<li>Reported per variant, subset, and <code>ef</code>: recall@10 against a brute force scan, distances computed on codes per query, and fp32 rows read per query (for <code>fp32</code> every distance of the walk, else the rerank).</li>
+<li>Bytes per row: those of one segment whose vectors are mapped (ids, graph, id order, codes), plus the shared parameters of the codes, a dense rotation matrix included, divided by the 100,000 rows. The id maps and the tail of the tier are not counted. Neither resident memory nor time is measured.</li>
+<li>Matched recall: for the targets 0.95 and 0.99, the first <code>ef</code> of the grid at which a variant reaches the target, with its costs interpolated linearly in recall between that <code>ef</code> and the one before it.</li>
+</ul>
+<p><strong>Bars</strong>, judged for <code>rabitq</code> (S20) and for <code>rabitq-bound</code> (S21), in each run:</p>
+<ol>
+<li>Reach: the arm reaches recall@10 of 0.99 on all queries at an <code>ef</code> of the grid.</li>
+<li>Memory: its bytes per row are at most 0.5 times those of <code>sq8</code>.</li>
+<li>Reads against SQ8: at matched recall of 0.95 and of 0.99, it reads at most 3 times the fp32 rows of <code>sq8</code>.</li>
+<li>Reads against no codes: at both targets, it reads at most 0.25 times the fp32 rows of <code>fp32</code>.</li>
+<li>Walk: at both targets, it computes at most 3 times the code distances of <code>sq8</code>.</li>
+<li>Parameters from part of the data: for <code>-a</code> on <code>outsideA</code> and for <code>-one</code> on <code>outsideOne</code>, at each target, take the first <code>ef</code> at which the arm with parameters from all rows reaches the target on that subset; there the arm with parameters from the part has a recall on the same queries of at least that of the arm minus 0.01.</li>
+</ol>
+<p>Where a control does not reach a target, bars 3 to 5 against it hold if the arm reaches it. An arm passes when all six bars hold on both data sets with each of the three seeds. A pass sends the code to the timed measurement of <a href="https://github.com/humemai/tiervec/issues/164">#164</a>, under rules written before it; it does not add a code to the library. No default and no public API changes on this screen.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
@@ -8157,6 +8287,390 @@
 </tbody>
 </table>
 <p>Scan first asks the filter about every row. In the least favorable cell up to 0.02 it stays ahead only while one filter call costs less than about 32 ns. The timed arm scans at every share (<code>filterScanBelow</code> 1). A threshold such as 0.02 decides from a sample of 256 rows and was not timed itself. These runs use one sealed graph of at most 100,000 vectors, not a tier, and a filter that is a lookup in an array. No default, threshold, or API changes.</p>
+<h3 id="s20-and-s21-results">S20 and S21 results<a class="headerlink" href="#s20-and-s21-results" title="Permanent link">&para;</a></h3>
+<p>S20 and S21 passed the <a href="#the-1-bit-code-screen">1-bit code screen</a>: <code>rabitq</code> and <code>rabitq-bound</code> held all six bars on both data sets with every seed, 144 of 144 checks. The bars are those of commit <code>9c02f90</code>, written before the first run, and are unchanged. The library is unchanged, and has no such code.</p>
+<p>The run is on commit <code>9c02f90</code> (<a href="https://github.com/humemai/tiervec/pull/243">#243</a>), <a href="https://github.com/humemai/tiervec/actions/runs/46319515881">46319515881</a>, one job per data set and seed, on runners with 16 vector lanes, and with 8 for <code>dbpedia768</code> with seed 2. The copy of the walk returned the hits of the library in all 36,000 compared searches. Every figure below is the lowest to the highest of the three seeds.</p>
+<table>
+<thead>
+<tr>
+<th>Bar</th>
+<th><code>rabitq</code>, <code>dbpedia768</code></th>
+<th><code>rabitq</code>, <code>dbpedia1536</code></th>
+<th><code>rabitq-bound</code>, <code>dbpedia768</code></th>
+<th><code>rabitq-bound</code>, <code>dbpedia1536</code></th>
+<th>Bound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. first <code>ef</code> with recall 0.99</td>
+<td>200</td>
+<td>200</td>
+<td>200 to 280</td>
+<td>200</td>
+<td>an <code>ef</code> of the grid</td>
+</tr>
+<tr>
+<td>2. bytes per row over <code>sq8</code></td>
+<td>0.288</td>
+<td>0.255</td>
+<td>0.288</td>
+<td>0.255</td>
+<td>at most 0.5</td>
+</tr>
+<tr>
+<td>3. fp32 rows over <code>sq8</code>, at 0.95 / 0.99</td>
+<td>1.17 to 1.27 / 1.14 to 1.25</td>
+<td>0.99 to 1.11 / 1.07 to 1.08</td>
+<td>0.88 to 0.95 / 0.35 to 0.37</td>
+<td>0.56 to 0.65 / 0.19 to 0.21</td>
+<td>at most 3</td>
+</tr>
+<tr>
+<td>4. fp32 rows over <code>fp32</code>, at 0.95 / 0.99</td>
+<td>0.053 to 0.057 / 0.066 to 0.074</td>
+<td>0.046 to 0.050 / 0.063 to 0.065</td>
+<td>0.040 to 0.042 / 0.020 to 0.021</td>
+<td>0.026 to 0.029 / 0.011 to 0.013</td>
+<td>at most 0.25</td>
+</tr>
+<tr>
+<td>5. code distances over <code>sq8</code>, at 0.95 / 0.99</td>
+<td>1.15 to 1.22 / 1.14 to 1.22</td>
+<td>1.01 to 1.09 / 1.07 to 1.08</td>
+<td>1.16 to 1.23 / 1.31 to 1.58</td>
+<td>1.03 to 1.11 / 1.26 to 1.29</td>
+<td>at most 3</td>
+</tr>
+<tr>
+<td>6. lowest recall change with a centroid from a part, <code>-a</code> / <code>-one</code></td>
+<td>-0.0002 / -0.0060</td>
+<td>-0.0027 / -0.0008</td>
+<td>-0.0019 / -0.0057</td>
+<td>-0.0025 / -0.0006</td>
+<td>at least -0.01</td>
+</tr>
+</tbody>
+</table>
+<p>All variants, on all queries. Bytes are per row of one segment with its vectors mapped; the figures at 0.95 and 0.99 are at matched recall@10.</p>
+<table>
+<thead>
+<tr>
+<th><code>dbpedia768</code></th>
+<th>Bytes per row</th>
+<th><code>ef</code> at 0.95 / 0.99</th>
+<th>fp32 rows read at 0.95</th>
+<th>at 0.99</th>
+<th>Distances on codes at 0.95</th>
+<th>at 0.99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fp32</code></td>
+<td>136</td>
+<td>40 to 60 / 140</td>
+<td>902 to 972</td>
+<td>2,227 to 2,332</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>sq8</code></td>
+<td>916</td>
+<td>60 / 140</td>
+<td>40 to 44</td>
+<td>128 to 138</td>
+<td>906 to 971</td>
+<td>2,194 to 2,332</td>
+</tr>
+<tr>
+<td><code>ham</code></td>
+<td>232</td>
+<td>100 / 280</td>
+<td>81 to 85</td>
+<td>247 to 256</td>
+<td>1,631 to 1,687</td>
+<td>4,004 to 4,133</td>
+</tr>
+<tr>
+<td><code>ham-a</code></td>
+<td>232</td>
+<td>100 / 280</td>
+<td>80 to 84</td>
+<td>245 to 263</td>
+<td>1,618 to 1,686</td>
+<td>3,986 to 4,240</td>
+</tr>
+<tr>
+<td><code>ham-one</code></td>
+<td>232</td>
+<td>140 / 400 to 560</td>
+<td>105 to 120</td>
+<td>325 to 496</td>
+<td>2,052 to 2,269</td>
+<td>5,206 to 7,374</td>
+</tr>
+<tr>
+<td><code>rabitq</code></td>
+<td>263</td>
+<td>60 / 200</td>
+<td>50 to 53</td>
+<td>146 to 172</td>
+<td>1,088 to 1,136</td>
+<td>2,493 to 2,846</td>
+</tr>
+<tr>
+<td><code>rabitq-a</code></td>
+<td>263</td>
+<td>60 / 200</td>
+<td>49 to 52</td>
+<td>151 to 162</td>
+<td>1,064 to 1,112</td>
+<td>2,564 to 2,710</td>
+</tr>
+<tr>
+<td><code>rabitq-one</code></td>
+<td>263</td>
+<td>60 / 200</td>
+<td>52 to 54</td>
+<td>149 to 184</td>
+<td>1,116 to 1,143</td>
+<td>2,544 to 3,022</td>
+</tr>
+<tr>
+<td><code>rabitq-bound</code></td>
+<td>263</td>
+<td>60 / 200 to 280</td>
+<td>38 to 39</td>
+<td>47 to 48</td>
+<td>1,102 to 1,150</td>
+<td>2,974 to 3,676</td>
+</tr>
+<tr>
+<td><code>rabitq-bound-a</code></td>
+<td>263</td>
+<td>60 / 200 to 280</td>
+<td>37 to 39</td>
+<td>47 to 48</td>
+<td>1,076 to 1,126</td>
+<td>3,017 to 3,623</td>
+</tr>
+<tr>
+<td><code>rabitq-bound-one</code></td>
+<td>263</td>
+<td>60 / 200 to 280</td>
+<td>41 to 42</td>
+<td>52 to 57</td>
+<td>1,127 to 1,150</td>
+<td>2,999 to 3,768</td>
+</tr>
+<tr>
+<td><code>norot</code></td>
+<td>240</td>
+<td>60 / 200</td>
+<td>51 to 53</td>
+<td>148 to 158</td>
+<td>1,092 to 1,128</td>
+<td>2,517 to 2,668</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>dbpedia1536</code></th>
+<th>Bytes per row</th>
+<th><code>ef</code> at 0.95 / 0.99</th>
+<th>fp32 rows read at 0.95</th>
+<th>at 0.99</th>
+<th>Distances on codes at 0.95</th>
+<th>at 0.99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fp32</code></td>
+<td>136</td>
+<td>60 / 140 to 200</td>
+<td>930 to 1,030</td>
+<td>2,287 to 2,532</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>sq8</code></td>
+<td>1,684</td>
+<td>60 / 140 to 200</td>
+<td>42 to 48</td>
+<td>136 to 153</td>
+<td>932 to 1,030</td>
+<td>2,309 to 2,532</td>
+</tr>
+<tr>
+<td><code>ham</code></td>
+<td>328</td>
+<td>60 / 200</td>
+<td>56 to 58</td>
+<td>166 to 188</td>
+<td>1,192 to 1,227</td>
+<td>2,798 to 3,108</td>
+</tr>
+<tr>
+<td><code>ham-a</code></td>
+<td>328</td>
+<td>60 to 80 / 200</td>
+<td>57 to 60</td>
+<td>183 to 193</td>
+<td>1,211 to 1,263</td>
+<td>3,040 to 3,180</td>
+</tr>
+<tr>
+<td><code>ham-one</code></td>
+<td>328</td>
+<td>80 / 280</td>
+<td>63 to 71</td>
+<td>202 to 257</td>
+<td>1,335 to 1,451</td>
+<td>3,371 to 4,105</td>
+</tr>
+<tr>
+<td><code>rabitq</code></td>
+<td>430</td>
+<td>60 / 200</td>
+<td>46 to 48</td>
+<td>147 to 165</td>
+<td>1,009 to 1,038</td>
+<td>2,484 to 2,730</td>
+</tr>
+<tr>
+<td><code>rabitq-a</code></td>
+<td>430</td>
+<td>60 / 200</td>
+<td>45 to 48</td>
+<td>158 to 162</td>
+<td>983 to 1,039</td>
+<td>2,634 to 2,696</td>
+</tr>
+<tr>
+<td><code>rabitq-one</code></td>
+<td>430</td>
+<td>60 / 200</td>
+<td>46 to 47</td>
+<td>142 to 158</td>
+<td>1,016 to 1,027</td>
+<td>2,426 to 2,637</td>
+</tr>
+<tr>
+<td><code>rabitq-bound</code></td>
+<td>430</td>
+<td>60 / 200</td>
+<td>27</td>
+<td>29</td>
+<td>1,032 to 1,066</td>
+<td>2,982 to 3,196</td>
+</tr>
+<tr>
+<td><code>rabitq-bound-a</code></td>
+<td>430</td>
+<td>60 / 200 to 280</td>
+<td>27</td>
+<td>29</td>
+<td>1,005 to 1,060</td>
+<td>3,028 to 3,402</td>
+</tr>
+<tr>
+<td><code>rabitq-bound-one</code></td>
+<td>430</td>
+<td>60 / 200</td>
+<td>29 to 30</td>
+<td>31 to 34</td>
+<td>1,036 to 1,041</td>
+<td>2,853 to 3,160</td>
+</tr>
+<tr>
+<td><code>norot</code></td>
+<td>336</td>
+<td>60 / 200</td>
+<td>46 to 50</td>
+<td>150 to 160</td>
+<td>1,007 to 1,075</td>
+<td>2,545 to 2,670</td>
+</tr>
+</tbody>
+</table>
+<p>Parameters from a part of the data, on the queries outside that part:</p>
+<table>
+<thead>
+<tr>
+<th>Variant against the same with parameters from all rows</th>
+<th>Queries</th>
+<th>Lowest change of recall over all <code>ef</code>, <code>dbpedia768</code></th>
+<th><code>dbpedia1536</code></th>
+<th>Lowest at <code>ef</code> 100 or more, <code>dbpedia768</code></th>
+<th><code>dbpedia1536</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ham-a</code></td>
+<td><code>outsideA</code></td>
+<td>-0.0108</td>
+<td>-0.0132</td>
+<td>-0.0038</td>
+<td>-0.0040</td>
+</tr>
+<tr>
+<td><code>ham-one</code></td>
+<td><code>outsideOne</code></td>
+<td>-0.0403</td>
+<td>-0.0271</td>
+<td>-0.0199</td>
+<td>-0.0087</td>
+</tr>
+<tr>
+<td><code>rabitq-a</code></td>
+<td><code>outsideA</code></td>
+<td>-0.0025</td>
+<td>-0.0119</td>
+<td>-0.0012</td>
+<td>-0.0009</td>
+</tr>
+<tr>
+<td><code>rabitq-one</code></td>
+<td><code>outsideOne</code></td>
+<td>-0.0205</td>
+<td>-0.0228</td>
+<td>-0.0026</td>
+<td>-0.0008</td>
+</tr>
+<tr>
+<td><code>rabitq-bound-a</code></td>
+<td><code>outsideA</code></td>
+<td>-0.0029</td>
+<td>-0.0119</td>
+<td>-0.0029</td>
+<td>-0.0012</td>
+</tr>
+<tr>
+<td><code>rabitq-bound-one</code></td>
+<td><code>outsideOne</code></td>
+<td>-0.0205</td>
+<td>-0.0228</td>
+<td>-0.0023</td>
+<td>-0.0012</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>On these embeddings and at matched recall, <code>rabitq</code> computed 1.01 to 1.22 times the code distances of <code>sq8</code> and read 0.99 to 1.27 times its fp32 rows, at 0.26 to 0.29 times the bytes per row of the segment.</li>
+<li><code>ham</code>, the sign bits that <code>quant=BINARY</code> uses today, read 1.86 to 1.93 times the fp32 rows of <code>sq8</code> at 0.99 on <code>dbpedia768</code> and 1.20 to 1.30 times on <code>dbpedia1536</code>. With its thresholds taken from 512 rows of one cluster it read 2.54 to 3.60 times on <code>dbpedia768</code>, and its mean recall at <code>ef</code> 100 there fell from 0.9618 to 0.9431.</li>
+<li>A centroid from 512 rows of one cluster cost <code>rabitq</code> at most 0.0026 of recall at <code>ef</code> 100 or more, and up to 0.0228 at narrower beams.</li>
+<li><code>norot</code>, without the rotation, read 1.04 to 1.26 times the fp32 rows of <code>sq8</code> at 0.95 and 0.99, close to <code>rabitq</code>, and holds fewer bytes because it stores no matrix. This says something about these embeddings only: the error bound of RaBitQ rests on the rotation.</li>
+<li><code>rabitq-bound</code> read 0.19 to 0.37 times the fp32 rows of <code>sq8</code> at 0.99. Part of that gap comes from the control: the library rescores all <code>ef</code> results of an SQ8 walk, and a partial rescoring of SQ8 was not tried. The bound also skips some true neighbors: at <code>ef</code> 3200 its mean recall is 0.9969 and 0.9975, where <code>rabitq</code> reaches 0.9999 and 1.0000.</li>
+<li>The bytes of <code>rabitq</code> include a dense rotation matrix of 2.4 MB or 9.4 MB shared by 100,000 rows. They do not include the id maps and the tail of a tier.</li>
+<li>Not measured: time, resident memory, a SIMD kernel for the codes, a query reduced to a few bits as fast kernels do, any other embedding set (1-bit codes are known to be weak on the 128 dimensions of <a href="https://github.com/humemai/tiervec/issues/73">#73</a>), a shift to another model or domain (the parts here are clusters of one set), updates, deletes, filters, and a tier of several segments.</li>
+</ul>
 
 
 

@@ -949,6 +949,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Mapped vectors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sq8-codes-with-mapped-vectors-not-a-recommended-setting-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SQ8 codes with mapped vectors: not a recommended setting yet
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1654,6 +1671,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Mapped vectors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sq8-codes-with-mapped-vectors-not-a-recommended-setting-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SQ8 codes with mapped vectors: not a recommended setting yet
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2423,6 +2457,13 @@
 </ul>
 <p><strong>The files must not change.</strong> Nothing may modify, truncate, or overwrite a file that is mapped; the library itself never modifies a segment file. The CRC32C is checked at <code>open</code> only, so a later change reaches searches unnoticed, and a page that cannot be loaded (a file that was cut short, a read error of the device) can throw an <code>InternalError</code> out of a search or end the JVM. A heap tier does not depend on its segment files after <code>open</code>. Use <code>HEAP</code> for a directory on a network file system.</p>
 <p><strong>Tests.</strong> The round-trip and corruption tests run with both readers: <code>MappedSegmentFormatTest</code>, <code>MappedSegmentCorruptionTest</code>, <code>MappedSegmentForgedFileTest</code>, <code>MappedManifestCrashTest</code>, <code>MappedTierReopenTest</code>, and <code>MappedTierCorruptionTest</code> run the tests of their parent classes with the mapped reader. They do not run on Windows: they rewrite and delete segment files right after a load, while a file can still be mapped, and that was not checked there. <code>MappedVectorsTest</code> runs on every platform: rows over several mappings, one scratch array per thread, a mapped tier that goes on writing and merging, a refused file, and a retired file that is still mapped.</p>
+<h3 id="sq8-codes-with-mapped-vectors-not-a-recommended-setting-yet">SQ8 codes with mapped vectors: not a recommended setting yet<a class="headerlink" href="#sq8-codes-with-mapped-vectors-not-a-recommended-setting-yet" title="Permanent link">&para;</a></h3>
+<p><code>graph.sq8=true</code> with <code>vectorStorage=MAPPED</code> keeps the SQ8 codes on the heap and the fp32 vectors in the file. It passed the storage screen (<a href="../SCREEN-IDEAS/#s14-results">S14</a>) at 10,000 rows and then at 100,000 rows of dimension 768: at 100,000 rows, against the same reopened tier with fp32 vectors on the heap, it held 0.306 times the bytes per live row, computed 1.055 times the distances per search, and had a recall under churn from 0.0011 below to 0.0014 above. A screen times nothing and reads no resident memory, so this is an opt-in setting without a recommendation. It needs these first (<a href="https://github.com/humemai/tiervec/issues/164">#164</a>):</p>
+<ol>
+<li>A measurement, under rules written before it, of float32 and SQ8, each with <code>HEAP</code> and <code>MAPPED</code>, at 100,000 and 1,000,000 rows of dimension 768 and 1536: heap after a collection and resident bytes per live row, read after the searches with the state of the file cache stated, and recall with the p50 latency at matched recall.</li>
+<li>A way for a running tier to stay in the setting. Mapping covers only what <code>open</code> reads, so the segments that seals and merges build hold their vectors on the heap until the next <code>open</code>. Either the measurement states a schedule of <code>checkpoint</code>, close, and <code>open</code> with its cost, or the library maps the segments that it writes, which changes behaviour and needs its own issue.</li>
+<li>The costs next to the saving: the first searches after an <code>open</code> fault pages in, the exact scans and the rescoring read the mapped file, the tail keeps fp32 vectors on the heap, and a mapped file must not change (above).</li>
+</ol>
 <h2 id="what-the-first-cut-leaves-out">What the first cut leaves out<a class="headerlink" href="#what-the-first-cut-leaves-out" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Memory mapping of anything but the vectors. Only <code>VEC</code> can be mapped (<a href="#mapped-vectors">Mapped vectors</a>); the other sections are read into heap arrays, and so is every segment that a running tier builds.</li>
