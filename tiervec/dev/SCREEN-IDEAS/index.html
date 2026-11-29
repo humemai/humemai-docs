@@ -1030,6 +1030,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-low-degree-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The low-degree repair
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1260,6 +1271,17 @@
     <span class="md-ellipsis">
       
         S16 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s5-and-s17-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S5 and S17 results
       
     </span>
   </a>
@@ -1686,6 +1708,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-low-degree-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The low-degree repair
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1916,6 +1949,17 @@
     <span class="md-ellipsis">
       
         S16 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s5-and-s17-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S5 and S17 results
       
     </span>
   </a>
@@ -2193,7 +2237,7 @@
 <td>Repair of low-degree nodes in <code>consolidate()</code>, after Lucene's <a href="https://github.com/apache/lucene/pull/16559">GITHUB#16552</a>: there, a node that lost a neighbor and fell below half of its limit searches from its neighbors, adds the candidates that the rule keeps beside them, and gets their reverse links. Here the loss is not asked for, because <code>consolidate()</code> already refills a list that lost a neighbor, and the low degrees measured here come from insertion: every live node with fewer than <code>M</code> layer-0 entries searches (beam <code>efConstruction</code>) and is repaired the same way</td>
 <td>21.6% of the rows of <code>graph-a10</code> have fewer than <code>M</code> live neighbors after the load. More ways in and out of them keep recall closer to a rebuild's over a long churn</td>
 <td>The <a href="#the-long-churn">long churn</a> with each of the seeds 1, 2, and 3: <code>recallChurnMean</code> of <code>graph-a10</code> with the repair is at least 0.005 above that of <code>graph-a10</code> without it, with at most 1.25 times its <code>distancesPerRowWritten</code></td>
-<td>not run: not built yet</td>
+<td>failed: with every seed the gain bar was missed (<code>recallChurnMean</code> -0.0001 / -0.0012 / +0.0004 against <code>graph-a10</code>), at 1.041 to 1.084 times its <code>distancesPerRowWritten</code> (<a href="#s5-and-s17-results">results</a>); not merged</td>
 </tr>
 <tr>
 <td>S6</td>
@@ -2272,6 +2316,13 @@
 <td>The three bars of the <a href="#the-deleted-filter-screen">deleted filter screen</a>, with each of the seeds 1, 2, and 3</td>
 <td>failed with every seed: each arm missed the recall bar, in 16 (<code>acorn</code>), 27 (<code>navix</code>), 15 (<code>acorn-wide</code>), 10 (<code>navix-wide</code>) of the 76 cells of the two sizes (a cell counts when any seed misses it); <code>acorn</code> and <code>navix</code> held the cost bar and the wide arms missed it; <code>navix</code> and <code>navix-wide</code> also missed the gain bar in one cell (<a href="#s16-results">results</a>)</td>
 </tr>
+<tr>
+<td>S17</td>
+<td>The <a href="#the-long-churn">long churn</a> with <code>alpha</code> and a <a href="#the-low-degree-repair">repair of low-degree rows</a> together, the arms that the acceptance test of <a href="https://github.com/humemai/tiervec/issues/161">#161</a> names, with two triggers of the repair: every row below <code>M</code> (<a href="#ideas">S5</a>), and only the rows that lost a neighbor, as <a href="https://github.com/apache/lucene/pull/16559">Lucene</a> does</td>
+<td>A graph that gets edges back keeps the recall of a rebuild. It is not expected to keep every row reached, because the repair looks for rows near a row, and what the long churn loses are the <a href="#why-rows-lose-all-ways-in">links between clusters</a></td>
+<td>The bar of S6 for each repaired arm and each arm at <code>alpha</code> 1.2 on its own, with each of the seeds 1, 2, and 3 (<a href="#the-low-degree-repair">the arms</a>)</td>
+<td>failed: each of the 10 judged arms missed the bound on unreached rows with every seed (6,836 to 9,213 rows at the worst checkpoint); all 5 judged graph arms also missed the mean-recall bound with at least one seed, and the 5 judged tier arms held both recall bounds (<a href="#s5-and-s17-results">results</a>); not merged</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2298,6 +2349,46 @@
 <li>Deleted rows keep their lists and are walked until <code>consolidate()</code> removes them, so the tree holds between two calls.</li>
 <li><code>consolidate()</code> builds the tree again after its repairs, breadth first from the entry, each row taking at most 2 children in a first pass and any number in a second. Then it takes every live row that the tree does not reach, searches layer 0 from the entry with the vector of the row (beam 64), makes the nearest row found list it, and grows the tree on from it. One link so brings back a whole cut part.</li>
 <li>A graph that is sealed has been through <code>consolidate()</code>. A graph that is made from a sealed one builds its tree before its first change.</li>
+</ul>
+<h3 id="the-low-degree-repair">The low-degree repair<a class="headerlink" href="#the-low-degree-repair" title="Permanent link">&para;</a></h3>
+<p>The rules of S5 and S17 were written on 2026-11-29, before the code of the repair and before any run with it. The bar of S5 is the one in its row, unchanged.</p>
+<p>The repair acts in a <code>consolidate()</code> that removes rows, after the lists that held them are repaired, the entry is replaced if it was deleted, and the deleted rows are marked removed, and before the unreached rows are repaired. For each live row with fewer than <code>M</code> (16) layer-0 entries, in the order of the node numbers:</p>
+<ul>
+<li>A beam of <code>efConstruction</code> (200) on layer 0 starts at the entries of the row, as the repair of Lucene starts at the neighbors that are left. A row with no entry starts where the upper layers lead to.</li>
+<li>The rows that the beam returns, nearest first, are added to the list while it has fewer than <code>M</code> entries, each only when the rule keeps it beside every entry that the list holds then. At <code>alpha</code> 1.0 a row <code>c</code> is added when it is nearer to the row than to each entry. At <code>alpha</code> above 1 the rows that pass at 1.0 are added first, and rows that pass at <code>alpha</code> take the room that is left. No entry is removed.</li>
+<li>Each added row gets the link back, as after an insert.</li>
+</ul>
+<p>The trigger <code>low</code> takes every such row (S5). The trigger <code>fallen</code> takes only those whose layer-0 list held a deleted row when this <code>consolidate()</code> began, which is Lucene's trigger: a row that lost a neighbor and is below half of its limit. The setting of the repair is not part of the library: it exists on the branch of the study only, unless the idea passes and a later pull request adds it.</p>
+<p>The runs are the <a href="#the-long-churn">long churn</a> with each of the seeds 1, 2, and 3, two runs per seed, and every comparison is within one run:</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Control</th>
+<th>Judged arms</th>
+<th>Reported beside them</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>graph</td>
+<td><code>rebuild</code></td>
+<td><code>graph-a10-low</code>, <code>graph-a10-fallen</code>, <code>graph-a12</code>, <code>graph-a12-low</code>, <code>graph-a12-fallen</code></td>
+<td><code>graph-a10</code>, and <code>graph-a11</code> (<code>alpha</code> 1.1, no repair)</td>
+</tr>
+<tr>
+<td>tier</td>
+<td><code>tier-m1</code></td>
+<td><code>tier-m1-insert-low</code>, <code>tier-m1-insert-fallen</code>, <code>tier-m1-insert-a12</code>, <code>tier-m1-insert-a12-low</code>, <code>tier-m1-insert-a12-fallen</code></td>
+<td><code>tier-m1-insert</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>S17: an arm passes when, with each seed, <code>recallChurnMean</code> is at least that of its control minus 0.005, <code>recallFinal</code> at least that of its control minus 0.01, <code>unreached</code> in <code>graph.tsv</code> is at most 10 at every checkpoint, and the run has no failing violation. The controls run at <code>alpha</code> 1.0 without a repair.</li>
+<li>S5: <code>graph-a10-low</code> against <code>graph-a10</code> in the graph run, as its row says.</li>
+<li>Reported without a bar: <code>distancesPerSearch</code>, <code>distancesPerRowWritten</code>, the out-degrees (mean, 10th percentile, share below <code>M</code>), the share of edges between clusters, and the numbers of rows repaired and entries added.</li>
+<li>No default and no public API changes on this screen. An arm that passes goes to the study on a real embedding set that <a href="https://github.com/humemai/tiervec/issues/161">#161</a> asks for, with latency and build time, under rules written before that run.</li>
 </ul>
 <h3 id="the-filter-screen">The filter screen<a class="headerlink" href="#the-filter-screen" title="Permanent link">&para;</a></h3>
 <p>The screen of S7 and S8. It replays no runbook: the program <code>FilterScreen</code> (in <code>src/bench/java</code>) builds one graph and searches it with filters. <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=filtered-walk</code> runs it once for each of the seeds 1, 2, and 3. The cells, the arms, and the bars were written on 2026-11-28, before the program or any run of it existed.</p>
@@ -6660,6 +6751,252 @@
 </tr>
 </tbody>
 </table>
+<h3 id="s5-and-s17-results">S5 and S17 results<a class="headerlink" href="#s5-and-s17-results" title="Permanent link">&para;</a></h3>
+<p>S5 and S17 failed: neither the repair of low-degree rows nor <code>alpha</code> above 1, alone or together, keeps a graph that lives through the long churn within the bar. The runs are on commit <code>bd61d0c</code>, a graph run and a tier run per seed, all on runners with 16 vector lanes, and none has a failing violation: seed 1 <a href="https://github.com/humemai/tiervec/actions/runs/46270094607">46270094607</a> and <a href="https://github.com/humemai/tiervec/actions/runs/46270097142">46270097142</a>, seed 2 <a href="https://github.com/humemai/tiervec/actions/runs/46270099703">46270099703</a> and <a href="https://github.com/humemai/tiervec/actions/runs/46270102116">46270102116</a>, seed 3 <a href="https://github.com/humemai/tiervec/actions/runs/46270104648">46270104648</a> and <a href="https://github.com/humemai/tiervec/actions/runs/46270107054">46270107054</a>. The repair is not in the library; its code is <a href="https://github.com/humemai/tiervec/blob/main/results/screen/s5-bd61d0c.patch"><code>s5-bd61d0c.patch</code></a>. All tables, with the degrees and the counts per seed, are in <a href="https://github.com/humemai/tiervec/blob/main/results/161/analysis.txt"><code>results/161/analysis.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/161/judge.py"><code>results/161/judge.py</code></a> writes.</p>
+<p>S5, <code>graph-a10-low</code> against <code>graph-a10</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Seed</th>
+<th><code>recallChurnMean</code> <code>graph-a10-low</code> / <code>graph-a10</code></th>
+<th>Difference (needs +0.005 or more)</th>
+<th><code>distancesPerRowWritten</code> ratio (at most 1.25)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.9771 / 0.9772</td>
+<td>-0.0001 (fails)</td>
+<td>1.041 (holds)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.9738 / 0.9750</td>
+<td>-0.0012 (fails)</td>
+<td>1.057 (holds)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.9704 / 0.9700</td>
+<td>+0.0004 (fails)</td>
+<td>1.084 (holds)</td>
+</tr>
+</tbody>
+</table>
+<p>S17, each arm against the control of its run (<code>rebuild</code> for the graphs, <code>tier-m1</code> for the tiers):</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th><code>recallChurnMean</code> minus control, seeds 1 / 2 / 3 (needs -0.005 or more)</th>
+<th><code>recallFinal</code> minus control, seeds 1 / 2 / 3 (needs -0.01 or more)</th>
+<th>Most unreached rows, seeds 1 / 2 / 3 (at most 10)</th>
+<th>Distances per search over control</th>
+<th>Distances per row written over control</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graph-a10</code></td>
+<td>-0.0027 / -0.0050 / -0.0093</td>
+<td>-0.0050 / -0.0010 / -0.0060</td>
+<td>8,523 / 6,836 / 8,469</td>
+<td>1.087 to 1.096</td>
+<td>2.706 to 2.942</td>
+<td>not judged</td>
+</tr>
+<tr>
+<td><code>graph-a10-low</code></td>
+<td>-0.0028 / -0.0062 / -0.0089</td>
+<td>-0.0050 / -0.0020 / -0.0070</td>
+<td>8,523 / 9,212 / 8,469</td>
+<td>1.092 to 1.102</td>
+<td>2.933 to 3.061</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>graph-a10-fallen</code></td>
+<td>-0.0027 / -0.0058 / -0.0094</td>
+<td>-0.0050 / -0.0010 / -0.0060</td>
+<td>8,523 / 6,836 / 8,469</td>
+<td>1.087 to 1.096</td>
+<td>2.707 to 2.943</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>graph-a11</code></td>
+<td>-0.0009 / -0.0012 / -0.0052</td>
+<td>-0.0020 / +0.0040 / +0.0020</td>
+<td>9,204 / 9,213 / 9,101</td>
+<td>1.137 to 1.149</td>
+<td>6.508 to 6.674</td>
+<td>not judged</td>
+</tr>
+<tr>
+<td><code>graph-a12</code></td>
+<td>-0.0016 / -0.0031 / -0.0060</td>
+<td>-0.0050 / +0.0050 / -0.0020</td>
+<td>9,204 / 9,213 / 9,139</td>
+<td>1.129 to 1.140</td>
+<td>6.992 to 7.246</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>graph-a12-low</code></td>
+<td>-0.0016 / -0.0031 / -0.0060</td>
+<td>-0.0050 / +0.0050 / -0.0020</td>
+<td>9,204 / 9,213 / 9,139</td>
+<td>1.129 to 1.140</td>
+<td>7.024 to 7.246</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>graph-a12-fallen</code></td>
+<td>-0.0016 / -0.0031 / -0.0060</td>
+<td>-0.0050 / +0.0050 / -0.0020</td>
+<td>9,204 / 9,213 / 9,139</td>
+<td>1.129 to 1.140</td>
+<td>6.992 to 7.246</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert</code></td>
+<td>-0.0033 / -0.0041 / -0.0040</td>
+<td>-0.0010 / +0.0050 / -0.0030</td>
+<td>7,954 / 8,391 / 8,105</td>
+<td>0.971 to 0.973</td>
+<td>0.655 to 0.702</td>
+<td>not judged</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-low</code></td>
+<td>-0.0030 / -0.0038 / -0.0039</td>
+<td>-0.0010 / +0.0040 / -0.0030</td>
+<td>7,954 / 7,905 / 8,105</td>
+<td>0.977 to 0.979</td>
+<td>0.696 to 0.722</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-fallen</code></td>
+<td>-0.0033 / -0.0041 / -0.0040</td>
+<td>+0.0000 / +0.0050 / -0.0030</td>
+<td>7,954 / 8,391 / 8,105</td>
+<td>0.971 to 0.973</td>
+<td>0.644 to 0.701</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-a12</code></td>
+<td>-0.0025 / -0.0025 / -0.0033</td>
+<td>-0.0010 / +0.0080 / -0.0020</td>
+<td>8,265 / 8,656 / 9,000</td>
+<td>0.990 to 0.992</td>
+<td>1.639 to 1.694</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-a12-low</code></td>
+<td>-0.0026 / -0.0025 / -0.0033</td>
+<td>-0.0010 / +0.0080 / -0.0020</td>
+<td>8,265 / 8,656 / 9,000</td>
+<td>0.990 to 0.992</td>
+<td>1.646 to 1.694</td>
+<td>failed</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-a12-fallen</code></td>
+<td>-0.0026 / -0.0025 / -0.0033</td>
+<td>-0.0010 / +0.0080 / -0.0020</td>
+<td>8,265 / 8,656 / 9,000</td>
+<td>0.990 to 0.992</td>
+<td>1.639 to 1.694</td>
+<td>failed</td>
+</tr>
+</tbody>
+</table>
+<p>What the repair changed:</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Rows repaired in a run</th>
+<th>Entries added in a run</th>
+<th>Share of rows below <code>M</code>, mean of checkpoints 1 to 15 (same arm without repair)</th>
+<th><code>recallChurnMean</code> over the same arm without repair, seeds 1 / 2 / 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graph-a10-low</code></td>
+<td>19,524 to 19,984</td>
+<td>33,127 to 33,776</td>
+<td>0.1338 (0.1393)</td>
+<td>-0.0001 / -0.0012 / +0.0004</td>
+</tr>
+<tr>
+<td><code>graph-a10-fallen</code></td>
+<td>65 to 96</td>
+<td>85 to 138</td>
+<td>0.1394 (0.1393)</td>
+<td>+0.0000 / -0.0008 / -0.0001</td>
+</tr>
+<tr>
+<td><code>graph-a12-low</code></td>
+<td>1 to 15</td>
+<td>10 to 157</td>
+<td>0.0552 (0.0552)</td>
+<td>+0.0000 / +0.0000 / +0.0000</td>
+</tr>
+<tr>
+<td><code>graph-a12-fallen</code></td>
+<td>0</td>
+<td>0</td>
+<td>0.0552 (0.0552)</td>
+<td>+0.0000 / +0.0000 / +0.0000</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-low</code></td>
+<td>30,298 to 30,545</td>
+<td>50,628 to 51,266</td>
+<td>0.0991 (0.1133)</td>
+<td>+0.0003 / +0.0003 / +0.0001</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-fallen</code></td>
+<td>83 to 94</td>
+<td>112 to 178</td>
+<td>0.1133 (0.1133)</td>
+<td>+0.0000 / +0.0000 / +0.0000</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-a12-low</code></td>
+<td>3 to 14</td>
+<td>30 to 137</td>
+<td>0.0472 (0.0472)</td>
+<td>-0.0001 / +0.0000 / +0.0000</td>
+</tr>
+<tr>
+<td><code>tier-m1-insert-a12-fallen</code></td>
+<td>0 to 5</td>
+<td>0 to 35</td>
+<td>0.0472 (0.0472)</td>
+<td>-0.0001 / +0.0000 / +0.0000</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed:</p>
+<ul>
+<li>Every judged arm missed the bound on unreached rows with every seed, with 6,836 to 9,213 rows unreached at its worst checkpoint; the controls had at most 2. At checkpoint 15 the judged arms had 0.0000 to 0.0008 of their edges between clusters, and the controls 0.0116 to 0.0153.</li>
+<li>The judged graph arms also missed the mean-recall bound, at <code>alpha</code> 1.0 with the seeds 2 and 3 and at <code>alpha</code> 1.2 with seed 3. Every tier arm held both recall bounds with every seed, as <code>tier-m1-insert</code> did in S6.</li>
+<li>The repair changed little. With the trigger <code>low</code> at <code>alpha</code> 1.0 it added 1.7 entries to each row that it repaired, and the share of rows below <code>M</code> moved from 0.1393 to 0.1338. At <code>alpha</code> 1.2 it repaired at most 15 rows of a graph in a whole run. With Lucene's trigger <code>fallen</code> it repaired 65 to 96 rows at <code>alpha</code> 1.0 and none at <code>alpha</code> 1.2.</li>
+<li><code>alpha</code> 1.1 (<code>graph-a11</code>, not judged) took 6.51 to 6.67 times the distances per written row of <code>rebuild</code> and left up to 9,213 rows unreached.</li>
+<li>Insertion at <code>alpha</code> 1.2 was closer to the rebuild in mean recall than at 1.0 (-0.0033 to -0.0025 against -0.0041 to -0.0033), but took 1.64 to 1.69 times the distances per written row of <code>tier-m1</code>, against 0.66 to 0.70 at 1.0. At 1.2, insertion so computes more distances than the rebuild that it is meant to replace.</li>
+<li><code>graph-a10</code>, <code>tier-m1-insert</code> (<a href="#s6-results">S6</a>), and <code>graph-a12</code> (<a href="#s9-results">S9</a>) repeat their earlier runs: recall, distance counts, and the unreached rows at every checkpoint are equal, except one <code>distancesPerRowWritten</code> of <code>tier-m1-insert</code> with seed 1, 8189.2 here and 8189.3 in S6, whose runner had 8 vector lanes.</li>
+</ul>
+<p>Read from the code and not measured: a probable reason that the repair finds so little is that <code>consolidate()</code> already fills a list that lost a neighbor with the nearest of its candidates, and that a new search mostly returns rows that the rule drops again, as it did at the insert. The counts of <code>graph.tsv</code> are of live neighbors, so a row also counts as below <code>M</code> while its deleted neighbors wait for a <code>consolidate()</code>, which the repair does not see before that call. These runs say nothing about latency, build time, or real embeddings. <code>alpha</code> stays 1.0 and <code>INSERT</code> stays off by default.</p>
 <h3 id="segments-against-one-graph-results">Segments against one graph: results<a class="headerlink" href="#segments-against-one-graph-results" title="Permanent link">&para;</a></h3>
 <p>By the <a href="#when-segments-lose-on-a-shape">rule</a>, segments lose on no shape that it judges, so it sends no shape to a timed run. These are screen results on generated data: nothing is timed, and no default changes.</p>
 <p>The runs are on commit <code>86d0138</code> (<a href="https://github.com/humemai/tiervec/pull/187">#187</a>), once per seed (<a href="https://github.com/humemai/tiervec/actions/runs/46135169572">46135169572</a> with seed 1, <a href="https://github.com/humemai/tiervec/actions/runs/46135171683">46135171683</a> with seed 2, <a href="https://github.com/humemai/tiervec/actions/runs/46135174329">46135174329</a> with seed 3), all on runners with 16 vector lanes, and none has a failing violation. <code>tier</code> built no graph on <code>p20</code> and <code>p200</code> (<code>rowsBuiltPerRowWritten</code> 0.000 with every seed), so the rule judges neither; their numbers are in the summaries of the runs. It judges <code>p2000</code> and <code>a10k</code>.</p>
