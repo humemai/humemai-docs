@@ -1101,6 +1101,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-filter-range-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The filter range screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1315,6 +1326,17 @@
     <span class="md-ellipsis">
       
         Segments against one graph: results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s19-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S19 results
       
     </span>
   </a>
@@ -1801,6 +1823,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-filter-range-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The filter range screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2015,6 +2048,17 @@
     <span class="md-ellipsis">
       
         Segments against one graph: results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s19-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S19 results
       
     </span>
   </a>
@@ -2374,6 +2418,13 @@
 <td>At every seed and checkpoint, recall@10 of <code>graph-a10</code> is at least that of <code>rebuild</code> minus 0.01, and no search of <code>graph-a10</code> returns fewer than 10 hits while 10 allowed rows are live (<a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7258486522">the rule</a>)</td>
 <td>failed with every seed: the largest recall@10 gap below <code>rebuild</code> was 0.6886 to 0.8791 by seed (the bound was missed at 14 of 16 checkpoints), and 5,513 to 6,705 of 21,700 searches returned fewer than 10 hits (<a href="#s18-results">results</a>); the short answers were a bug (<a href="https://github.com/humemai/tiervec/issues/220">#220</a>)</td>
 </tr>
+<tr>
+<td>S19</td>
+<td>Filtered search over a range of allowed shares on real embeddings of 128, 768, and 1536 dimensions: which plan answers, with what recall and work; measurement only, no change of the library; <a href="https://github.com/humemai/tiervec/issues/12">#12</a></td>
+<td>Where the shipped walk always ends in a scan, its work is thrown away, and a scan from the start returns the same hits</td>
+<td><a href="#the-filter-range-screen">The filter range screen</a></td>
+<td>the walk met its recall bound (lowest 0.9868); candidate shares went to timed runs; no change of the library (<a href="#s19-results">results</a>)</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2612,6 +2663,17 @@
 <li>Gain: at 100,000 rows, in each of the three states, with the random filter at the share 0.1 and at the share 0.01, <code>distancesPerQuery</code> of the arm is at most 0.7 times the smaller of those of <code>walk</code> and <code>scanfirst</code>.</li>
 </ol>
 <p>An arm passes when all three hold. <code>filterCallsPerQuery</code>, <code>scanRate</code>, the rows, and the list entries have no bar: what they cost depends on the predicate and the machine, which a timed run has to weigh. A pass only sends the arm to the timed comparison of <a href="https://github.com/humemai/tiervec/issues/162">#162</a>, under rules written there before it, and no default, threshold, or API changes.</p>
+<h2 id="the-filter-range-screen">The filter range screen<a class="headerlink" href="#the-filter-range-screen" title="Permanent link">&para;</a></h2>
+<p>These rules of S19 were written on 2026-11-30, before any run on the data of this screen. The program is <code>src/bench/java/ai/humem/tiervec/FilterRange.java</code>, run with <code>-f program=filtered-range</code>. It times nothing here. Timed runs of the same program have their own rules on <a href="https://github.com/humemai/tiervec/issues/12">#12</a>, posted before the first of them.</p>
+<ul>
+<li>Data: <code>sift128</code>, the first rows of <code>sift-128-euclidean.hdf5</code> of ann-benchmarks (L2). <code>dbpedia1536</code>, the first three shards of <a href="../BENCHMARKS/#real-data">the DBpedia set</a> at the revision pinned in <code>screen.yml</code>, 100,000 rows and 1,000 held-out queries (cosine). <code>dbpedia768</code>, the first 768 coordinates of the same rows, scaled to length 1 again.</li>
+<li>One sealed graph with the default build parameters, 10,000 and 100,000 rows, the sizes of a segment. <code>k</code> 10, <code>ef</code> 100, 500 queries, seeds 1, 2, and 3.</li>
+<li>Filters: random, positive, and negative. A positive filter allows whole clusters, the most similar to the query first; a negative one the least similar first. The 8 clusters come from 5 rounds of k-means that start from rows drawn with the seed. Shares: 0.5, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02, 0.01, 0.005, 0.002, and 0.001.</li>
+<li>Arms: <code>walk</code>, the shipped search with a plain predicate and <code>filterScanBelow</code> 0; <code>scanfirst</code>, the same with <code>filterScanBelow</code> 1; <code>hint</code>, the shipped search with a <code>SizedIdFilter</code> that states the true count.</li>
+<li>Reported per cell: recall@10 against a brute force scan of the allowed rows, distance computations per search, those computed outside the final scan, filter calls, the share of searches that a scan answered, and short answers.</li>
+<li>Recall bound of the walk, which <a href="https://github.com/humemai/tiervec/issues/12">#12</a> asks to write before its study: recall@10 of <code>walk</code> is at least 0.95 in every cell with every seed. The result says whether it holds.</li>
+<li>Candidate for a fast path: for one data set and size, a share <code>T</code> such that at every share at or below <code>T</code>, with every kind of filter and every seed, <code>scanfirst</code> computes no more distances than <code>walk</code> and its recall@10 is at least that of <code>walk</code> minus 0.001. A candidate only goes to the timed runs. A threshold changes which hits a search can return, so this screen changes none.</li>
+</ul>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
@@ -7986,6 +8048,86 @@
 <li>On <code>a10k</code>, every challenger missed the recall bound with every seed, 0.0058 to 0.0342 below <code>tier</code>, and computed 0.225 to 0.395 times the distances per search. Only <code>jvector-a10</code> computed fewer distances per written row than <code>tier</code> (0.950 to 0.960 times); the others computed 1.654 to 4.225 times as many.</li>
 </ul>
 <p>This does not show that segments are better. Every challenger computed fewer distances per search than <code>tier</code> on both shapes, and the rule does not rank a trade between columns. A distance computation is not a time, and the arms ran at fixed settings, not at matched recall.</p>
+<h3 id="s19-results">S19 results<a class="headerlink" href="#s19-results" title="Permanent link">&para;</a></h3>
+<p>The counting run is <a href="https://github.com/humemai/tiervec/actions/runs/46287299837">46287299837</a> on <code>b424063</code>, nine jobs (three data sets, seeds 1, 2, and 3), all green, with no hit that a filter rejects and no short answer. Its files are in <a href="https://github.com/humemai/tiervec/tree/main/results/screen/46287299837"><code>results/screen/46287299837</code></a>. The timed runs are 18 runs on one laptop on 2026-11-30 under <a href="https://github.com/humemai/tiervec/issues/12#issuecomment-7259373683">the rules posted before them</a>, none of them invalid. All tables are in <a href="https://github.com/humemai/tiervec/blob/main/results/12/analysis.txt"><code>results/12/analysis.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/12/analyze.py"><code>results/12/analyze.py</code></a> writes.</p>
+<ul>
+<li>The walk met the recall bound written before the study: recall@10 was at least 0.9868 in all 198 cells with every seed (bound 0.95).</li>
+<li>Where the walk ends in a scan for every search, it first computes 5,056 to 5,100 distances (its budget) and throws them away.</li>
+<li>At shares up to 0.02, scanning from the start had a p50 2.4 to 62.7 times lower than the shipped search, in every data set, size, and kind of filter.</li>
+<li>Scanning first at every share is wrong: in the worst cell it was 19.5 times slower than the walk (dbpedia-1536, 100,000 rows, positive filter, share 0.5).</li>
+<li>A filter with a count of at most <code>ef</code> led to a scan alone in all 135 cells and seeds that have such a count.</li>
+</ul>
+<p>The table below was added to the analysis after the runs, as a summary of the registered measures. T0 is the smallest candidate share of the six.</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Rows</th>
+<th>Candidate T, all filters</th>
+<th>Candidate T, random only</th>
+<th>Walk p50 over scan first p50 at shares up to T0</th>
+<th>Lowest share of walks that end in a scan there</th>
+<th>Smallest break-even cost of one filter call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sift-128</td>
+<td>10,000</td>
+<td>0.1</td>
+<td>0.3</td>
+<td>9.0 to 25.8</td>
+<td>0.00</td>
+<td>38 ns</td>
+</tr>
+<tr>
+<td>sift-128</td>
+<td>100,000</td>
+<td>0.02</td>
+<td>0.1</td>
+<td>2.4 to 4.7</td>
+<td>0.73</td>
+<td>32 ns</td>
+</tr>
+<tr>
+<td>dbpedia-768</td>
+<td>10,000</td>
+<td>0.2</td>
+<td>0.3</td>
+<td>17.5 to 41.9</td>
+<td>0.99</td>
+<td>none (scan first asks no more often)</td>
+</tr>
+<tr>
+<td>dbpedia-768</td>
+<td>100,000</td>
+<td>0.05</td>
+<td>0.2</td>
+<td>2.9 to 8.3</td>
+<td>0.93</td>
+<td>395 ns</td>
+</tr>
+<tr>
+<td>dbpedia-1536</td>
+<td>10,000</td>
+<td>0.2</td>
+<td>0.3</td>
+<td>19.3 to 62.7</td>
+<td>0.98</td>
+<td>none (scan first asks no more often)</td>
+</tr>
+<tr>
+<td>dbpedia-1536</td>
+<td>100,000</td>
+<td>0.05</td>
+<td>0.2</td>
+<td>3.1 to 10.8</td>
+<td>0.97</td>
+<td>7,223 ns</td>
+</tr>
+</tbody>
+</table>
+<p>Scan first asks the filter about every row. In the least favorable cell up to 0.02 it stays ahead only while one filter call costs less than about 32 ns. The timed arm scans at every share (<code>filterScanBelow</code> 1). A threshold such as 0.02 decides from a sample of 256 rows and was not timed itself. These runs use one sealed graph of at most 100,000 vectors, not a tier, and a filter that is a lookup in an array. No default, threshold, or API changes.</p>
 
 
 
