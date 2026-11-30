@@ -1035,6 +1035,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#lost-rows-and-the-worst-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lost rows and the worst queries
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1565,6 +1576,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#lost-rows-and-the-worst-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lost rows and the worst queries
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1817,7 +1839,7 @@
 </tr>
 <tr>
 <td><code>AgentMemory</code> (<a href="https://github.com/humemai/tiervec/issues/159">#159</a>): <a href="#the-runbook">the runbook</a> replayed into the exact, tier, live graph, JVector, and Lucene arms (<a href="#how-the-program-replays-a-runbook">how</a>)</td>
-<td>Creates, updates, deletes, reuses, batches, searches, checkpoints, <a href="#filtered-searches-and-restarts">filtered searches and restarts</a> from a seed; violation counts; recall at every checkpoint; distance computations; rows built per row written; memory per row; the <a href="#the-screen">screen</a>, started by hand</td>
+<td>Creates, updates, deletes, reuses, batches, searches, checkpoints, <a href="#filtered-searches-and-restarts">filtered searches and restarts</a> from a seed; violation counts; recall at every checkpoint; <a href="#lost-rows-and-the-worst-queries">lost rows and the worst queries</a>; distance computations; rows built per row written; memory per row; the <a href="#the-screen">screen</a>, started by hand</td>
 <td>The skewed many-collection mix and many collections as their own study, real embeddings, every <a href="#rules-for-a-timed-run">timing</a></td>
 </tr>
 </tbody>
@@ -1996,6 +2018,32 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  --mix write --filtered 0.25 --filter-queries 5 --restarts 2 --variants 'exact exact; tier tier' --out target/agent-memory/ops
 </code></pre></div>
 <p>The results are <code>filtered.tsv</code> (one row per shape, variant, and cell) and <code>restart.tsv</code> (one row per shape, variant, and restart), with the same lines in <code>result.txt</code> (<code>FILTERED</code>, <code>RESTART</code>, and <code>OPERATIONS</code>).</p>
+<h3 id="lost-rows-and-the-worst-queries">Lost rows and the worst queries<a class="headerlink" href="#lost-rows-and-the-worst-queries" title="Permanent link">&para;</a></h3>
+<p>A probe of a write has a filter that allows only the written ids, so it takes the exact path of every arm and cannot see a row that no walk of a graph reaches. A mean recall per checkpoint hides a few queries that fail badly. So at every checkpoint, after its other searches, the replay counts two more things for every arm (<a href="https://github.com/humemai/tiervec/issues/250">#250</a>). Neither touches the runbook: its file, its SHA-256, and the <code>SHAPE</code> line stay what they were.</p>
+<ul>
+<li><strong>Lost rows.</strong> Each live row of a collection is searched for with its own current vector, without a filter, by the search of the checkpoint, with <code>k</code> 10. It is lost when the answer does not hold it, unless the answer holds 10 other live rows whose exact score ties its own (a row tied with the tenth score is not missed). This is a self query through the arm's search for every arm, also JVector and Lucene, because it needs nothing but the search. It is not the reachability count of <code>graph.tsv</code> (<a href="#the-shape-of-the-graphs">the shape of the graphs</a>), which walks the layer-0 graph of tiervec from its entry and exists only for tiervec's graphs: a search starts layer 0 where the upper layers lead, so an unreached row can be found, and a reached one can be missed when the beam stops before it. <code>--self-queries N</code> (10,000 by default) sets how many rows of a collection a checkpoint searches for; a larger collection gives the <code>N</code> rows with the smallest hash of a salt and the id, the same rows for every arm. So every row of every shape is searched for except on <code>a100k</code>. The value is on the line <code>SELF-QUERIES</code> of <code>result.txt</code>.</li>
+<li><strong>The worst queries.</strong> Over the queries of a checkpoint (the queries that recall is scored on, of all collections): the share with recall@10 below 0.9, the mean recall of the worst 5% and of the worst 1% (the <code>ceil(share * n)</code> lowest, at least one query), and the lowest recall of a query.</li>
+</ul>
+<p>These searches count no violation and no distance computation, and they come after every other search of the checkpoint, so every other figure of a run is what it was without them; <code>AgentMemorySelfCheck</code> checks that on four arms. The exact arm is the control: it loses no row and has no query below 1. A test replays a runbook into an exact arm whose searches without a filter never return one row: no violation counter sees it, the mean recall stays above 0.9, and the row is lost at each checkpoint where it is live.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>curve.tsv</code>, per checkpoint</td>
+<td><code>selfQueried</code> and <code>lost</code> (rows), <code>lostShare</code>, <code>shareBelow90</code>, <code>recallWorst5pct</code>, <code>recallWorst1pct</code>, <code>recallMinQuery</code></td>
+</tr>
+<tr>
+<td><code>results.tsv</code>, per variant, after the columns of earlier runs</td>
+<td><code>lostShareFinal</code>, <code>lostShareMax</code>, <code>shareBelow90Max</code>, <code>recallWorst5pctLowest</code>, <code>recallWorst1pctLowest</code>, <code>recallMinQuery</code>, the highest or lowest over the checkpoints</td>
+</tr>
+</tbody>
+</table>
+<p><code>result.txt</code> has the same figures on the lines <code>FINDABLE</code> (per checkpoint) and <code>FINDABILITY</code> (per variant), and <code>summary.md</code> a table of them. No line of earlier runs changes.</p>
 <h2 id="rules-for-a-timed-run">Rules for a timed run<a class="headerlink" href="#rules-for-a-timed-run" title="Permanent link">&para;</a></h2>
 <p>No timed run of this benchmark exists, and the program times nothing. A timed study writes its claim, arms, shapes, rates, number of runs, and bounds on its issue before its first run (<a href="../ROADMAP/#how-to-read-measurements">ROADMAP.md</a>), and follows these rules.</p>
 <table>
@@ -2077,7 +2125,7 @@
 <li><strong>Nothing depends on timing.</strong> The tier runs with one build thread, no seal by age, and no merge throttle, and with a host environment that runs each seal and merge inside the write that made it due. So one runbook gives the same segments on every run.</li>
 <li><strong>A refresh before every search.</strong> On an arm whose searches do not see a write at once (today <a href="#the-lucene-arm">the Lucene arm</a>), the replay calls <code>MemoryArm.refresh()</code> before every search, also on the second thread that watches a batch. What a refresh computes counts as write work.</li>
 <li><strong>Every search is checked</strong> against the live rows: a deleted or never-added id, a score of another vector, and fewer than <code>k</code> ids when <code>k</code> rows are live.</li>
-<li><strong>Writes are probed.</strong> After a write, a search that allows only the written ids must see all of them. A filter of that size takes the exact path of every arm. The large shapes probe every 10th or 100th single write, and every batch; the other shapes probe every single write.</li>
+<li><strong>Writes are probed.</strong> After a write, a search that allows only the written ids must see all of them. A filter of that size takes the exact path of every arm, so a probe does not show whether a walk finds the row; <a href="#lost-rows-and-the-worst-queries">the self queries</a> of the checkpoints do. The large shapes probe every 10th or 100th single write, and every batch; the other shapes probe every single write.</li>
 <li><strong>Batches are watched.</strong> On the tier and the Lucene arm a second thread searches while the batch is applied. On the arms without atomic batches the replay applies one write at a time and searches in between, so their <code>partOfBatch</code> count is expected and does not fail the run.</li>
 <li><strong>Rows built per row written</strong> counts the rows put into a graph (for the tier by seals and merges, for the live graph once per added row) over the rows created, updated, or reused; for the JVector arm once per added row, and the repairs of a removal add no row; for the Lucene arm the vectors of every segment that a flush or a merge wrote with a graph, which includes vectors that were already replaced or deleted when a flush wrote them. <strong>Bytes held per row</strong> is what <code>bytesHeld()</code> reports, over the live rows at the end; the JVector arm reports JVector's estimate of its graph, the float32 vectors that it still holds, and 12 bytes for each ordinal it has used; the Lucene arm reports the files of its in-memory directory and what the writer buffers. <strong>Heap bytes per row</strong> is what the heap gives back when the arms are closed and dropped, after full collections; for small collections the noise of the runtime is as large as the figure.</li>
 </ul>
@@ -2147,6 +2195,16 @@
 <tr>
 <td>Recall under churn</td>
 <td>Recall@10 at each checkpoint, as a curve, with its minimum, and its mean over the checkpoints after the load</td>
+<td>share</td>
+</tr>
+<tr>
+<td>Lost rows</td>
+<td>Live rows that a search with their own vector does not find, at each checkpoint (<a href="#lost-rows-and-the-worst-queries">how</a>)</td>
+<td>share of live rows</td>
+</tr>
+<tr>
+<td>Worst queries</td>
+<td>At each checkpoint, the share of queries with recall@10 below 0.9, the mean recall of the worst 5% and 1%, and the lowest</td>
 <td>share</td>
 </tr>
 <tr>
