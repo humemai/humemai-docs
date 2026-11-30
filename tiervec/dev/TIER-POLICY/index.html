@@ -2273,7 +2273,7 @@
 </tbody>
 </table>
 <h3 id="merged-segment">Merged segment<a class="headerlink" href="#merged-segment" title="Permanent link">&para;</a></h3>
-<p>A merge rebuilds one graph from the valid rows of its inputs (<code>mergeMode</code> <code>REBUILD</code>), when there are more than <code>maxSegments</code> (8) segments, taking the <code>mergeFan</code> (4) smallest, or when a segment is <code>deadFraction</code> (0.3) hidden, at most <code>mergeRatePerSec</code> (50,000) inserts per second (<a href="../DESIGN/#merge">DESIGN.md</a>). <code>INSERT</code>, off by default, copies the graph of the largest input and inserts the rest.</p>
+<p>A merge rebuilds one graph from the valid rows of its inputs (<code>mergeMode</code> <code>REBUILD</code>), when there are more than <code>maxSegments</code> (8) segments, taking the <code>mergeFan</code> (4) smallest, or when a segment is <code>deadFraction</code> (0.3) hidden, at most <code>mergeRatePerSec</code> (50,000) inserts per second (<a href="../DESIGN/#merge">DESIGN.md</a>). <code>INSERT</code>, off by default, copies the graph of the largest input and inserts the rest. It does about half the merge work of a rebuild, but its graph gets denser over the merges and self searches at <code>ef</code> 10 lose more rows, most of which <code>ef</code> 100 finds (<a href="https://github.com/humemai/tiervec/blob/main/results/283/README.md">results/283</a>, 1,000,000 generated and 100,000 DBpedia rows, 20% churn, 10 merges).</p>
 <table>
 <thead>
 <tr>
@@ -2315,7 +2315,7 @@
 </tr>
 <tr>
 <td><code>INSERT</code> self-search losses against in-degree, 1,000,000 generated rows and 100,000 DBpedia rows at 20% churn</td>
-<td>Not explained by low in-degree: after ten merges the <code>INSERT</code> graph is denser than a rebuild (mean layer-0 degree 26.31 against 20.80 on the generated rows), its searches compute 1.10 and 1.05 times the distances at <code>ef</code> 10, and it loses more rows at almost every in-degree; the suspect is the repair of deleted rows, which only <code>INSERT</code> runs (<a href="https://github.com/humemai/tiervec/issues/283">#283</a>)</td>
+<td>Not explained by low in-degree: after ten merges the <code>INSERT</code> graph is denser than a rebuild (mean layer-0 degree 26.31 against 20.80 on the generated rows), its searches compute 1.10 and 1.05 times the distances at <code>ef</code> 10, and it loses more rows at almost every in-degree. Each merge refills the layer-0 lists of 0.78 and 0.79 of the live rows to about 32 in the repair of deleted rows, which only <code>INSERT</code> runs; two repairs that keep those lists shorter (S29, S30) lost more rows, so <code>INSERT</code> stays as it is (<a href="https://github.com/humemai/tiervec/issues/283">#283</a>)</td>
 <td><a href="https://github.com/humemai/tiervec/blob/main/results/283/README.md">results/283</a></td>
 </tr>
 <tr>
