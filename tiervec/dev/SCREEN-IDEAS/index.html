@@ -1254,6 +1254,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-re-screen-on-real-embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The re-screen on real embeddings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1594,6 +1605,17 @@
     <span class="md-ellipsis">
       
         S23 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s24-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S24 results
       
     </span>
   </a>
@@ -2042,6 +2064,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-re-screen-on-real-embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The re-screen on real embeddings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2382,6 +2415,17 @@
     <span class="md-ellipsis">
       
         S23 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s24-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S24 results
       
     </span>
   </a>
@@ -2776,6 +2820,13 @@
 <td>The four bars of <a href="#the-outside-slot-on-real-embeddings">the outside slot on real embeddings</a>, in each of 9 cells</td>
 <td>passed: all four bars held in all 9 cells, and <code>graph-a10</code> held bars 1 and 2 in all 9 as well, so there was no failure for the slot to repair (<a href="#s23-results">results</a>); not merged</td>
 </tr>
+<tr>
+<td>S24</td>
+<td>The arms of S2, S6, S9, and S17 whose failures were about one graph updated in place (<code>graph-a10</code>, <code>graph-a12</code>, <code>tier-m1-insert</code>, <code>tier-m1-insert-a12</code>), again on the real embeddings of <a href="#s23-results">S23</a> at 10,000, 30,000, and 100,000 rows: a second data set, not a correction; <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
+<td>On real embeddings, where a graph keeps many edges between clusters, the live graph and the insert merge keep the recall of a rebuild and every row reached</td>
+<td>The bars of S2, S6, S9, and S17, unchanged (<a href="#the-re-screen-on-real-embeddings">the rule</a>)</td>
+<td>passed where it ran: every judged arm held its bars in every cell that finished, and no arm or control had an unreached row at any checkpoint; on the churn of S2 at 100,000 rows <code>tier-m1</code> hit the job limit with seeds 2 and 3, so S2 is not judged at that size (<a href="#s24-results">results</a>). S2, S6, S9, and S17 stay failed on the generated data; not merged</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2876,6 +2927,16 @@
 <li>Distance computations per filtered search, over all 16 checkpoints, at most 1.1 times those of <code>rebuild</code> (S22: times <code>graph-a10</code>).</li>
 </ol>
 <p>A cell in which <code>graph-a10</code> also holds bars 1 and 2 shows no failure there for the slot to repair; it is judged all the same. Counters, reported and not judged: how the walk of each filtered search ended (<code>budget</code>: the visit budget, the larger of 50 <code>ef</code> and the node slots divided by 20, stopped it, and a scan answers; <code>short</code>: it ended with fewer than 10 results, and a scan answers; <code>drained</code>: it ran out of nodes with 10 to 99 results, and it answers; <code>full</code>: it ended with 100 results, and it answers), with the nodes visited, the results held, the hits, and the distances, and the same search paired between the arms.</p>
+<h3 id="the-re-screen-on-real-embeddings">The re-screen on real embeddings<a class="headerlink" href="#the-re-screen-on-real-embeddings" title="Permanent link">&para;</a></h3>
+<p>Screen S24. <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7269442247">The rule</a> was posted on 2026-11-30, after <a href="#s23-results">S23</a> and before any run of the program. On the real embeddings of S23, <code>graph-a10</code> left no row unreached up to 100,000 rows, while on the generated data of S6, S18, and S22 it left 6,836 to 8,523, and the share of edges between clusters was 0.27 to 0.37 against 0.0001 to 0.0008. So the failures of the screens about one graph updated in place may come from the data, not from the method. S24 runs their arms again on the real data, under their own bars. It is a second data set, not a correction: S2, S6, S9, and S17 stay failed on the generated data.</p>
+<ul>
+<li>Data: the pool of S23, unchanged (DBpedia entities, <code>text-embedding-3-large</code>, first 768 coordinates scaled to length 1, 8 clusters by spherical k-means). Rows and queries are drawn as in S23, so a runbook is the one of S23 for the same seed and size, which the results check.</li>
+<li>Program: the agent-memory benchmark of <code>main</code>, with the lost-row count of <a href="https://github.com/humemai/tiervec/issues/250">#250</a>, and a research-only option <code>--pool</code> that takes rows and queries from the pool and the cluster centres from the k-means, plus a shape <code>a30k</code> (30,000 rows, a probe after every 100th write). Screen preset, write mix, GitHub CI, JDK 25, distances counted, nothing timed. The option is on commit <code>9f86d83</code> only, not merged; no library code changed.</li>
+<li>Cells: 10,000, 30,000, and 100,000 rows, seeds 1, 2, and 3, one job per arm (all arms in one job at 10,000 rows).</li>
+<li>Bars, those of the original rows: S2 on its churn (3 turnovers, 10 checkpoints), <code>tier-m1-insert</code> against <code>tier-m1</code>; S6 on the <a href="#the-long-churn">long churn</a>, <code>graph-a10</code> against <code>rebuild</code> and <code>tier-m1-insert</code> against <code>tier-m1</code>; S9, <code>graph-a12</code> against <code>rebuild</code>; S17, <code>graph-a12</code> against <code>rebuild</code> and <code>tier-m1-insert-a12</code> against <code>tier-m1</code>. A failing violation fails an arm.</li>
+<li>Not run: the repaired arms of S17 and so S5 (the repair is on <code>bd61d0c</code> only), and <code>tier-m1</code> on the long churn at 100,000 rows, which would rebuild its segment 800 times at 100,000 rows. There <code>tier-m1-insert</code> and <code>tier-m1-insert-a12</code> are judged on unreached rows and violations only, with recall reported against <code>rebuild</code>. A job that does not finish counts as not run, and its arm is not judged at that size.</li>
+<li>Reported, not judged: lost rows (#250), the share of edges between clusters, distances per search and per written row, and the runbooks and controls against S23.</li>
+</ul>
 <h3 id="the-filter-screen">The filter screen<a class="headerlink" href="#the-filter-screen" title="Permanent link">&para;</a></h3>
 <p>The screen of S7 and S8. It replays no runbook: the program <code>FilterScreen</code> (in <code>src/bench/java</code>) builds one graph and searches it with filters. <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=filtered-walk</code> runs it once for each of the seeds 1, 2, and 3. The cells, the arms, and the bars were written on 2026-11-28, before the program or any run of it existed.</p>
 <p><strong>Data and graph.</strong> 100,000 rows of 768 dimensions, cosine, drawn as the screen draws them (8 clusters, noise of length 0.8 in every dimension), except that each row takes one of all 8 clusters at random (the load of a runbook fills half of them). A query is a new row of a random cluster. No row is deleted. One <code>GraphIndex</code> with the default parameters (<code>M</code> 16, <code>efConstruction</code> 200, <code>alpha</code> 1.0, fp32) is built on one thread and sealed, so it is a <code>SealedGraph</code>, what a tier searches as a segment. All arms search that one graph with <code>k</code> 10 and <code>ef</code> 100, and the same 500 queries are used in every cell.</p>
@@ -9614,6 +9675,206 @@
 </tbody>
 </table>
 <p>Not tested here: the insert merge (<code>MergeMode.INSERT</code>) and the tier, <code>alpha</code> above 1, other embedding models and dimensions (only the first 768 of 1536 coordinates of one model), data with fewer or more than 8 clusters, and any timing. At 100,000 rows each vector of the set was taken about three times over the run, as new rows. The arms of a cell ran on runners with 8 or 16 vector lanes, so a count can differ in a few lines between arms of one cell, as it did in S22 (not checked). No default and no public API changes, and the slot is not merged.</p>
+<h3 id="s24-results">S24 results<a class="headerlink" href="#s24-results" title="Permanent link">&para;</a></h3>
+<p>S24 passed where it ran: on the real embeddings every judged arm held the bars of its original screen in every cell that finished, and no arm or control had an unreached row at any checkpoint. <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7269442247">The rule</a> was posted before the run. The 46 jobs that finished are in run <a href="https://github.com/humemai/tiervec/actions/runs/46358308296">46358308296</a>, on commit <code>9f86d83</code> (<a href="https://github.com/humemai/tiervec/blob/main/results/screen/s24-9f86d83.patch">patch</a>). Two jobs did not finish: <code>tier-m1</code> on the churn of S2 at 100,000 rows with seeds 2 and 3 reached the 355 minute job limit (seed 1 took 316 minutes), so S2 is not judged at 100,000 rows. Nothing is timed, and no default or public API changes: <code>alpha</code> stays 1.0 and <code>INSERT</code> stays off.</p>
+<p>The long churn, one row per arm and size over the seeds:</p>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Arm / control</th>
+<th>Rows</th>
+<th><code>recallChurnMean</code> minus control (at least -0.005)</th>
+<th><code>recallFinal</code> minus control (at least -0.01)</th>
+<th>Most unreached rows (at most 10)</th>
+<th>Most lost rows (#256), arm</th>
+<th>Distances per row written, times control</th>
+<th>Bar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S6</td>
+<td><code>graph-a10</code> / <code>rebuild</code></td>
+<td>10,000</td>
+<td>-0.0006 to +0.0006</td>
+<td>+0.0010 to +0.0040</td>
+<td>0</td>
+<td>0</td>
+<td>2.314 to 2.319</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>graph-a10</code> / <code>rebuild</code></td>
+<td>30,000</td>
+<td>+0.0000 to +0.0009</td>
+<td>-0.0040 to +0.0030</td>
+<td>0</td>
+<td>0</td>
+<td>2.027 to 2.029</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>graph-a10</code> / <code>rebuild</code></td>
+<td>100,000</td>
+<td>-0.0004 to +0.0006</td>
+<td>-0.0010 to +0.0010</td>
+<td>0</td>
+<td>0 to 1</td>
+<td>1.878 to 1.879</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>tier-m1-insert</code> / <code>tier-m1</code></td>
+<td>10,000</td>
+<td>-0.0010 to -0.0004</td>
+<td>-0.0020 to +0.0000</td>
+<td>0</td>
+<td>0</td>
+<td>0.500 to 0.501</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>tier-m1-insert</code> / <code>tier-m1</code></td>
+<td>30,000</td>
+<td>-0.0001 to +0.0008</td>
+<td>-0.0020 to +0.0010</td>
+<td>0</td>
+<td>0 to 1</td>
+<td>0.200 to 0.201</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>tier-m1-insert</code> / <code>rebuild</code></td>
+<td>100,000</td>
+<td>+0.0000 to +0.0005 (not judged)</td>
+<td>-0.0020 to +0.0030 (not judged)</td>
+<td>0</td>
+<td>1</td>
+<td>3.369 to 3.372</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S9 and S17</td>
+<td><code>graph-a12</code> / <code>rebuild</code></td>
+<td>10,000</td>
+<td>-0.0001 to +0.0013</td>
+<td>+0.0010 to +0.0050</td>
+<td>0</td>
+<td>0 to 1</td>
+<td>4.563 to 4.576</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S9 and S17</td>
+<td><code>graph-a12</code> / <code>rebuild</code></td>
+<td>30,000</td>
+<td>+0.0002 to +0.0008</td>
+<td>-0.0030 to +0.0010</td>
+<td>0</td>
+<td>0</td>
+<td>3.841 to 3.843</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S9 and S17</td>
+<td><code>graph-a12</code> / <code>rebuild</code></td>
+<td>100,000</td>
+<td>-0.0003 to +0.0015</td>
+<td>+0.0000 to +0.0020</td>
+<td>0</td>
+<td>1 to 2</td>
+<td>3.490 to 3.493</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S17</td>
+<td><code>tier-m1-insert-a12</code> / <code>tier-m1</code></td>
+<td>10,000</td>
+<td>-0.0009 to +0.0000</td>
+<td>-0.0010 to +0.0010</td>
+<td>0</td>
+<td>0</td>
+<td>1.021 to 1.023</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S17</td>
+<td><code>tier-m1-insert-a12</code> / <code>tier-m1</code></td>
+<td>30,000</td>
+<td>+0.0007 to +0.0010</td>
+<td>-0.0060 to +0.0020</td>
+<td>0</td>
+<td>0</td>
+<td>0.419</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>S17</td>
+<td><code>tier-m1-insert-a12</code> / <code>rebuild</code></td>
+<td>100,000</td>
+<td>+0.0000 to +0.0024 (not judged)</td>
+<td>-0.0040 to +0.0010 (not judged)</td>
+<td>0</td>
+<td>0 to 1</td>
+<td>6.898 to 6.901</td>
+<td>holds</td>
+</tr>
+</tbody>
+</table>
+<p>The churn of S2:</p>
+<table>
+<thead>
+<tr>
+<th>Rows</th>
+<th>Seeds that ran</th>
+<th><code>recallChurnMean</code> minus <code>tier-m1</code> (at least -0.005)</th>
+<th><code>distancesPerRowWritten</code> times <code>tier-m1</code> (at most 0.7)</th>
+<th>Most unreached rows</th>
+<th>Bar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10,000</td>
+<td>1, 2, 3</td>
+<td>-0.0008 to +0.0005</td>
+<td>0.496 to 0.497</td>
+<td>0</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>30,000</td>
+<td>1, 2, 3</td>
+<td>-0.0006 to +0.0007</td>
+<td>0.200 to 0.201</td>
+<td>0</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>100,000</td>
+<td>1</td>
+<td>+0.0003</td>
+<td>0.069</td>
+<td>0</td>
+<td>seed 1 holds; seeds 2 and 3 not run, so not judged</td>
+</tr>
+</tbody>
+</table>
+<p>All cells, every arm, and the checks against S23 are in <a href="https://github.com/humemai/tiervec/blob/main/results/161/s24.txt"><code>results/161/s24.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/161/s24.py"><code>results/161/s24.py</code></a> writes from the folders of the run.</p>
+<p>What was observed:</p>
+<ul>
+<li>The runbooks are those of S23 (equal SHA-256 in all 9 cells), and <code>graph-a10</code> and <code>rebuild</code> repeat the <code>recallChurnMean</code>, <code>recallFinal</code>, and unreached rows of S23 in all 9 cells, so the port to the agent-memory benchmark changed nothing.</li>
+<li>No arm and no control had an unreached row at any checkpoint, and at most 2 live rows were not found by a search with their own vector. On the generated data the same arms had 6,836 to 9,213 unreached rows at their worst checkpoint (<a href="#s6-results">S6</a>, <a href="#s9-results">S9</a>, <a href="#s5-and-s17-results">S5 and S17</a>).</li>
+<li>At the last checkpoint of the long churn the share of edges between clusters was 0.2725 to 0.3691 for <code>graph-a10</code>, 0.2807 to 0.3818 for <code>graph-a12</code>, 0.2807 to 0.3664 for <code>tier-m1-insert</code>, and 0.2870 to 0.4104 for <code>rebuild</code> (generated data: 0.0001 to 0.0008 for <code>graph-a10</code>, 0.0142 to 0.0153 for <code>rebuild</code>).</li>
+<li>The write cost of <code>tier-m1</code>, which rebuilds its one segment at every merge, grows with the rows: the insert merge took 0.500 to 0.501 of its distances per row written at 10,000 rows, 0.200 to 0.201 at 30,000, and 0.069 on the churn of S2 at 100,000. <code>graph-a12</code> took 1.86 to 1.97 times the distances per row written of <code>graph-a10</code>, less at larger sizes (S9 on generated data: 2.46 to 2.68).</li>
+</ul>
+<p>Not tested here: timing, other embedding models, other cluster counts, the repaired arms of S17, <code>tier-m1</code> on the long churn at 100,000 rows, and the screens on generated data other than these four. Whether the generated data should stay the reference of the screens is <a href="https://github.com/humemai/tiervec/issues/270">#270</a>.</p>
 
 
 
