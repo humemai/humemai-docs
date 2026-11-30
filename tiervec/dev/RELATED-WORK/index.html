@@ -18,7 +18,7 @@
         <link rel="prev" href="../DESIGN/">
       
       
-        <link rel="next" href="../ID-EPOCH-AND-REPLAY/">
+        <link rel="next" href="../RESEARCH-2026-11-30/">
       
       
         
@@ -888,6 +888,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../RESEARCH-2026-11-30/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research of 2026-11-30
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -1728,7 +1756,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>This page compares the design of tiervec with published research and with what current systems document, for one workload: the memory of an agent inside a database engine. That means continuous creates, reads, updates, and deletes, many small and medium collections, queries that see a write at once, and filtered search. It was written on 2026-11-28 against <code>main</code> at commit <code>df857c3</code>. The benchmark that would test its judgements is defined in <a href="../AGENT-MEMORY-BENCHMARK/">AGENT-MEMORY-BENCHMARK.md</a>.</p>
+<p>This page compares the design of tiervec with published research and with what current systems document, for one workload: the memory of an agent inside a database engine. That means continuous creates, reads, updates, and deletes, many small and medium collections, queries that see a write at once, and filtered search. It was written on 2026-11-28 against <code>main</code> at commit <code>df857c3</code>. The benchmark that would test its judgements is defined in <a href="../AGENT-MEMORY-BENCHMARK/">AGENT-MEMORY-BENCHMARK.md</a>. Later findings, and a ranked list of next experiments, are in <a href="../RESEARCH-2026-11-30/">RESEARCH-2026-11-30.md</a>.</p>
 <p>How to read it:</p>
 <ul>
 <li>A statement about another system comes from the linked source. <a href="#sources">Sources</a> says how much of each source was read. No statement here rests on a search result summary.</li>
@@ -1864,8 +1892,8 @@
 <tbody>
 <tr>
 <td><a href="https://arxiv.org/abs/2504.19413">Mem0</a></td>
-<td>A language model picks <code>ADD</code>, <code>UPDATE</code>, <code>DELETE</code>, or <code>NOOP</code> for each new fact. On its benchmark the stored memory is about 7k tokens per conversation</td>
-<td>Real updates and deletes, small collections</td>
+<td>In the paper, a language model picks <code>ADD</code>, <code>UPDATE</code>, <code>DELETE</code>, or <code>NOOP</code> for each new fact, and on its benchmark the stored memory is about 7k tokens per conversation. Its <a href="https://mem0.ai/blog/mem0-the-token-efficient-memory-algorithm">algorithm of April 2026</a> only adds (read on 2026-11-30)</td>
+<td>Updates and deletes in the older design, growth by appends in the newer one, small collections</td>
 </tr>
 <tr>
 <td><a href="https://arxiv.org/abs/2502.12110">A-MEM</a></td>
@@ -2143,13 +2171,13 @@
         
         
           
-          <a href="../ID-EPOCH-AND-REPLAY/" class="md-footer__link md-footer__link--next" aria-label="Next: Id epoch and replay">
+          <a href="../RESEARCH-2026-11-30/" class="md-footer__link md-footer__link--next" aria-label="Next: Research of 2026-11-30">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Id epoch and replay
+                Research of 2026-11-30
               </div>
             </div>
             <div class="md-footer__button md-icon">

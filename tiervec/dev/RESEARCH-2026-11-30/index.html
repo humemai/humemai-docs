@@ -1,0 +1,2344 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases on the JVM (experimental)">
+      
+      
+        <meta name="author" content="HumemAI">
+      
+      
+        <link rel="canonical" href="https://docs.humem.ai/tiervec/dev/RESEARCH-2026-11-30/">
+      
+      
+        <link rel="prev" href="../RELATED-WORK/">
+      
+      
+        <link rel="next" href="../ID-EPOCH-AND-REPLAY/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../brand/export/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Research of 2026-11-30 - tiervec</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Schibsted+Grotesk:300,300i,400,400i,700,700i%7CDM+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Schibsted Grotesk";--md-code-font:"DM Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../brand/css/mkdocs.css">
+    
+      <link rel="stylesheet" href="../stylesheets/tiervec.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#research-of-2026-11-30-what-was-not-yet-considered" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="tiervec" class="md-header__button md-logo" aria-label="tiervec" data-md-component="logo">
+      
+  <img src="../brand/logo/mark-white.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tiervec
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Research of 2026-11-30
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/humemai/tiervec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    humemai/tiervec
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../STATUS/" class="md-tabs__link">
+          
+  
+  
+  Status
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../DESIGN/" class="md-tabs__link">
+          
+  
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../API/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../RELEASING/" class="md-tabs__link">
+          
+  
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="tiervec" class="md-nav__button md-logo" aria-label="tiervec" data-md-component="logo">
+      
+  <img src="../brand/logo/mark-white.svg" alt="logo">
+
+    </a>
+    tiervec
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/humemai/tiervec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    humemai/tiervec
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Status
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STATUS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DESIGN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELATED-WORK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research of 2026-11-30
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research of 2026-11-30
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-case-against-building-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The case against building it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evidence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evidence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#graphs-that-change-in-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graphs that change in place
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#time-and-recency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Time and recency
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchmarks-and-workloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benchmarks and workloads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quantization-under-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantization under updates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#segments-and-merges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Segments and merges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partition-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partition indexes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filtered-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filtered search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crash-and-concurrency-correctness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crash and concurrency correctness
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next experiments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-this-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What this changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-found-and-not-covered" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not found and not covered
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#projects-named" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects named
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Id epoch and replay
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCADEDB-INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArcadeDB integration notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SEGMENT-FORMAT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segment files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API and stability policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROVIDER-CONTRACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BENCHMARKS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AGENT-MEMORY-BENCHMARK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent-memory benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SCREEN-IDEAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Screen ideas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EVIDENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELEASING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SUPPORT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../THIRD_PARTY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Third-party code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-case-against-building-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The case against building it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evidence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evidence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#graphs-that-change-in-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graphs that change in place
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#time-and-recency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Time and recency
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchmarks-and-workloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benchmarks and workloads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quantization-under-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantization under updates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#segments-and-merges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Segments and merges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partition-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partition indexes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filtered-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filtered search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crash-and-concurrency-correctness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crash and concurrency correctness
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next experiments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-this-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What this changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-found-and-not-covered" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not found and not covered
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#projects-named" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects named
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../DESIGN/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Design
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="research-of-2026-11-30-what-was-not-yet-considered">Research of 2026-11-30: what was not yet considered<a class="headerlink" href="#research-of-2026-11-30-what-was-not-yet-considered" title="Permanent link">&para;</a></h1>
+<div class="hm-banner">
+<p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
+</div>
+<p>This page adds to <a href="../RELATED-WORK/">Related work</a>, which was written on 2026-11-28. It lists what a further search of research and shipping software found that the design, the <a href="../SCREEN-IDEAS/">screens</a>, and the open issues had not considered, and it ranks the next experiments. It decides nothing (<a href="https://github.com/humemai/tiervec/issues/251">#251</a>).</p>
+<p>A statement about another system comes from the linked source, and its numbers are the authors' or reporter's own, not reproduced here. A statement marked <em>(inference)</em> is a conclusion drawn here. <a href="#sources">Sources</a> says how much of each source was read.</p>
+<h2 id="answer">Answer<a class="headerlink" href="#answer" title="Permanent link">&para;</a></h2>
+<p>Four findings could change the plans.</p>
+<ol>
+<li><strong>The first host has its own tiered design.</strong> ArcadeDB has a branch that merges a live JVector graph into a persisted one with JVector's compactor. No arm compares tiervec's merges with it (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>).</li>
+<li><strong>The benchmark can miss a lost row.</strong> It reports mean recall and probes writes on the exact path. Users of other libraries report live rows that searches no longer find (<a href="https://github.com/humemai/tiervec/issues/250">#250</a>).</li>
+<li><strong>In-place deletion was never screened.</strong> It lays new paths when a row is deleted, and paths through removed rows are the main <a href="../SCREEN-IDEAS/#why-rows-lose-all-ways-in">measured cause</a> of lost rows here. Microsoft's DiskANN library ships one form of it (<a href="https://github.com/humemai/tiervec/issues/161">#161</a>).</li>
+<li><strong>Time is missing.</strong> The benchmark has no filter by time window and no decayed ranking. A 2026 preprint writes decayed ranking as an inner product, which the <code>DOT</code> metric could test with no change of the library <em>(inference)</em>.</li>
+</ol>
+<p>Nothing read here shows that the segment design is wrong. The newer partition-index work aims at much larger data or tighter memory than the tiers measured so far <em>(inference)</em>.</p>
+<h2 id="comparison">Comparison<a class="headerlink" href="#comparison" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Not considered before</th>
+<th>Screens and studies so far</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host's own plan</td>
+<td>JVector compactor behind a live graph</td>
+<td>None against it</td>
+<td>Compare merges first</td>
+</tr>
+<tr>
+<td>Findability</td>
+<td>Lost rows, worst queries</td>
+<td><code>unreached</code>, tiervec graphs only</td>
+<td>Add to the benchmark</td>
+</tr>
+<tr>
+<td>Graph updates</td>
+<td>In-place deletion</td>
+<td>S1, S4, S5, S9, S12, S17, S22</td>
+<td>Screen it after S23</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>Time windows, decayed ranking</td>
+<td>None</td>
+<td>Counting screen next</td>
+</tr>
+<tr>
+<td>Benchmarks</td>
+<td>Out-of-distribution queries, public runbooks</td>
+<td>The <a href="../AGENT-MEMORY-BENCHMARK/#the-runbook">runbook</a></td>
+<td>Add before timed studies</td>
+</tr>
+<tr>
+<td>Quantization</td>
+<td>2 to 4 bits, quantized queries</td>
+<td>S20, S21 passed</td>
+<td>Same study as <a href="https://github.com/humemai/tiervec/issues/164">#164</a></td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>Controlled schedules</td>
+<td>Crash and stress tests</td>
+<td>Try on past races</td>
+</tr>
+<tr>
+<td>Merges</td>
+<td>Reuse of all input graphs</td>
+<td>S2, #4, #16, #216</td>
+<td>Later</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td>A new default in Lucene</td>
+<td>S7, S8, S13, S15, S16, S19</td>
+<td>Only the time window</td>
+</tr>
+<tr>
+<td>Partition indexes</td>
+<td>UBIS, PrairieFire, MicroNN</td>
+<td>None</td>
+<td>No change now</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-case-against-building-it">The case against building it<a class="headerlink" href="#the-case-against-building-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>The host.</strong> ArcadeDB's maintainer wrote on 2026-11-02 that <a href="https://github.com/ArcadeData/arcadedb/issues/5397#issuecomment-6581365495">"there is already a branch"</a>. It holds one persisted base graph and one live graph, searches both, and merges them with <code>OnDiskGraphIndexCompactor</code>, which drops deleted rows. The first figures there, at 1M vectors of 128 dimensions under churn, are merges of about 4.6 s against full rebuilds of 20 to 28 s, search from 5.9 ms to 4.0 ms, and recall@10 from 0.932 to 0.957. The same comment says that a merge still rewrites the whole base, and that it waits for two JVector changes (<a href="https://github.com/datastax/jvector/issues/775">#775</a>, <a href="https://github.com/datastax/jvector/pull/777">#777</a>), both open on 2026-11-30.</li>
+<li><strong>JVM libraries move fast.</strong> <a href="https://github.com/apache/lucene/blob/main/lucene/CHANGES.txt">Lucene</a> and <a href="https://github.com/datastax/jvector/releases">JVector</a> both released in the last six weeks, with new work on merges and quantization.</li>
+<li><strong>Rust has a library built for databases.</strong> <a href="https://github.com/microsoft/DiskANN">DiskANN3</a> describes itself as a composable library for multiple databases. Its README lists real-time updates after IP-DiskANN and FreshDiskANN, several quantizers, hooks for filters, and a <code>DataProvider</code> trait for the host's store. A Rust port of the graph would compete with it <em>(inference)</em>.</li>
+<li><strong>Small memories need little index.</strong> tiervec builds no graph below 1,000 live rows by default. If one memory holds hundreds to a few thousand vectors (<a href="../RELATED-WORK/#the-workload-that-agent-memory-implies">Related work</a>), graphs, merges, and compressed codes matter only for large collections <em>(inference)</em>.</li>
+<li><strong>No comparison under change.</strong> tiervec has no latency under writes against another library.</li>
+</ul>
+<p>What speaks for it is unchanged and narrow: the host contract and the correctness tests. This search found no measurement either way against ArcadeDB's branch or DiskANN3.</p>
+<h2 id="evidence">Evidence<a class="headerlink" href="#evidence" title="Permanent link">&para;</a></h2>
+<h3 id="graphs-that-change-in-place">Graphs that change in place<a class="headerlink" href="#graphs-that-change-in-place" title="Permanent link">&para;</a></h3>
+<p><a href="https://arxiv.org/abs/2502.13826">IP-DiskANN</a> searches for the deleted point, uses the nodes it visits to find nodes that point to it, and gives those nodes and the point's out-neighbors a few replacement edges (<code>c</code> 3). A later sweep removes dangling edges when deletions pass a share of the index (the paper compares 10%, 20%, and 30%), without distance computations. On its Clustered runbook (MSTuring-30M, 64 clusters) it reports recall@10 of 92.5 against 91.8 for FreshDiskANN in the high-recall setting. DiskANN3 has it as <a href="https://github.com/microsoft/DiskANN/blob/main/diskann/src/graph/index.rs"><code>inplace_delete</code></a>. The paper does not report unreached rows.</p>
+<p><a href="https://arxiv.org/abs/2607.29173">MERIT</a> (preprint, July 2026) repairs, at each delete, a small spanning structure over the deleted node's neighbors, and marks stale edges by version. It reports a lowest recall@10 of 0.9956 on SIFT1M with half the points deleted, and a mean deletion of 0.0399 ms against 0.2110 ms for in-memory IP-DiskANN. The paper's page holds no link to code.</p>
+<p>A <a href="https://arxiv.org/abs/2607.00728">preprint on repair schedules</a> withdrew its own positive result: repair triggered by a measured signal did no better than a fixed schedule with the same number of passes. Its earlier baseline had been interpolated and never run. One pass already gave 53.7% of the gain in the example it shows. A screen that compares repairs should run the control at the same spend <em>(inference)</em>.</p>
+<p>Users report the failure that tiervec measures:</p>
+<table>
+<thead>
+<tr>
+<th>Report</th>
+<th>What the reporter says</th>
+<th>State on 2026-11-30</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/chroma-core/chroma/issues/7758">Chroma #7758</a></td>
+<td>"Live records become unreachable by query() after deletes and upserts"</td>
+<td>Open, a fix proposed</td>
+</tr>
+<tr>
+<td><a href="https://github.com/datastax/jvector/issues/804">JVector #804</a></td>
+<td>"graphs built by jvector routinely contain nodes that are unreachable"</td>
+<td>Open</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qdrant/qdrant/issues/10547">Qdrant #10547</a></td>
+<td>A row is not found by its own vector after updates</td>
+<td>Open, a maintainer could not reproduce it</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../AGENT-MEMORY-BENCHMARK/#the-jvector-arm">JVector arm</a> saw searches with too few hits and did not establish why. JVector #804 is about graphs after <code>cleanup()</code>, which the arm does not call, so the link between the two is open.</p>
+<p>tiervec tried <code>alpha</code> (S1, S4, S9), a repair of low degrees (S5, S17), a spanning tree (S12), and a random outside edge (<a href="../SCREEN-IDEAS/#s22-results">S22</a>, failed on cost, with a confirmation S23 registered on <a href="https://github.com/humemai/tiervec/issues/161">#161</a>). The long churn cuts off whole clusters, mainly where <code>consolidate()</code> removes rows that paths went through. IP-DiskANN and MERIT lay new paths when the row is deleted, but no source shows that they hold on that churn <em>(inference)</em>.</p>
+<h3 id="time-and-recency">Time and recency<a class="headerlink" href="#time-and-recency" title="Permanent link">&para;</a></h3>
+<p>Memory software has moved here. Mem0's <a href="https://mem0.ai/blog/mem0-the-token-efficient-memory-algorithm">algorithm of April 2026</a> only adds: "the new fact lives alongside the old one, and both survive". Its users report that this <a href="https://github.com/mem0ai/mem0/issues/5867">"can create conflicting memories"</a>, and that <a href="https://github.com/mem0ai/mem0/issues/7535">"Search ranks an outdated memory above its update"</a>. A preprint reports that <a href="https://arxiv.org/abs/2606.26511">cosine similarity barely separates</a> a contradicted fact from a duplicate (AUROC 0.59), so replacing facts stays a rule of the layer above the index <em>(inference)</em>.</p>
+<p>For ranking, <a href="https://qdrant.tech/documentation/search/search-relevance/">Qdrant</a> applies decay functions as a formula over prefetched results: "Formula queries can only be used as a rescoring step." A row outside the prefetch cannot come back <em>(inference)</em>. The <a href="https://arxiv.org/abs/2609.00548">TANGO preprint</a> (September 2026, <a href="https://github.com/WeiJiuQi/Chronos">code</a>) first shows a reduction: append a time factor to each vector, so that an inner product equals the decayed score and an existing inner-product index can serve it. It then proposes its own graph index. For unit vectors <code>q</code> and <code>v</code>, weight <code>a</code>, decay rate <code>k</code>, row time <code>t</code>, query time <code>now</code>, and a fixed anchor <code>T</code>:</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>a * dot(q, v) + (1 - a) * exp(-k * (now - t))
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  = dot( [sqrt(a) q, sqrt(1 - a) exp(-k (now - T))],
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>         [sqrt(a) v, sqrt(1 - a) exp(-k (T - t))] )
+</code></pre></div>
+<p>The query time stays in the query. In the reduction, rows newer than <code>T</code> get ever longer vectors, and moving the anchor means new stored vectors. In the form above, <code>a</code> and <code>k</code> also shape the stored rows.</p>
+<p>Time-range filters have index research of their own, for example <a href="https://arxiv.org/abs/2508.18617">WoW</a> (SIGMOD 2026), which builds window graphs incrementally. tiervec's segments could allow a simpler thing: a segment that holds one span of time can be skipped by a window filter. The count rule merges the smallest segments, so segments do not stay spans of time, and the tier does not know row times. Both would need design work and an API <em>(inference)</em>.</p>
+<h3 id="benchmarks-and-workloads">Benchmarks and workloads<a class="headerlink" href="#benchmarks-and-workloads" title="Permanent link">&para;</a></h3>
+<p>The <a href="https://github.com/harsha-simhadri/big-ann-benchmarks/tree/main/neurips23/runbooks">big-ann-benchmarks runbooks</a> include sliding-window, expiration-time, clustered, and replace streams. <a href="https://github.com/DataSysResearch/CANDOR-Bench">CANDOR-Bench</a> (SIGMOD 2026) is a further streaming benchmark, of which only the opening of the README was read. <a href="https://arxiv.org/abs/2606.15903">ForgetEval</a> tests how memory systems supersede, release, and purge facts, which is the layer above the index.</p>
+<p>A <a href="https://arxiv.org/abs/2611.07579">preprint on per-query recall</a> reports that indexes tuned to an average recall of 0.99 left 5-19% of in-distribution queries below it, and up to 99.6% of out-of-distribution queries when no query log was used, more under updates. An agent asks questions of stored statements, so its queries may well differ in distribution from its rows <em>(inference)</em>. The generated queries here are <a href="../AGENT-MEMORY-BENCHMARK/#the-runbook">near a row or drawn like one</a>.</p>
+<table>
+<thead>
+<tr>
+<th>The runbook has</th>
+<th>It lacks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creates, updates, deletes, reused ids, batches</td>
+<td>A mix that only appends and filters out old facts</td>
+</tr>
+<tr>
+<td>Filters by random share and by cluster</td>
+<td>A filter by time window, a decayed ranking</td>
+</tr>
+<tr>
+<td>Restarts and correctness counters</td>
+<td>An unfiltered probe that each row can be found</td>
+</tr>
+<tr>
+<td>Mean and lowest recall per checkpoint</td>
+<td>Recall of the worst queries</td>
+</tr>
+<tr>
+<td>Generated data</td>
+<td>Real embeddings, public runbooks, out-of-distribution queries</td>
+</tr>
+</tbody>
+</table>
+<h3 id="quantization-under-updates">Quantization under updates<a class="headerlink" href="#quantization-under-updates" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Lucene 10.4 added <a href="https://github.com/apache/lucene/blob/main/lucene/CHANGES.txt">asymmetric codes</a>: 1-bit and 2-bit rows with 4-bit queries (GITHUB#15271, GITHUB#15564). Lucene 10.6.0 leaves deleted rows out of the centroid that a merge computes (GITHUB#16764).</li>
+<li><a href="https://github.com/microsoft/DiskANN/releases/tag/v0.61.0">DiskANN v0.61.0</a> added 3-bit spherical quantization. <a href="https://github.com/VectorDB-NTU/RaBitQ-Library/releases/tag/v0.9.0">RaBitQ-Library v0.9.0</a> brought a new index format and new IVF and HNSW index classes. JVector merged <a href="https://github.com/datastax/jvector/pull/796">Asymmetric Scalar Hashing</a>.</li>
+<li>A <a href="https://arxiv.org/abs/2609.09854">preprint</a> reports that a rotation raised the distance rank correlation of 2-bit codes from 0.75 to 0.91 on one embedding set, yet increased wrong nearest-neighbor comparisons by 51%. Codes should be judged by recall on the graph, as the 1-bit screen does <em>(inference)</em>.</li>
+</ul>
+<p><a href="../SCREEN-IDEAS/#s20-and-s21-results">S20 and S21</a> passed with 1 bit and the query in fp32. Not tried: more bits, a query cut to a few bits, and codes under updates and merges. No study of RaBitQ-style codes under drifting data was found in one search.</p>
+<h3 id="segments-and-merges">Segments and merges<a class="headerlink" href="#segments-and-merges" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A <a href="https://arxiv.org/abs/2610.15130">preprint</a> on one merged graph (a FreshDiskANN fork) reports that at a fixed number of inserts, final recall@10 fell from 99.44% to 99.01% as the merge grew 20 times. The effect is small and has one source.</li>
+<li><a href="https://arxiv.org/abs/2603.21710">FGIM</a> (accepted at SIGMOD 2026) reports merging graphs up to 3.5 times faster than HNSW's incremental build. An <a href="https://arxiv.org/abs/2505.16064">earlier preprint</a> reports up to 70% fewer distance computations than a naive merge on SIFT1M.</li>
+<li>The <a href="https://github.com/apache/lucene/blob/main/lucene/CHANGES.txt">unreleased Lucene 11.0</a> joins the graphs without deletions into the base graph in concurrent merges too (GITHUB#16794).</li>
+<li><a href="https://arxiv.org/abs/2608.15994">PostgreSQL-V 2.0</a> uses memtables, immutable segments, and delete bitmaps. On an msturing-10M sliding window it reports pgvector's recall falling from 0.9298 to 0.8407, and its own rising from 0.9106 to 0.9422.</li>
+</ul>
+<h3 id="partition-indexes">Partition indexes<a class="headerlink" href="#partition-indexes" title="Permanent link">&para;</a></h3>
+<p><a href="https://arxiv.org/abs/2602.00563">UBIS</a> targets the imbalance that streams cause in updatable partition indexes. <a href="https://arxiv.org/abs/2610.23232">PrairieFire</a> buffers updates and rebuilds locally, on SSDs and GPUs. <a href="https://arxiv.org/abs/2504.05573">MicroNN</a> (SIGMOD 2025) is an on-device partition index on disk with a delta store, and reports top-100 search in under 7 ms at 90% recall on a million-scale set with about 10 MB of memory. It is the one that bears on tight memory. <code>IvfIndex</code> is not a segment type here, and <a href="https://github.com/humemai/tiervec/issues/19">#19</a> holds that item.</p>
+<h3 id="filtered-search">Filtered search<a class="headerlink" href="#filtered-search" title="Permanent link">&para;</a></h3>
+<p>The unreleased Lucene 11.0 turns its <a href="https://github.com/apache/lucene/blob/main/lucene/CHANGES.txt">filter-optimized search</a> on by default when 60% or less of the vectors pass (GITHUB#14160). A <a href="https://github.com/apache/lucene/issues/16586">Lucene report</a> shows that building the set of allowed rows can cost more than the search when rows are deleted, and says of the scan threshold that it "is a guess". A <a href="https://arxiv.org/abs/2507.21989">filtered-search benchmark</a> published a text-embedding set with real attributes, which could serve a later study.</p>
+<h3 id="crash-and-concurrency-correctness">Crash and concurrency correctness<a class="headerlink" href="#crash-and-concurrency-correctness" title="Permanent link">&para;</a></h3>
+<p>A <a href="https://arxiv.org/abs/2506.02617">study of 1,671 bug fixes</a> in 15 vector databases found more than half to be functional failures. A user of the embedded store Zvec reports that <a href="https://github.com/alibaba/zvec/issues/789">"acknowledged data can be lost after power loss"</a> because of the order of its checkpoint steps. tiervec forces its files and moves the manifest atomically, has kill, torn-file, and simulated power-cut tests, and has a stress test in review (<a href="https://github.com/humemai/tiervec/pull/248">#248</a>).</p>
+<p>What was not found in the repository is a tool that controls thread schedules. <a href="https://arxiv.org/abs/2501.12618">Fray</a> does that for the JVM, and Elastic <a href="https://www.elastic.co/search-labs/blog/concurrency-bugs-lucene-debugging">describes</a> using it on a Lucene concurrency failure. A search of <code>pom.xml</code>, the tests, the scripts, and the workflows found no Fray, jcstress, or Lincheck.</p>
+<h2 id="next-experiments">Next experiments<a class="headerlink" href="#next-experiments" title="Permanent link">&para;</a></h2>
+<p>Ranked by what the result could change for its cost <em>(inference)</em>. Each needs its bar written before its first run.</p>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Experiment</th>
+<th>Work</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Merges against JVector's compactor</td>
+<td>Benchmark only</td>
+<td><a href="https://github.com/humemai/tiervec/issues/249">#249</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lost rows and worst queries</td>
+<td>Benchmark only</td>
+<td><a href="https://github.com/humemai/tiervec/issues/250">#250</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>In-place deletion on the long churn</td>
+<td>Branch of <code>GraphIndex</code>, screen</td>
+<td><a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Time window and decayed ranking</td>
+<td>Benchmark only</td>
+<td>No issue yet</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Public runbooks, real and out-of-distribution queries</td>
+<td>Benchmark only</td>
+<td><a href="https://github.com/humemai/tiervec/issues/159">#159</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td>2-bit codes and a quantized query</td>
+<td>Benchmark kernel</td>
+<td><a href="https://github.com/humemai/tiervec/issues/164">#164</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Controlled schedules on past races</td>
+<td>Tests only</td>
+<td><a href="https://github.com/humemai/tiervec/issues/60">#60</a></td>
+</tr>
+<tr>
+<td>8</td>
+<td>A merge that reuses every input graph</td>
+<td>Branch, screen</td>
+<td><a href="https://github.com/humemai/tiervec/issues/4">#4</a>, <a href="https://github.com/humemai/tiervec/issues/216">#216</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>IvfIndex</code> on the long churn</td>
+<td>Benchmark only</td>
+<td><a href="https://github.com/humemai/tiervec/issues/19">#19</a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>1.</strong> Same sealed inputs, several generations with deletes: rebuild, <code>INSERT</code>, and the compactor. Recall, unreached rows, and rows built, with no timing at first.</li>
+<li><strong>2.</strong> A self-query per sampled live row and the share of queries below recall 0.9, in every arm.</li>
+<li><strong>3.</strong> A variant of <code>graph-a10</code> that repairs at each delete as IP-DiskANN does (search list 128, 50 candidates, 3 replacements). Judge it by the bars of S6 and the filtered bars of S22. Add a control: <code>graph-a10</code> that consolidates often enough to spend the same distance computations per written row. Run <code>alpha</code> 1.0 and the two-pass 1.2, since the paper's 1.2 meets a different pruning rule here.</li>
+<li><strong>4.</strong> A filter that allows the newest share of rows, and an exact top 10 by decayed score. Arms: more candidates re-ranked by the host (several factors), and the appended time factor under <code>DOT</code>. Half-lives in rounds of the runbook. Report recall and distance computations.</li>
+<li><strong>7.</strong> Run Fray on tests for <a href="https://github.com/humemai/tiervec/issues/223">#223</a> and <a href="https://github.com/humemai/tiervec/issues/230">#230</a> at the commit before each fix. If it finds neither, drop it.</li>
+</ul>
+<h2 id="what-this-changes">What this changes<a class="headerlink" href="#what-this-changes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Plan or open decision</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ArcadeDB integration (<a href="https://github.com/humemai/tiervec/issues/78">#78</a>)</td>
+<td>Run #249 and settle whether ArcadeDB is still a target before more integration work</td>
+</tr>
+<tr>
+<td>Graph reuse by default (<a href="https://github.com/humemai/tiervec/issues/161">#161</a>)</td>
+<td>Keep it off. Screen in-place deletion after S23</td>
+</tr>
+<tr>
+<td>Benchmark (<a href="https://github.com/humemai/tiervec/issues/159">#159</a>, <a href="https://github.com/humemai/tiervec/issues/160">#160</a>)</td>
+<td>Add #250, then the time window and out-of-distribution queries, before timed rules are written</td>
+</tr>
+<tr>
+<td>1-bit codes (<a href="https://github.com/humemai/tiervec/issues/164">#164</a>)</td>
+<td>Keep the plan to time a kernel first, and add 2 bits to that study</td>
+</tr>
+<tr>
+<td>Merge policy (<a href="https://github.com/humemai/tiervec/issues/4">#4</a>, <a href="https://github.com/humemai/tiervec/issues/216">#216</a>)</td>
+<td>No change</td>
+</tr>
+<tr>
+<td>Rust (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>)</td>
+<td>Keep to reading Java segments. Compare with DiskANN3 before porting the mutable graph</td>
+</tr>
+<tr>
+<td>Team scale (<a href="https://github.com/humemai/tiervec/issues/60">#60</a>)</td>
+<td>Try controlled schedules after the stress test</td>
+</tr>
+<tr>
+<td>IVF segments (<a href="https://github.com/humemai/tiervec/issues/19">#19</a>)</td>
+<td>No change</td>
+</tr>
+</tbody>
+</table>
+<h2 id="not-found-and-not-covered">Not found and not covered<a class="headerlink" href="#not-found-and-not-covered" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Searched once each and not found: a vector benchmark replaying recorded agent-memory writes, a study of RaBitQ-style codes under drift, a comparison of flat scans and graphs on per-user memories, and merges by time span documented by a mainstream vector database.</li>
+<li>Not read: Qdrant Edge, the decay rankers of Milvus and Weaviate, the SIGMOD 2026 paper "Efficient Vector Index Merging in Vector Databases", GPU indexes, and sparse or multi-vector search.</li>
+</ul>
+<h2 id="projects-named">Projects named<a class="headerlink" href="#projects-named" title="Permanent link">&para;</a></h2>
+<p>Read from GitHub on 2026-11-30. "Open" counts open issues and pull requests together. Commits are those on the default branch since 2026-09-01.</p>
+<!-- projects:begin -->
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Licence</th>
+<th>Latest GitHub release</th>
+<th>Open</th>
+<th>Commits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/ArcadeData/arcadedb">ArcadeDB</a></td>
+<td>Apache-2.0</td>
+<td>26.11.1 (2026-11-04)</td>
+<td>498</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/apache/lucene">Lucene</a></td>
+<td>Apache-2.0</td>
+<td>10.6.0 (2026-10-30)</td>
+<td>2,745</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/datastax/jvector">JVector</a></td>
+<td>Apache-2.0</td>
+<td>4.1.0-rc.1 (2026-11-23)</td>
+<td>51</td>
+<td>68</td>
+</tr>
+<tr>
+<td><a href="https://github.com/microsoft/DiskANN">DiskANN</a></td>
+<td>MIT</td>
+<td>v0.62.0 (2026-11-12)</td>
+<td>198</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/alibaba/zvec">Zvec</a></td>
+<td>Apache-2.0</td>
+<td>v0.8.1 (2026-11-06)</td>
+<td>113</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chroma-core/chroma">Chroma</a></td>
+<td>Apache-2.0</td>
+<td>1.5.9 (2026-05-05)</td>
+<td>1,004</td>
+<td>62</td>
+</tr>
+<tr>
+<td><a href="https://github.com/qdrant/qdrant">Qdrant</a></td>
+<td>Apache-2.0</td>
+<td>v1.20.2 (2026-11-16)</td>
+<td>894</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/milvus-io/milvus">Milvus</a></td>
+<td>Apache-2.0</td>
+<td>v3.0.6 (2026-11-11)</td>
+<td>1,566</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/weaviate/weaviate">Weaviate</a></td>
+<td>not detected</td>
+<td>v1.41.0 (2026-11-23)</td>
+<td>906</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mem0ai/mem0">Mem0</a></td>
+<td>Apache-2.0</td>
+<td>ts-v3.3.1 (2026-09-25)</td>
+<td>1,035</td>
+<td>68</td>
+</tr>
+<tr>
+<td><a href="https://github.com/pgvector/pgvector">pgvector</a></td>
+<td>not detected</td>
+<td>none</td>
+<td>22</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/purduedb/PostgreSQL-V">PostgreSQL-V</a></td>
+<td>none stated</td>
+<td>none</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/VectorDB-NTU/RaBitQ-Library">RaBitQ-Library</a></td>
+<td>Apache-2.0</td>
+<td>v0.9.0 (2026-11-23)</td>
+<td>4</td>
+<td>100 or more</td>
+</tr>
+<tr>
+<td><a href="https://github.com/WeiJiuQi/Chronos">Chronos (TANGO)</a></td>
+<td>Apache-2.0</td>
+<td>none</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/DataSysResearch/CANDOR-Bench">CANDOR-Bench</a></td>
+<td>none stated</td>
+<td>SIGMOD26 (2025-11-25)</td>
+<td>7</td>
+<td>1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/harsha-simhadri/big-ann-benchmarks">big-ann-benchmarks</a></td>
+<td>MIT</td>
+<td>v0.3.0 (2023-12-15)</td>
+<td>52</td>
+<td>1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deeplethe/lethe">lethe (ForgetEval)</a></td>
+<td>MIT</td>
+<td>none</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cmu-pasta/fray">Fray</a></td>
+<td>Apache-2.0</td>
+<td>v0.9.3 (2026-11-29)</td>
+<td>17</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<!-- projects:end -->
+
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<p>"Abstract" means the abstract as arXiv serves it. "Passages" means that the page was read through a summarizing fetch and that the figures cited here were then found in its text. "Searched" means that the file or page was searched for the points used.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IP-DiskANN <a href="https://arxiv.org/abs/2502.13826">2502.13826</a>, MERIT <a href="https://arxiv.org/abs/2607.29173">2607.29173</a>, repair schedules <a href="https://arxiv.org/abs/2607.00728">2607.00728</a>, TANGO <a href="https://arxiv.org/abs/2609.00548">2609.00548</a>, merged graph <a href="https://arxiv.org/abs/2610.15130">2610.15130</a>, PostgreSQL-V <a href="https://arxiv.org/abs/2608.15994">2608.15994</a>, MicroNN <a href="https://arxiv.org/abs/2504.05573">2504.05573</a>, PrairieFire <a href="https://arxiv.org/abs/2610.23232">2610.23232</a></td>
+<td>Passages</td>
+</tr>
+<tr>
+<td>UBIS <a href="https://arxiv.org/abs/2602.00563">2602.00563</a>, FGIM <a href="https://arxiv.org/abs/2603.21710">2603.21710</a>, graph merging <a href="https://arxiv.org/abs/2505.16064">2505.16064</a>, WoW <a href="https://arxiv.org/abs/2508.18617">2508.18617</a>, temporal validity <a href="https://arxiv.org/abs/2606.26511">2606.26511</a>, ForgetEval <a href="https://arxiv.org/abs/2606.15903">2606.15903</a>, per-query recall <a href="https://arxiv.org/abs/2611.07579">2611.07579</a>, low-bit codes <a href="https://arxiv.org/abs/2609.09854">2609.09854</a>, filter benchmark <a href="https://arxiv.org/abs/2507.21989">2507.21989</a>, bug study <a href="https://arxiv.org/abs/2506.02617">2506.02617</a>, Fray <a href="https://arxiv.org/abs/2501.12618">2501.12618</a></td>
+<td>Abstract</td>
+</tr>
+<tr>
+<td>DiskANN README, releases, and <code>index.rs</code>, Lucene change log, RaBitQ-Library release notes, JVector release notes, Mem0 blog, Qdrant search relevance page, Elastic blog, big-ann-benchmarks file list, CANDOR-Bench README</td>
+<td>Searched</td>
+</tr>
+<tr>
+<td>The linked GitHub issues, pull requests, and comments</td>
+<td>Title or opening text, and comments where a state or a statement is given</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../RELATED-WORK/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Related work">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Related work
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ID-EPOCH-AND-REPLAY/" class="md-footer__link md-footer__link--next" aria-label="Next: Id epoch and replay">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Id epoch and replay
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 HumemAI
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/humemai/tiervec" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
