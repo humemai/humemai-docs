@@ -1347,6 +1347,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-size-threshold-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The size-threshold screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1616,6 +1627,17 @@
     <span class="md-ellipsis">
       
         S24 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s26-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S26 results
       
     </span>
   </a>
@@ -2157,6 +2179,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-size-threshold-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The size-threshold screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2426,6 +2459,17 @@
     <span class="md-ellipsis">
       
         S24 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s26-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S26 results
       
     </span>
   </a>
@@ -2828,6 +2872,13 @@
 <td>The bars of S2, S6, S9, and S17, unchanged (<a href="#the-re-screen-on-real-embeddings">the rule</a>)</td>
 <td>passed where it ran: every judged arm held its bars in every cell that finished, and no arm or control had an unreached row at any checkpoint; on the churn of S2 at 100,000 rows <code>tier-m1</code> hit the job limit with seeds 2 and 3, so S2 is not judged at that size (<a href="#s24-results">results</a>). S2, S6, S9, and S17 stay failed on the generated data; not merged</td>
 </tr>
+<tr>
+<td>S26</td>
+<td>The size thresholds <code>smallLimit</code>, <code>tailLimit</code>, and <code>tailAgeMs</code> on a slow writer, with the seal by age on a clock of the replay; rank 3 of the <a href="../TIER-POLICY/">tier policy</a>, <a href="https://github.com/humemai/tiervec/issues/275">#275</a>, <a href="https://github.com/humemai/tiervec/issues/4">#4</a></td>
+<td>Once a tier holds <code>smallLimit</code> rows, a writer of a few rows a minute gets a segment of a few rows about once a minute, and the merges that follow cost more graph work than a tail sealed by size</td>
+<td>The three rules of <a href="#the-size-threshold-screen">the size-threshold screen</a>, with each of the seeds 1, 2, and 3 on both data</td>
+<td>rule 1 held on <code>p2000</code> and <code>a10k</code>: the seal by age makes segments of about 5 rows and many times the graph work, bug <a href="https://github.com/humemai/tiervec/issues/297">#297</a>; rules 2 and 3 found no candidate (<a href="#s26-results">results</a>)</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3192,6 +3243,21 @@
 <li>Parameters from part of the data: for <code>-a</code> on <code>outsideA</code> and for <code>-one</code> on <code>outsideOne</code>, at each target, take the first <code>ef</code> at which the arm with parameters from all rows reaches the target on that subset; there the arm with parameters from the part has a recall on the same queries of at least that of the arm minus 0.01.</li>
 </ol>
 <p>Where a control does not reach a target, bars 3 to 5 against it hold if the arm reaches it. An arm passes when all six bars hold on both data sets with each of the three seeds. A pass sends the code to the timed measurement of <a href="https://github.com/humemai/tiervec/issues/164">#164</a>, under rules written before it; it does not add a code to the library. No default and no public API changes on this screen.</p>
+<h2 id="the-size-threshold-screen">The size-threshold screen<a class="headerlink" href="#the-size-threshold-screen" title="Permanent link">&para;</a></h2>
+<p>Screen S26, rank 3 of the <a href="../TIER-POLICY/">tier policy</a>: the sweep of <code>smallLimit</code> and <code>tailLimit</code> that <a href="https://github.com/humemai/tiervec/issues/4">#4</a> asks for, and the seal by age that the policy read from <code>TieredIndex.sealDue</code> (once the tier holds <code>smallLimit</code> live rows, a non-empty tail older than <code>tailAgeMs</code> is sealed, one row included). These rules were written on 2026-11-30, before the first run on CI. Before them the harness had compiled and run one local smoke (shape <code>p2000</code>, one turnover, seed 1) to check the setup and the run time; it is not read as a result. It times nothing and changes no default and no public API.</p>
+<ul>
+<li>Workload: the agent-memory runbook of the screen preset (768 dimensions, creates, updates, deletes, and reuses of ids, 3 turnovers, 10 checkpoints, the write mix: searches between the writes, one per 8 written rows, and a probe after every write, every 10th on <code>a10k</code>) on the shapes <code>p200</code> (20 collections of 200 rows), <code>p2000</code> (5 of 2,000), and <code>a10k</code> (1 of 10,000), the sizes of <a href="https://github.com/humemai/tiervec/issues/263">#263</a>, with each of the seeds 1, 2, and 3, on the generated data of the screen and on the real pool of <a href="#the-outside-slot-on-real-embeddings">S23</a>. With the pool, the collections of a shape are made one after the other from it.</li>
+<li>Time: the tier reads the age of its tail from <code>System.nanoTime()</code>, so the benchmark fixes <code>tailAgeMs</code> at 0. Each tier variant keeps a clock of its own (<code>MemoryArm.Tier</code>): every written row moves it on by 20 s (3 writes a minute; <code>fast-a60</code>: 600 a minute), and searches take no time. Before each write the arm runs the seal by age that a host's timer would have run since the last write, under the condition of <code>sealDue</code>, with <code>sealNow()</code>, and then lets the tier run the merges that became due. <code>AgeSealCheck</code> shows the same case on the library's own clock: after a pause longer than <code>tailAgeMs</code>, each single row becomes a segment of one row. A run whose check does not print <code>OK</code> is not judged.</li>
+<li>Variants (<code>src/bench/size-screen.variants</code>): <code>exact</code>; the defaults (<code>smallLimit</code> 1000, <code>tailLimit</code> 2000) with the age of the tail at 60 s (<code>d-a60</code>, today's default), 0 (<code>d-a0</code>, no seal by age), 10 s (<code>d-a10s</code>, every write alone), 600 s (<code>d-a600</code>), and 3,600 s (<code>d-a3600</code>); <code>smallLimit</code> 100, 250, and 4000 at 60 s and at 0 (<code>s100-a60</code> to <code>s4000-a0</code>); <code>tailLimit</code> 500 and 8000 at 0 (<code>t500-a0</code>, <code>t8000-a0</code>; at 60 s and 3 writes a minute no tail reaches 500 rows); and the defaults at 600 writes a minute (<code>fast-a60</code>).</li>
+<li>Columns: <code>recallChurnMean</code>, <code>recallFinal</code>, <code>distancesPerSearch</code>, <code>rowsBuiltPerRowWritten</code>, and <code>bytesHeldPerRow</code> of <code>results.tsv</code>, and from the <code>COUNTERS</code> line of each tier variant the seals by age and by size with their rows (mean and buckets of 1, 2 to 10, 11 to 100, 101 to 1,000, and more), the merges and the rows they built, the segments per search, and the most segments of a collection.</li>
+</ul>
+<p>The rules. A shape is judged for a variant only if that variant and the one it is compared with ran on it with each seed on both data without a failing violation or a failed maintenance; otherwise the rule does not hold there. All comparisons are per seed and data, so each needs 6 of 6.</p>
+<ol>
+<li><strong>The seal by age makes tiny segments that cost work.</strong> On <code>p2000</code> or <code>a10k</code>, with each seed on both data: at least half of the seals of <code>d-a60</code> are seals by age, they hold at most 10 rows on average, and at least one of these holds against <code>d-a0</code>: <code>rowsBuiltPerRowWritten</code> at least 1.5 times as high, <code>distancesPerSearch</code> at least 1.1 times as high, or <code>recallChurnMean</code> more than 0.005 lower. If it holds, I file a bug with the counts and a proposed fix; the fix and any change of default go through their own issue and pull request.</li>
+<li><strong>Another age is a candidate default.</strong> <code>d-a0</code>, <code>d-a600</code>, or <code>d-a3600</code> is a candidate when, on both <code>p2000</code> and <code>a10k</code>, with each seed on both data, its <code>recallChurnMean</code> is at least that of <code>d-a60</code> minus 0.005, its <code>distancesPerSearch</code> at most that of <code>d-a60</code>, and its <code>rowsBuiltPerRowWritten</code> at most 0.67 times that of <code>d-a60</code>. The counts do not see what a longer age costs: a row that only the tail holds is not in a checkpoint (the tail is not persisted), so the host replays it after a crash. A candidate's issue states that cost in rows and minutes.</li>
+<li><strong>Another <code>smallLimit</code> or <code>tailLimit</code> is a candidate for a timed study.</strong> A value is a candidate when, at the same age (<code>-a0</code> with <code>d-a0</code>, <code>-a60</code> with <code>d-a60</code>), on every shape where it or the default built a graph (<code>rowsBuiltPerRowWritten</code> above 0), with each seed on both data, its <code>recallChurnMean</code> is at least the default's minus 0.005, its <code>distancesPerSearch</code> at most 0.8 times the default's, and its <code>rowsBuiltPerRowWritten</code> at most the default's plus 1. A <code>smallLimit</code> candidate goes to rank 6 of the policy (the timed exact scan against one graph), a <code>tailLimit</code> candidate to the next merge study of #4. <code>exact</code> shows the work of a tier that never builds a graph.</li>
+</ol>
+<p><code>fast-a60</code> and the bytes are reported and not judged. There is no rerun after a result; a job that does not finish is rerun once unchanged.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
@@ -9876,6 +9942,227 @@
 <li>The write cost of <code>tier-m1</code>, which rebuilds its one segment at every merge, grows with the rows: the insert merge took 0.500 to 0.501 of its distances per row written at 10,000 rows, 0.200 to 0.201 at 30,000, and 0.069 on the churn of S2 at 100,000. <code>graph-a12</code> took 1.86 to 1.97 times the distances per row written of <code>graph-a10</code>, less at larger sizes (S9 on generated data: 2.46 to 2.68).</li>
 </ul>
 <p>Not tested here: timing, other embedding models, other cluster counts, the repaired arms of S17, <code>tier-m1</code> on the long churn at 100,000 rows, and the screens on generated data other than these four. Whether the generated data should stay the reference of the screens is <a href="https://github.com/humemai/tiervec/issues/270">#270</a>.</p>
+<h3 id="s26-results">S26 results<a class="headerlink" href="#s26-results" title="Permanent link">&para;</a></h3>
+<p>The <a href="#the-size-threshold-screen">size-threshold screen</a>, runs <a href="https://github.com/humemai/tiervec/actions/runs/46384064542">46384064542</a> (<code>p200</code>, <code>p2000</code>) and <a href="https://github.com/humemai/tiervec/actions/runs/46404204516">46404204516</a> (<code>a10k</code>) on <code>6424495</code>, files in <a href="https://github.com/humemai/tiervec/blob/main/results/275/README.md">results/275</a>. Rule 1 held on <code>p2000</code> and <code>a10k</code> with every seed on both data: today's defaults on a writer of 3 rows a minute seal by age only, in segments of about 5 rows, and build 13.6 to 14.1 times the rows per written row of the same tier without the seal by age at 2,000 rows and 37.4 to 38.4 times at 10,000. Rules 2 and 3 found no candidate: no other age, <code>smallLimit</code>, or <code>tailLimit</code> passed its bars on every shape, seed, and data. Recall was not the issue anywhere (<code>recallChurnMean</code> 0.9961 or more in every cell).</p>
+<p>Range over seeds 1 to 3. Seals and merges per collection.</p>
+<table>
+<thead>
+<tr>
+<th>shape, data</th>
+<th>variant</th>
+<th>seals by age</th>
+<th>rows per age seal</th>
+<th>rows built per row written</th>
+<th>distances per search</th>
+<th>segments per search</th>
+<th>recallChurnMean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p2000, generated</td>
+<td><code>exact</code></td>
+<td>-</td>
+<td>-</td>
+<td>0.0</td>
+<td>2,000</td>
+<td>-</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>p2000, generated</td>
+<td><code>d-a60</code></td>
+<td>1,491 to 1,520</td>
+<td>5.3 to 5.4</td>
+<td>18.9 to 19.3</td>
+<td>1,917 to 1,924</td>
+<td>7.79 to 8.00</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>p2000, generated</td>
+<td><code>d-a0</code></td>
+<td>0</td>
+<td>-</td>
+<td>1.4</td>
+<td>1,559 to 1,570</td>
+<td>0.95 to 0.96</td>
+<td>0.9999 to 1.0000</td>
+</tr>
+<tr>
+<td>p2000, generated</td>
+<td><code>d-a600</code></td>
+<td>290 to 294</td>
+<td>27.2 to 27.5</td>
+<td>5.1</td>
+<td>2,007 to 2,022</td>
+<td>7.55 to 7.74</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>p2000, generated</td>
+<td><code>d-a3600</code></td>
+<td>60</td>
+<td>131.6 to 132.3</td>
+<td>3.5</td>
+<td>2,017 to 2,051</td>
+<td>7.00 to 7.16</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>p2000, real</td>
+<td><code>exact</code></td>
+<td>-</td>
+<td>-</td>
+<td>0.0</td>
+<td>2,000</td>
+<td>-</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>p2000, real</td>
+<td><code>d-a60</code></td>
+<td>1,469 to 1,483</td>
+<td>5.4</td>
+<td>18.7 to 18.8</td>
+<td>2,096 to 2,103</td>
+<td>7.83 to 7.90</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>p2000, real</td>
+<td><code>d-a0</code></td>
+<td>0</td>
+<td>-</td>
+<td>1.4</td>
+<td>1,919 to 1,926</td>
+<td>0.88 to 0.97</td>
+<td>0.9999 to 1.0000</td>
+</tr>
+<tr>
+<td>p2000, real</td>
+<td><code>d-a600</code></td>
+<td>287 to 290</td>
+<td>27.6 to 27.8</td>
+<td>5.0 to 5.1</td>
+<td>2,234 to 2,247</td>
+<td>7.59 to 7.69</td>
+<td>0.9999 to 1.0000</td>
+</tr>
+<tr>
+<td>p2000, real</td>
+<td><code>d-a3600</code></td>
+<td>60</td>
+<td>131.7 to 132.7</td>
+<td>3.5</td>
+<td>2,287 to 2,303</td>
+<td>7.03 to 7.15</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>a10k, generated</td>
+<td><code>exact</code></td>
+<td>-</td>
+<td>-</td>
+<td>0.0</td>
+<td>10,000</td>
+<td>-</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>a10k, generated</td>
+<td><code>d-a60</code></td>
+<td>8,197 to 8,388</td>
+<td>4.8 to 4.9</td>
+<td>99.8 to 102.5</td>
+<td>3,043 to 3,088</td>
+<td>8.67 to 8.70</td>
+<td>0.9999 to 1.0000</td>
+</tr>
+<tr>
+<td>a10k, generated</td>
+<td><code>d-a0</code></td>
+<td>0</td>
+<td>-</td>
+<td>2.7</td>
+<td>5,313 to 5,473</td>
+<td>6.99 to 7.08</td>
+<td>0.9991 to 0.9993</td>
+</tr>
+<tr>
+<td>a10k, generated</td>
+<td><code>d-a600</code></td>
+<td>1,546 to 1,551</td>
+<td>25.8 to 25.9</td>
+<td>20.9</td>
+<td>3,100 to 3,161</td>
+<td>8.62 to 8.66</td>
+<td>0.9998 to 1.0000</td>
+</tr>
+<tr>
+<td>a10k, generated</td>
+<td><code>d-a3600</code></td>
+<td>319 to 321</td>
+<td>124.6 to 125.3</td>
+<td>5.5</td>
+<td>3,663 to 3,812</td>
+<td>8.15 to 8.28</td>
+<td>0.9998 to 1.0000</td>
+</tr>
+<tr>
+<td>a10k, real</td>
+<td><code>exact</code></td>
+<td>-</td>
+<td>-</td>
+<td>0.0</td>
+<td>10,000</td>
+<td>-</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>a10k, real</td>
+<td><code>d-a60</code></td>
+<td>8,241 to 8,263</td>
+<td>4.8 to 4.9</td>
+<td>100.5 to 100.8</td>
+<td>6,480 to 6,508</td>
+<td>8.78 to 8.83</td>
+<td>0.9997 to 0.9999</td>
+</tr>
+<tr>
+<td>a10k, real</td>
+<td><code>d-a0</code></td>
+<td>0</td>
+<td>-</td>
+<td>2.6 to 2.7</td>
+<td>8,044 to 8,197</td>
+<td>6.96 to 7.07</td>
+<td>0.9997 to 0.9999</td>
+</tr>
+<tr>
+<td>a10k, real</td>
+<td><code>d-a600</code></td>
+<td>1,539 to 1,566</td>
+<td>25.5 to 26.0</td>
+<td>20.8 to 21.2</td>
+<td>6,576 to 6,617</td>
+<td>8.69 to 8.76</td>
+<td>0.9999 to 1.0000</td>
+</tr>
+<tr>
+<td>a10k, real</td>
+<td><code>d-a3600</code></td>
+<td>318 to 319</td>
+<td>125.1 to 125.6</td>
+<td>5.5</td>
+<td>7,139 to 7,222</td>
+<td>8.14 to 8.47</td>
+<td>0.9997 to 0.9999</td>
+</tr>
+</tbody>
+</table>
+<p>How to read it: with the seal by age, the tail stays at a few rows and nearly every row of a search is in a graph, so at 10,000 rows a search computes fewer distances (0.56 to 0.81 times those without the seal by age); at 2,000 rows it computes more (1.09 to 1.23 times). The cost is in the writes: a seal every minute or so, and a merge that rewrites the small segments every few seals (about 1,450 rows per merge at 10,000 rows, <a href="https://github.com/humemai/tiervec/blob/main/results/275/analysis.txt">analysis</a>). At 200 rows no default variant built a graph; with <code>smallLimit</code> 100 and the seal by age the graphs computed more distances than the scan. The bug is <a href="https://github.com/humemai/tiervec/issues/297">#297</a>.</p>
+<p>S26 ran on the generated data and on the real pool of S23, as <a href="https://github.com/humemai/tiervec/issues/270#issuecomment-7284245156">the rule of #270</a> asks, and both gave the same verdict. The share of graph edges between clusters at the last checkpoint was 0.0352 to 0.2097 on the generated data at 10,000 rows and 0.2486 to 0.5564 on the pool (<a href="https://github.com/humemai/tiervec/blob/main/results/275/analysis.txt">analysis</a>).</p>
 
 
 
