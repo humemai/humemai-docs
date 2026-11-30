@@ -1358,6 +1358,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-seal-insert-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The seal-insert screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1649,6 +1660,17 @@
     <span class="md-ellipsis">
       
         S25 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s27-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S27 results
       
     </span>
   </a>
@@ -2201,6 +2223,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-seal-insert-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The seal-insert screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2492,6 +2525,17 @@
     <span class="md-ellipsis">
       
         S25 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s27-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S27 results
       
     </span>
   </a>
@@ -2908,6 +2952,13 @@
 <td>The five bars of <a href="#s25-results">the in-place delete</a>, in 12 cells: generated data and the pool of S23, 10,000 and 100,000 rows, seeds 1 to 3</td>
 <td>failed: 1.510 to 2.214 times the write distances of <code>graph-a10</code> in every cell that finished (bound 1.25), and lost rows and filtered recall missed their bars on generated data; 5 cells at 100,000 rows not run (<a href="#s25-results">results</a>); not merged</td>
 </tr>
+<tr>
+<td>S27</td>
+<td>Option A of <a href="https://github.com/humemai/tiervec/issues/297">#297</a>: the seal by age inserts the tail into the graph of the newest segment while that segment holds fewer than <code>tailLimit</code> visible rows, instead of sealing a new segment; a research method only the benchmark calls (<code>ageSeal=insert</code>)</td>
+<td>On a slow writer the tail stays short, as with today's seal by age, without the stream of segments of about 5 rows and the merges that rewrite them</td>
+<td>The four bars of <a href="#the-seal-insert-screen">the seal-insert screen</a>, in each of 12 cells</td>
+<td>failed: bars 1, 3, and 4 held in all 12 cells and bar 2 in the 6 cells of <code>p2000</code>; on <code>a10k</code> a search computed 1.165 to 1.423 times the distances of <code>d-a60</code> (bound 1.05) with every seed on both data. Rows built per row written fell to 0.024 to 0.026 times those of <code>d-a60</code> at 10,000 rows (<a href="#s27-results">results</a>); not merged</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3287,6 +3338,21 @@
 <li><strong>Another <code>smallLimit</code> or <code>tailLimit</code> is a candidate for a timed study.</strong> A value is a candidate when, at the same age (<code>-a0</code> with <code>d-a0</code>, <code>-a60</code> with <code>d-a60</code>), on every shape where it or the default built a graph (<code>rowsBuiltPerRowWritten</code> above 0), with each seed on both data, its <code>recallChurnMean</code> is at least the default's minus 0.005, its <code>distancesPerSearch</code> at most 0.8 times the default's, and its <code>rowsBuiltPerRowWritten</code> at most the default's plus 1. A <code>smallLimit</code> candidate goes to rank 6 of the policy (the timed exact scan against one graph), a <code>tailLimit</code> candidate to the next merge study of #4. <code>exact</code> shows the work of a tier that never builds a graph.</li>
 </ol>
 <p><code>fast-a60</code> and the bytes are reported and not judged. There is no rerun after a result; a job that does not finish is rerun once unchanged.</p>
+<h2 id="the-seal-insert-screen">The seal-insert screen<a class="headerlink" href="#the-seal-insert-screen" title="Permanent link">&para;</a></h2>
+<p>Screen S27, option A of <a href="https://github.com/humemai/tiervec/issues/297">#297</a>, the bug that rule 1 of <a href="#s26-results">S26</a> found. <a href="https://github.com/humemai/tiervec/issues/297#issuecomment-7285931010">The rule</a> was posted on 2026-12-01, before the first run on CI; a local smoke on <code>p200</code> with <code>smallLimit</code> 100 and <code>tailLimit</code> 300 only checked that the code runs. It times nothing, and changes no default and no public API: the code is on a research commit that is not merged.</p>
+<ul>
+<li>Option A: <code>TieredIndex.ageSealInsert()</code>, package-private, called only by the benchmark arm when a variant sets <code>ageSeal=insert</code>. While the newest segment holds fewer than <code>tailLimit</code> visible rows, it copies the graph of that segment (as <code>MergeMode.INSERT</code> copies the largest), deletes its hidden rows, inserts the rows of the tail, and puts the result in place of the newest segment. Otherwise it seals a new segment, as <code>sealNow()</code> does. A seal by size is unchanged.</li>
+<li>Workload and clock: those of <a href="#the-size-threshold-screen">the size-threshold screen</a>, on <code>p2000</code> and <code>a10k</code>, with each of the seeds 1, 2, and 3, on the generated data and on the real pool of S23, one dispatch per data.</li>
+<li>Variants (<code>src/bench/seal-insert.variants</code> of the research commit): <code>exact</code>; <code>d-a60</code> (today: 3 writes a minute, <code>tailAgeMs</code> 60 s), the control; <code>d-a0</code> (no seal by age); <code>i-a60</code> (<code>d-a60</code> with option A), judged; <code>fast-a60</code> and <code>fast-i-a60</code> (600 writes a minute without and with option A), reported.</li>
+</ul>
+<p>The bars. Option A passes when all four hold for <code>i-a60</code> in each of the 12 cells (2 shapes, 2 data, 3 seeds):</p>
+<ol>
+<li>Write work: <code>rowsBuiltPerRowWritten</code> at most 0.25 times that of <code>d-a60</code>, and at most 2 times that of <code>d-a0</code>.</li>
+<li>Search work: <code>distancesPerSearch</code> at most 1.05 times that of <code>d-a60</code>.</li>
+<li>Recall: <code>recallChurnMean</code> at least that of <code>d-a60</code> minus 0.005.</li>
+<li>No failing violation and no search with fewer than <code>k</code> ids.</li>
+</ol>
+<p>Reported, deciding nothing: the segments per search, the rows per seal by age, the rows of the graphs that option A copied per row written (a copy is not a built row, as with the insert merge), the merges, the share of graph edges between clusters at the last checkpoint, <code>exact</code>, <code>d-a0</code>, and the fast-writer pair. The cost of writing a replaced segment to disk is not measured.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
@@ -10258,6 +10324,42 @@
 <li>Check of the port: on generated data at 10,000 rows the runbook SHA-256 of each seed is the one of S22 (<code>fe44f195f0e6</code>, <code>4a95eaa58908</code>, <code>8be6237aa630</code>), and <code>graph-a10</code> had the <code>recallChurnMean</code> of S22 (0.9772, 0.9750, 0.9700).</li>
 </ul>
 <p>Not tested: the paper's <code>alpha</code> 1.2, the paper's removal of the deleted point at once (here it stays a tombstone that walks pass through until <code>consolidate()</code>), DiskANN's own code, and any timing. The arm is not in the library, and no default or public API changed.</p>
+<h3 id="s27-results">S27 results<a class="headerlink" href="#s27-results" title="Permanent link">&para;</a></h3>
+<p>The <a href="#the-seal-insert-screen">seal-insert screen</a>, runs <a href="https://github.com/humemai/tiervec/actions/runs/46472852467">46472852467</a> (generated data) and <a href="https://github.com/humemai/tiervec/actions/runs/46472857732">46472857732</a> (the real pool) on the research commit <code>7133f85</code> (<a href="https://github.com/humemai/tiervec/blob/main/results/screen/s297-7133f85.patch">patch</a>), files in <a href="https://github.com/humemai/tiervec/blob/main/results/297/README.md">results/297</a>. Option A failed: bars 1, 3, and 4 held in all 12 cells, and bar 2 held on <code>p2000</code> and was missed on <code>a10k</code> with every seed on both data. <code>d-a60</code> and <code>d-a0</code> repeat the figures of S26 in every cell. Nothing is timed, and no default or public API changes.</p>
+<table>
+<thead>
+<tr>
+<th>shape</th>
+<th><code>i-a60</code>: rows built, times <code>d-a60</code></th>
+<th>times <code>d-a0</code></th>
+<th>distances per search, times <code>d-a60</code></th>
+<th>times <code>d-a0</code></th>
+<th><code>recallChurnMean</code> minus <code>d-a60</code></th>
+<th>rows copied per row written</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p2000</code></td>
+<td>0.100 to 0.104</td>
+<td>1.390 to 1.416</td>
+<td>0.472 to 0.821</td>
+<td>0.581 to 0.898</td>
+<td>-0.0003 to -0.0001</td>
+<td>193.9 to 202.9</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td>0.024 to 0.026</td>
+<td>0.936 to 0.978</td>
+<td>1.165 to 1.423</td>
+<td>0.761 to 0.958</td>
+<td>-0.0013 to +0.0003</td>
+<td>232.8 to 252.8</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed: option A takes the same seals by age as <code>d-a60</code> (about 5 rows each) and puts nearly all of them into the newest segment, so a collection merges 8 to 52 times instead of 491 to 2,794 times, and the graph work per written row is that of a tier without the seal by age. At 2,000 rows a search then meets about 2 segments instead of about 8 and computes fewer distances. At 10,000 rows it meets 7.0 to 7.4 segments instead of 8.7 to 8.8, and computes more distances than <code>d-a60</code>, though fewer than <code>d-a0</code>. Inferred, not measured: today's merges fold the segments into a few large ones and leave several segments of a few rows, each of which costs a search only a few distances, while option A leaves several segments of up to <code>tailLimit</code> rows that each get a full beam. Each seal by age of option A copies the graph of the newest segment, 194 to 253 rows per written row; a copy is not a built row, and its time is not measured. The fast writer (<code>fast-i-a60</code> against <code>fast-a60</code>, not judged) built 0.353 to 0.647 times the rows and computed 0.296 to 1.034 times the distances, with <code>recallChurnMean</code> from 0.0008 below to 0.0004 above. All tables, cell by cell, are in <a href="https://github.com/humemai/tiervec/blob/main/results/297/analysis.txt"><code>results/297/analysis.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/297/report.py"><code>results/297/report.py</code></a> writes.</p>
 
 
 
