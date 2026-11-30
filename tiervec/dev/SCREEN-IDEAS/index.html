@@ -1710,6 +1710,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s30-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S30 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2608,6 +2619,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s30-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S30 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3038,6 +3060,13 @@
 <td>Ten rounds of today's repair turn pruned lists into lists of the nearest candidates, so <code>INSERT</code> loses more rows than <code>REBUILD</code> to a self search at <code>ef</code> 10; a repair that prunes closes at least half of that gap</td>
 <td>The five bars of step 2 of <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7282163654">the #283 rule</a>, on 1,000,000 generated rows and 100,000 DBpedia rows (<a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7288873675">the S29 rule</a>)</td>
 <td>failed: bars 1 and 2 were missed on both shapes, as it lost more rows than <code>INSERT</code> with a mean degree of 12.52 and 17.15 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73); bars 3 to 5 held (<a href="#s29-results">results</a>); not merged</td>
+</tr>
+<tr>
+<td>S30</td>
+<td>The repair of the tombstones of an <code>INSERT</code> merge chooses each list it rewrites with the <code>select</code> rule of an insert at the length the list had before the merge, and fills it up to that length; a research switch only the benchmark calls (arm <code>tier-insert-keep</code>); <a href="https://github.com/humemai/tiervec/issues/283">#283</a></td>
+<td>Today's repair raises the degree (it fills each list to 32) and that of S29 lowered it (no fill); a repair that keeps each list's length keeps the degree, so <code>INSERT</code> closes at least half of its gap to <code>REBUILD</code></td>
+<td>The five bars of step 2 of <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7282163654">the #283 rule</a>, on 1,000,000 generated rows and 100,000 DBpedia rows (<a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7291288938">the S30 rule</a>)</td>
+<td>failed: bars 1 and 2 were missed on both shapes; the rewritten lists kept their old length unless they had fewer candidates, but the mean degree still fell at every merge, to 14.81 and 17.74 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73), and it lost more rows than <code>INSERT</code>; bars 3 to 5 held (<a href="#s30-results">results</a>); not merged</td>
 </tr>
 </tbody>
 </table>
@@ -10609,6 +10638,211 @@
 </tbody>
 </table>
 <p>What was observed: each <code>INSERT</code> merge rewrites the layer-0 lists of 0.784 and 0.794 of the live rows and fills them to about 32, which measures what step 1 of #283 inferred. The pruning repair keeps 12.78 and 17.93 entries per list, the mean degree falls below that of <code>REBUILD</code>, and the self searches lose more rows than with either control. The controls repeat step 1 of #283 (mean degree within 0.0046, merge work within 0.03%).</p>
+<h3 id="s30-results">S30 results<a class="headerlink" href="#s30-results" title="Permanent link">&para;</a></h3>
+<p>S30 failed. <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7291288938">The rule</a> was posted before the runs: <a href="https://github.com/humemai/tiervec/actions/runs/46513541772">46513541772</a> (1,000,000 generated rows) and <a href="https://github.com/humemai/tiervec/actions/runs/46508851532">46508851532</a> (100,000 DBpedia rows) on the research commit <code>c2a2bb7</code> (<a href="https://github.com/humemai/tiervec/blob/main/results/screen/s30-c2a2bb7.patch">patch</a>), each with <code>tier-rebuild</code>, <code>tier-insert</code>, and <code>tier-insert-keep</code>, one run per arm. All tables and the method are in <a href="https://github.com/humemai/tiervec/blob/main/results/283/README.md#screen-s30-a-repair-that-keeps-the-length-of-each-list">results/283</a>, which <code>results/283/report.py</code> writes. Nothing is timed, and no default or public API changes.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>1. Mean lost, 6 to 10 (at most the bound)</th>
+<th>2. Largest recall drop below <code>INSERT</code> (at most 0.005)</th>
+<th>3. Merge work, times <code>INSERT</code> (at most 1.25)</th>
+<th>4. Distances per search, times <code>INSERT</code> (at most 1.1)</th>
+<th>5. Files</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1M generated</td>
+<td>332.6 (bound 111.5) (fails)</td>
+<td>0.1001 (fails)</td>
+<td>0.567</td>
+<td>0.711</td>
+<td><code>status=OK</code>, unreached 0, bad 0</td>
+<td>not passed</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td>203.6 (bound 68.2) (fails)</td>
+<td>0.0737 (fails)</td>
+<td>0.561</td>
+<td>0.768</td>
+<td><code>status=OK</code>, unreached 0, bad 0</td>
+<td>not passed</td>
+</tr>
+</tbody>
+</table>
+<p>Mean layer-0 degree at each checkpoint (0 is the base build):</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Merge</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1M generated</td>
+<td><code>REBUILD</code></td>
+<td>20.81</td>
+<td>20.81</td>
+<td>20.82</td>
+<td>20.82</td>
+<td>20.81</td>
+<td>20.81</td>
+<td>20.81</td>
+<td>20.81</td>
+<td>20.82</td>
+<td>20.81</td>
+<td>20.80</td>
+</tr>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code></td>
+<td>20.81</td>
+<td>26.82</td>
+<td>26.87</td>
+<td>26.59</td>
+<td>26.43</td>
+<td>26.36</td>
+<td>26.32</td>
+<td>26.31</td>
+<td>26.31</td>
+<td>26.31</td>
+<td>26.31</td>
+</tr>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code>, length-keeping repair</td>
+<td>20.81</td>
+<td>19.44</td>
+<td>18.35</td>
+<td>17.50</td>
+<td>16.81</td>
+<td>16.27</td>
+<td>15.83</td>
+<td>15.49</td>
+<td>15.21</td>
+<td>14.99</td>
+<td>14.81</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>REBUILD</code></td>
+<td>24.72</td>
+<td>24.73</td>
+<td>24.74</td>
+<td>24.74</td>
+<td>24.73</td>
+<td>24.74</td>
+<td>24.71</td>
+<td>24.72</td>
+<td>24.73</td>
+<td>24.72</td>
+<td>24.73</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code></td>
+<td>24.72</td>
+<td>28.64</td>
+<td>28.68</td>
+<td>28.65</td>
+<td>28.63</td>
+<td>28.61</td>
+<td>28.61</td>
+<td>28.60</td>
+<td>28.59</td>
+<td>28.59</td>
+<td>28.59</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code>, length-keeping repair</td>
+<td>24.73</td>
+<td>23.17</td>
+<td>21.94</td>
+<td>20.92</td>
+<td>20.10</td>
+<td>19.46</td>
+<td>18.95</td>
+<td>18.55</td>
+<td>18.22</td>
+<td>17.97</td>
+<td>17.74</td>
+</tr>
+</tbody>
+</table>
+<p>What the repair of the tombstones did on layer 0 over the 10 merges:</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Merge</th>
+<th>Lists rewritten, 10 merges</th>
+<th>Live entries before, per list</th>
+<th>Candidates per list</th>
+<th>Entries kept per list</th>
+<th>Rows the orphan pass linked</th>
+<th>Length before the merge, per list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code></td>
+<td>7,836,259</td>
+<td>23.06</td>
+<td>128.02</td>
+<td>31.86</td>
+<td>1,146</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code>, length-keeping repair</td>
+<td>7,559,641</td>
+<td>16.37</td>
+<td>66.95</td>
+<td>17.49</td>
+<td>2,820</td>
+<td>17.49</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code></td>
+<td>793,611</td>
+<td>24.03</td>
+<td>134.40</td>
+<td>31.98</td>
+<td>1</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code>, length-keeping repair</td>
+<td>783,046</td>
+<td>19.19</td>
+<td>84.98</td>
+<td>20.52</td>
+<td>2</td>
+<td>20.52</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed: the lists the repair rewrote ended at their length from before the merge unless they had fewer candidates, yet the mean degree fell at every merge and stayed below that of <code>REBUILD</code>, and the self searches lost more rows than with either control. The controls repeat S29 (mean degree within 0.0019, merge work within 0.06%). With S29 this ends the repair screens of #283: today's repair raises the degree, and both repairs that hold it down lower it below that of a build and lose more rows.</p>
 
 
 
