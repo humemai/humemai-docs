@@ -1644,6 +1644,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s25-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S25 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2476,6 +2487,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s25-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S25 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2878,6 +2900,13 @@
 <td>Once a tier holds <code>smallLimit</code> rows, a writer of a few rows a minute gets a segment of a few rows about once a minute, and the merges that follow cost more graph work than a tail sealed by size</td>
 <td>The three rules of <a href="#the-size-threshold-screen">the size-threshold screen</a>, with each of the seeds 1, 2, and 3 on both data</td>
 <td>rule 1 held on <code>p2000</code> and <code>a10k</code>: the seal by age makes segments of about 5 rows and many times the graph work, bug <a href="https://github.com/humemai/tiervec/issues/297">#297</a>; rules 2 and 3 found no candidate (<a href="#s26-results">results</a>)</td>
+</tr>
+<tr>
+<td>S25</td>
+<td>An in-place delete after <a href="https://arxiv.org/abs/2502.13826">IP-DiskANN</a> (a preprint): a delete searches for the removed row (list 128), gives each in-neighbour it finds the 3 nearest of the 50 nearest live rows, and adds each live out-neighbour to the lists of its 3 nearest of them; <code>consolidate()</code> then only drops removed entries from layer-0 lists (<code>inPlaceDelete</code>, new, off by default); rank 3 of <a href="../RESEARCH-2026-11-30/">the research page</a>; <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
+<td>New paths at each delete keep the rows that <code>consolidate()</code> cuts off now, at a cost near that of consolidating more often</td>
+<td>The five bars of <a href="#s25-results">the in-place delete</a>, in 12 cells: generated data and the pool of S23, 10,000 and 100,000 rows, seeds 1 to 3</td>
+<td>failed: 1.510 to 2.214 times the write distances of <code>graph-a10</code> in every cell that finished (bound 1.25), and lost rows and filtered recall missed their bars on generated data; 5 cells at 100,000 rows not run (<a href="#s25-results">results</a>); not merged</td>
 </tr>
 </tbody>
 </table>
@@ -10163,6 +10192,72 @@
 </table>
 <p>How to read it: with the seal by age, the tail stays at a few rows and nearly every row of a search is in a graph, so at 10,000 rows a search computes fewer distances (0.56 to 0.81 times those without the seal by age); at 2,000 rows it computes more (1.09 to 1.23 times). The cost is in the writes: a seal every minute or so, and a merge that rewrites the small segments every few seals (about 1,450 rows per merge at 10,000 rows, <a href="https://github.com/humemai/tiervec/blob/main/results/275/analysis.txt">analysis</a>). At 200 rows no default variant built a graph; with <code>smallLimit</code> 100 and the seal by age the graphs computed more distances than the scan. The bug is <a href="https://github.com/humemai/tiervec/issues/297">#297</a>.</p>
 <p>S26 ran on the generated data and on the real pool of S23, as <a href="https://github.com/humemai/tiervec/issues/270#issuecomment-7284245156">the rule of #270</a> asks, and both gave the same verdict. The share of graph edges between clusters at the last checkpoint was 0.0352 to 0.2097 on the generated data at 10,000 rows and 0.2486 to 0.5564 on the pool (<a href="https://github.com/humemai/tiervec/blob/main/results/275/analysis.txt">analysis</a>).</p>
+<h3 id="s25-results">S25 results<a class="headerlink" href="#s25-results" title="Permanent link">&para;</a></h3>
+<p>S25 failed. <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7272589752">The rule</a> was posted before the runs. Bar 3 alone fails it: in every cell that finished, the in-place delete computed 1.510 to 2.214 times the write distances of <code>graph-a10</code> (bound 1.25). On generated data it also missed bars 1 and 2.</p>
+<p>Runs: the smoke <a href="https://github.com/humemai/tiervec/actions/runs/46372427911">46372427911</a>; the first full run <a href="https://github.com/humemai/tiervec/actions/runs/46379551350">46379551350</a> on <code>92ea8a6</code>, whose calibration and 7 jobs at 100,000 rows finished before it was cancelled because it held about 9 of the org's 20 CI job slots; and part 1 of the rest, <a href="https://github.com/humemai/tiervec/actions/runs/46440812026">46440812026</a> on <code>7638f0a</code>, with all cells at 10,000 rows and 2 jobs at 100,000 rows, 4 jobs at a time. The second commit only adds the job that runs named cells and sets the scan-first plan to 0, as the first commit had it before #12 made 0.02 the default; the arm's code is the same. I did not run the other 15 jobs at 100,000 rows (about 40 job-hours), because bar 3 had already failed at that size in both cells whose arm and <code>graph-a10</code> had finished: 2.095 (generated, seed 1) and 1.549 (pool, seed 1). By the rule a cell that did not run is not passed. All tables are in <a href="https://github.com/humemai/tiervec/blob/main/results/161/s25.txt"><code>results/161/s25.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/161/s25.py"><code>results/161/s25.py</code></a> writes from the run folders in <code>results/screen/</code>; the code is in the patches <code>s25-92ea8a6.patch</code> and <code>s25-7638f0a.patch</code> there.</p>
+<table>
+<thead>
+<tr>
+<th>Data, rows</th>
+<th>Cells</th>
+<th>1. Lost share minus <code>rebuild</code>, worst checkpoint (at most +0.002)</th>
+<th>2. Filtered recall minus <code>rebuild</code>, worst checkpoint (at least -0.01)</th>
+<th>3. Write distances times <code>graph-a10</code> (at most 1.25)</th>
+<th>4. Distances per search times <code>rebuild</code>, filtered / unfiltered (at most 1.1)</th>
+<th>5. Against the control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>generated, 10,000</td>
+<td>seeds 1 to 3</td>
+<td>+0.0068 to +0.0077 (fails)</td>
+<td>-0.0292 to -0.0248 (fails)</td>
+<td>2.089 to 2.214 (fails)</td>
+<td>0.853 to 0.901 / 1.005 to 1.009</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>generated, 100,000</td>
+<td>seed 1</td>
+<td>+0.0658 (fails)</td>
+<td>+0.0000</td>
+<td>2.095 (fails)</td>
+<td>1.055 / 0.994</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>pool, 10,000</td>
+<td>seeds 1 to 3</td>
+<td>+0.0000</td>
+<td>-0.0001 to +0.0000</td>
+<td>1.510 to 1.513 (fails)</td>
+<td>1.009 / 1.044 to 1.046</td>
+<td>holds</td>
+</tr>
+<tr>
+<td>pool, 100,000</td>
+<td>seed 1, arm and <code>graph-a10</code> only</td>
+<td>not run</td>
+<td>not run</td>
+<td>1.549 (fails)</td>
+<td>not run</td>
+<td>not run</td>
+</tr>
+</tbody>
+</table>
+<p>The control is <code>graph-a10</code> with <code>consolidate()</code> when deleted rows pass 0.02 of the live ones. The calibration (seed 4, 10,000 rows) picked 0.02 for both data sets, at 0.906 (generated) and 1.073 (pool) times the arm's write distances.</p>
+<p>What was observed:</p>
+<ul>
+<li>The search of the delete found 0.711 to 0.712 (generated, 10,000 rows), 0.436 (generated, 100,000 rows), and 0.819 to 0.820 (pool) of the lists that held the deleted row.</li>
+<li>On generated data at 10,000 rows the worst lost share was 0.0080 to 0.0088 with the in-place delete, 0.0148 to 0.0262 with <code>graph-a10</code>, 0.0101 to 0.0247 with the control, and 0.0036 to 0.0059 with <code>rebuild</code>. The delete lowered lost rows, but not to the level of the rebuild. Unreached rows on layer 0 hardly moved: 6,793 to 8,523 at the worst checkpoint, against 6,836 to 8,523 for <code>graph-a10</code>. At 100,000 generated rows it left 58,780 unreached, against 26,518.</li>
+<li>Bar 5 held in every judged cell, but the control did not hold bars 1 and 2 either, so neither way of spending the distances repaired the generated data. In two cells the control's write distances were outside 0.8 to 1.25 times the arm's: 0.790 (generated, 10,000 rows, seed 3) and 0.648 (generated, 100,000 rows).</li>
+<li>An unfiltered search computed 0.869 to 0.925 times the distances of <code>graph-a10</code> in every judged cell. I did not trace why.</li>
+<li>On the pool every arm held bars 1 and 2, as <code>graph-a10</code> did in S23, so there was nothing there to repair.</li>
+<li>On generated data at 100,000 rows every arm, <code>rebuild</code> included, lost 0.229 of the rows searched for at its worst checkpoint and had a <code>recallChurnMean</code> of 0.712 to 0.732. At that size the generated set is too hard at <code>ef</code> 100 for bars 1 and 2 to tell the arms apart (inferred).</li>
+<li>Check of the port: on generated data at 10,000 rows the runbook SHA-256 of each seed is the one of S22 (<code>fe44f195f0e6</code>, <code>4a95eaa58908</code>, <code>8be6237aa630</code>), and <code>graph-a10</code> had the <code>recallChurnMean</code> of S22 (0.9772, 0.9750, 0.9700).</li>
+</ul>
+<p>Not tested: the paper's <code>alpha</code> 1.2, the paper's removal of the deleted point at once (here it stays a tombstone that walks pass through until <code>consolidate()</code>), DiskANN's own code, and any timing. The arm is not in the library, and no default or public API changed.</p>
 
 
 
