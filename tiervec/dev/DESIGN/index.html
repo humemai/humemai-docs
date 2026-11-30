@@ -1262,6 +1262,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../TIER-POLICY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tier policy (proposal)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../AGENT-MEMORY-BENCHMARK/" class="md-nav__link">
         
   
@@ -2041,7 +2069,7 @@
 <p><code>Kern</code> holds the graph kernels: float dot, squared L2, and the dot of a float query with SQ8 codes (in an image, <code>NKernels.dotF8</code>). Its Vector API versions are in <code>VKern</code>, and its scalar twins are the scalar twins of <code>Kernels</code>. On a JVM <code>VKern</code> sums the lanes in the fixed order of <code>VKernels.hsum</code>, as the flat kernels do, so a graph kernel returns the same bits for the same input in the interpreter, in C1, and in C2, and a segment that is read back is served with the score bits of the graph it was written from (<a href="https://github.com/humemai/tiervec/issues/104">#104</a>). <code>reduceLanes(ADD)</code> was used there before and left the order to the JIT tier. <code>NKernels</code> still uses <code>reduceLanes(ADD)</code>, so on an aarch64 JVM the SQ8 distance that steers the graph walk (<code>NKernels.dotF8N</code>, <code>dotF8x4N</code>) can differ in the last bit between two JIT tiers. The score of a returned hit is not affected: with SQ8 it is recomputed in fp32 by <code>VKern</code>. Only a tie of two walk distances within one ulp can change which candidates a search visits. <code>Kern</code> follows <code>Kernels.VECTOR</code>, and <code>Kernels</code> initializes both holder classes inside its <code>try</code>, so one run never mixes the two modes and a failure to load either holder selects the scalar twins for every index. <code>GraphIndex</code>, <code>SealedGraph</code>, and <code>TieredIndex</code> need no incubator class in that case.</p>
 <p>A scalar result and a vector result of the same float kernel can differ by rounding. <code>KernDiffTest</code> states the tolerance (1e-5 times the sum of the absolute terms) and compares exactly representable data bit for bit; for <code>NKernels</code> it uses 1e-4 times the sum of the absolute terms plus a floor of 1e-6, on lengths around the lane width and at 100, 128, and 770, for every form of every <code>NKernels</code> kernel, so the 128-bit forms of aarch64 are tested on an x86 host too. <code>NoIncubatorTest</code> starts a JVM without the module and builds and searches a tier in it. The graph, segment, and tier tests also run with the scalar twins, in the surefire execution <code>scalar-twin</code>.</p>
 <h2 id="tier-configuration">Tier configuration<a class="headerlink" href="#tier-configuration" title="Permanent link">&para;</a></h2>
-<p><code>TieredIndex.Config</code> is a record. <code>Config.defaults()</code> gives the defaults below, and <code>with...</code> methods return a changed copy. The constructor rejects <code>tailLimit &lt; 1</code>, <code>smallLimit &lt; 0</code>, <code>maxSegments &lt; 1</code>, <code>mergeFan &lt; 2</code>, <code>hardTailFactor &lt; 2</code>, <code>buildThreads &lt; 1</code>, a negative or infinite <code>mergeTriggerRatio</code>, and a <code>BINARY</code> tail quantizer.</p>
+<p><code>TieredIndex.Config</code> is a record. <code>Config.defaults()</code> gives the defaults below, and <code>with...</code> methods return a changed copy. Which algorithm and which codes each tier uses, the candidates for each, and a proposal for keys per tier are in <a href="../TIER-POLICY/">TIER-POLICY.md</a>, which changes nothing here. The constructor rejects <code>tailLimit &lt; 1</code>, <code>smallLimit &lt; 0</code>, <code>maxSegments &lt; 1</code>, <code>mergeFan &lt; 2</code>, <code>hardTailFactor &lt; 2</code>, <code>buildThreads &lt; 1</code>, a negative or infinite <code>mergeTriggerRatio</code>, and a <code>BINARY</code> tail quantizer.</p>
 <table>
 <thead>
 <tr>
