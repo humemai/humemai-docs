@@ -1784,7 +1784,7 @@
 <tbody>
 <tr>
 <td>Every pull request</td>
-<td>The documentation build and the workflow check. The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, and the benchmark smoke, each when the pull request changes a file it reads (below). The Maven Central dry run and the measurement workflows start only when the files they cover change (<code>mapped-rows.yml</code> and <code>poll-cost.yml</code> run on <code>main</code> instead).</td>
+<td>The documentation build and the workflow check. The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, and the benchmark smoke on JDK 21, each when the pull request changes a file it reads (below). The Maven Central dry run and the measurement workflows start only when the files they cover change (<code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> run on <code>main</code> instead).</td>
 </tr>
 <tr>
 <td>A pull request that changes <code>src/smoke</code>, <code>META-INF/native-image</code>, <code>Kern.java</code>, <code>Kernels.java</code>, <code>NKernels.java</code> or <code>native-image.yml</code></td>
@@ -1796,15 +1796,15 @@
 </tr>
 <tr>
 <td>A pull request from a <code>release/</code> branch</td>
-<td>The same with all fast tests, and the fast tests on arm64 Linux and arm64 macOS.</td>
+<td>The same with all fast tests, the benchmark smoke on JDK 25 too, and the fast tests on arm64 Linux and arm64 macOS.</td>
 </tr>
 <tr>
 <td>A pull request with the label <code>ci:slow</code></td>
-<td>The same, the slow tests on JDK 21 and 25 (about 40 minutes each), and the two slow crash tests on Windows x64.</td>
+<td>The same, the benchmark smoke on JDK 25 too (from the next push), the slow tests on JDK 21 and 25 (about 40 minutes each), and the two slow crash tests on Windows x64.</td>
 </tr>
 <tr>
 <td>A push to <code>main</code></td>
-<td>The documentation build and the workflow check. Every job of <code>ci.yml</code> (all fast tests, the arm64 fast tests, the benchmark smoke), unless the push changes only text or the results of past runs. The slow tests when it changes <code>src/main</code>, <code>src/test</code>, <code>pom.xml</code> or <code>slow-tests.yml</code>. All seven native image jobs when it changes <code>src/main</code>, <code>src/smoke</code> or their workflow file. <code>mapped-rows.yml</code> and <code>poll-cost.yml</code> when it changes their harness or their workflow file.</td>
+<td>The documentation build and the workflow check. Every job of <code>ci.yml</code> (all fast tests, the arm64 fast tests, the benchmark smoke on JDK 21 and 25), unless the push changes only text or the results of past runs. The slow tests when it changes <code>src/main</code>, <code>src/test</code>, <code>pom.xml</code> or <code>slow-tests.yml</code>. All seven native image jobs when it changes <code>src/main</code>, <code>src/smoke</code> or their workflow file. <code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> when it changes their harness or their workflow file.</td>
 </tr>
 <tr>
 <td>Every day at 19:17 UTC</td>
