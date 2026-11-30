@@ -1699,6 +1699,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s29-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S29 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2586,6 +2597,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s29-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S29 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3009,6 +3031,13 @@
 <td>The fold removes the segments of up to <code>tailLimit</code> rows that S27 left at 10,000 rows, so a search computes no more distances than today, while the graph work stays a small share of today's</td>
 <td>The four bars of <a href="#the-seal-fold-screen">the seal-fold screen</a>, for each arm in each of 12 cells</td>
 <td>failed, both arms on bar 3 alone: at 10,000 rows on the generated data <code>recallChurnMean</code> minus that of <code>d-a60</code> was -0.0234 to -0.0199 (<code>i-r25-a60</code>) and -0.0266 to -0.0213 (<code>i-r10-a60</code>), while a search computed 0.368 to 0.595 and 0.317 to 0.492 times its distances (<a href="#s28-results">results</a>); not merged</td>
+</tr>
+<tr>
+<td>S29</td>
+<td>The repair of the tombstones of an <code>INSERT</code> merge (<code>repairNode</code> of <code>consolidate()</code>, which only <code>INSERT</code> runs) chooses each list it rewrites with the <code>select</code> rule of an insert, without filling it to 32; a research switch only the benchmark calls (arm <code>tier-insert-prune</code>); <a href="https://github.com/humemai/tiervec/issues/283">#283</a></td>
+<td>Ten rounds of today's repair turn pruned lists into lists of the nearest candidates, so <code>INSERT</code> loses more rows than <code>REBUILD</code> to a self search at <code>ef</code> 10; a repair that prunes closes at least half of that gap</td>
+<td>The five bars of step 2 of <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7282163654">the #283 rule</a>, on 1,000,000 generated rows and 100,000 DBpedia rows (<a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7288873675">the S29 rule</a>)</td>
+<td>failed: bars 1 and 2 were missed on both shapes, as it lost more rows than <code>INSERT</code> with a mean degree of 12.52 and 17.15 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73); bars 3 to 5 held (<a href="#s29-results">results</a>); not merged</td>
 </tr>
 </tbody>
 </table>
@@ -10492,6 +10521,94 @@
 </table>
 <p>What was observed: the fold changes the layout as intended. At 10,000 rows a search meets 2.00 segments with both arms on both data, against 7.16 to 7.35 (generated) and 7.02 to 7.39 (pool) with option A alone and 8.72 to 8.74 and 8.80 to 8.82 today, and computes 0.368 to 0.595 (<code>i-r25-a60</code>) and 0.317 to 0.492 (<code>i-r10-a60</code>) times the distances of <code>d-a60</code>. The rows built per row written stay below those of <code>d-a0</code> at 10,000 rows (0.706 to 0.719 and 0.722 to 0.736 times). The cost is in the graph: on the generated data at 10,000 rows <code>recallChurnMean</code> is 0.9765 to 0.9800 and 0.9734 to 0.9786, against 0.9999 to 1.0000 for <code>d-a60</code> (-0.0234 to -0.0199 and -0.0266 to -0.0213), and the share of graph edges between clusters at the last checkpoint is 0.0014 to 0.0015 and 0.0005 to 0.0008, against 0.2055 to 0.2097 for <code>d-a60</code>, 0.0352 to 0.0367 for <code>d-a0</code>, and 0.0709 to 0.0815 for option A alone. A collection of <code>a10k</code> had 21 (<code>i-r25-a60</code>) and 49 (<code>i-r10-a60</code>) merges into the largest, which <code>mergeMode=INSERT</code> builds from a copy of its graph unless more than <code>deadFraction</code> of it is hidden. On the pool the share stayed at 0.3319 to 0.3329 and 0.3550 to 0.3608, and <code>recallChurnMean</code> moved by -0.0049 to -0.0018 and -0.0052 to -0.0032 against <code>d-a60</code>. Inferred, not measured: many insert merges into one graph leave almost no edges between the clusters of the generated data, so a search misses rows in other clusters; the note on <code>MergeMode</code> already says that the graph of repeated insert merges is not the graph a rebuild makes (<a href="https://github.com/humemai/tiervec/issues/16">#16</a>).</p>
 <p>Check of the port: <code>d-a60</code> and <code>i-a60</code> repeat S27 in every column of <code>results.tsv</code> in all 12 cells, and <code>d-a0</code> in 11; in the twelfth (<code>a10k</code>, generated, seed 3) <code>distancesPerSearch</code> is 5472.9 against 5473.0. The <code>COUNTERS</code> lines differ from S27 only in <code>searchCalls</code> and <code>segmentsSearched</code>, so the segments per search moved slightly between the runs; the seals, merges, and rows are the same. All tables, cell by cell, are in <a href="https://github.com/humemai/tiervec/blob/main/results/297/s28.txt"><code>results/297/s28.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/297/s28.py"><code>results/297/s28.py</code></a> writes.</p>
+<h3 id="s29-results">S29 results<a class="headerlink" href="#s29-results" title="Permanent link">&para;</a></h3>
+<p>S29 failed. <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7288873675">The rule</a> was posted before the runs: <a href="https://github.com/humemai/tiervec/actions/runs/46495528488">46495528488</a> (1,000,000 generated rows) and <a href="https://github.com/humemai/tiervec/actions/runs/46491977591">46491977591</a> (100,000 DBpedia rows) on the research commit <code>b8a6eae</code> (<a href="https://github.com/humemai/tiervec/blob/main/results/screen/s29-b8a6eae.patch">patch</a>), each with <code>tier-rebuild</code>, <code>tier-insert</code>, and <code>tier-insert-prune</code>, one run per arm. All tables and the method are in <a href="https://github.com/humemai/tiervec/blob/main/results/283/README.md#screen-s29-a-repair-that-prunes-like-an-insert">results/283</a>, which <code>results/283/report.py</code> writes. Nothing is timed, and no default or public API changes.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>1. Mean lost, 6 to 10 (at most the bound)</th>
+<th>2. Largest recall drop below <code>INSERT</code> (at most 0.005)</th>
+<th>3. Merge work, times <code>INSERT</code> (at most 1.25)</th>
+<th>4. Distances per search, times <code>INSERT</code> (at most 1.1)</th>
+<th>5. Files</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1M generated</td>
+<td>429.2 (bound 108.8) (fails)</td>
+<td>0.1402 (fails)</td>
+<td>0.483</td>
+<td>0.652</td>
+<td><code>status=OK</code>, unreached 0, bad 0</td>
+<td>not passed</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td>143.8 (bound 73.0) (fails)</td>
+<td>0.0922 (fails)</td>
+<td>0.532</td>
+<td>0.763</td>
+<td><code>status=OK</code>, unreached 0, bad 0</td>
+<td>not passed</td>
+</tr>
+</tbody>
+</table>
+<p>What the repair of the tombstones did on layer 0 over the 10 merges:</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Merge</th>
+<th>Lists rewritten, 10 merges</th>
+<th>Live entries before, per list</th>
+<th>Candidates per list</th>
+<th>Entries kept per list</th>
+<th>Rows the orphan pass linked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code></td>
+<td>7,836,490</td>
+<td>23.06</td>
+<td>128.03</td>
+<td>31.86</td>
+<td>1,149</td>
+</tr>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code>, pruning repair</td>
+<td>7,256,362</td>
+<td>13.90</td>
+<td>48.59</td>
+<td>12.78</td>
+<td>1,504</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code></td>
+<td>793,597</td>
+<td>24.03</td>
+<td>134.41</td>
+<td>31.98</td>
+<td>2</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code>, pruning repair</td>
+<td>775,811</td>
+<td>17.89</td>
+<td>74.74</td>
+<td>17.93</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed: each <code>INSERT</code> merge rewrites the layer-0 lists of 0.784 and 0.794 of the live rows and fills them to about 32, which measures what step 1 of #283 inferred. The pruning repair keeps 12.78 and 17.93 entries per list, the mean degree falls below that of <code>REBUILD</code>, and the self searches lose more rows than with either control. The controls repeat step 1 of #283 (mean degree within 0.0046, merge work within 0.03%).</p>
 
 
 
