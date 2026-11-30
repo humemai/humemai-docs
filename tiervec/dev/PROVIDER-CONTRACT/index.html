@@ -1991,7 +1991,7 @@
 <td><code>awaitReady(deadline)</code></td>
 <td>Calls it before the first search of a cold index, and from its own warm-up hook.</td>
 <td>Builds from the record source on the host executor under a host permit, never on the caller's query thread unless the caller asks for that.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/9">#9</a>, <a href="https://github.com/humemai/tiervec/issues/13">#13</a>)</td>
+<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
 </tr>
 <tr>
 <td><code>rebuildFrom(records, epoch, snapshot position)</code></td>
@@ -2003,7 +2003,7 @@
 <td><code>flush()</code></td>
 <td>Calls it where the host flushes its own indexes.</td>
 <td>Writes the manifest and any dirty state, returns when durable, idempotent.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/9">#9</a>)</td>
+<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
 </tr>
 <tr>
 <td><code>close()</code></td>
@@ -2015,13 +2015,13 @@
 <td><code>drop()</code> and <code>clear()</code></td>
 <td>Calls <code>drop</code> when the index is deleted and <code>clear</code> when its data is truncated.</td>
 <td>Removes every file it wrote and all in-memory state, idempotent.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/9">#9</a>)</td>
+<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
 </tr>
 <tr>
 <td><code>verify()</code></td>
 <td>Calls it from the host's own integrity check.</td>
 <td>Returns a list of problems and never throws for a damaged file.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/9">#9</a>, <a href="https://github.com/humemai/tiervec/issues/17">#17</a>)</td>
+<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
 </tr>
 <tr>
 <td><code>onRenumber(newEpoch)</code></td>

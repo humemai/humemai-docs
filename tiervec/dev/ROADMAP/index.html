@@ -1763,12 +1763,11 @@
 <h2 id="now">Now<a class="headerlink" href="#now" title="Permanent link">&para;</a></h2>
 <p>Being worked on now: an open pull request or a run in progress.</p>
 <ul>
-<li><a href="https://github.com/humemai/tiervec/issues/12">#12</a>: Allowed-id filters: measure the selectivity range and add fast paths (milestone: 0.2.0 scale and host contract)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/71">#71</a>: Rust implementation: pilot, scope and a shared file format as the contract</li>
 <li><a href="https://github.com/humemai/tiervec/issues/161">#161</a>: Graphs that live through deletes: measure alpha and repair low-degree nodes before graph reuse becomes a default (milestone: agent-memory workload)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/169">#169</a>: Measure what the fixed lane-sum order (#105) costs in speed, before the next release (milestone: 0.2.0 scale and host contract)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/247">#247</a>: Two tiers that checkpoint into one directory can fail every later checkpoint, or publish a manifest that names the other tier's file (milestone: 0.2.0 scale and host contract)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/249">#249</a>: Benchmark: compare tiervec's merges with JVector's compactor under deletes (milestone: agent-memory workload)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/285">#285</a>: CI: pull request checks run past 15 minutes on 9 of the last 20 heads</li>
 </ul>
 <h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
 <p>After the Now items.</p>
@@ -1776,18 +1775,19 @@
 <li><a href="https://github.com/humemai/tiervec/issues/4">#4</a>: Choose the default merge policy: one large segment plus a small recent one (milestone: 0.2.0 scale and host contract)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/60">#60</a>: Scale target: one shared agent memory for a team (1M to 10M vectors, many concurrent writers and readers, crash safe) (milestone: 0.3.0 scale and research)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/159">#159</a>: Benchmark: replay an agent-memory runbook and score recall, freshness, latency, write cost, memory, and restart under churn (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/160">#160</a>: Benchmark baselines under churn: a live-graph arm, a JVector update arm, and a Lucene arm (milestone: agent-memory workload)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/162">#162</a>: Filtered search: try a filter-aware walk before falling back to a scan (milestone: agent-memory workload)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/164">#164</a>: Memory per vector: SQ8 codes on the heap with mapped fp32 vectors, then a decision on 1-bit codes with rerank (milestone: agent-memory workload)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/181">#181</a>: Use smaller graph chunks: at 20 rows the live graph holds about 16 times more bytes per row than it needs (milestone: agent-memory workload)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/226">#226</a>: Unloading an idle tier takes about 26 ms, and an unchanged checkpoint costs as much (milestone: agent-memory workload)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/263">#263</a>: Workload: the size of an agent's memory is an assumption; find sizes from real deployments (milestone: agent-memory workload)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/270">#270</a>: Screens: the generated data has clusters that share almost no graph edges, unlike real embeddings; run every screen on a real-data pool as well</li>
+<li><a href="https://github.com/humemai/tiervec/issues/275">#275</a>: Design: which algorithm and which vector codes each tier uses, with configurable defaults</li>
+<li><a href="https://github.com/humemai/tiervec/issues/283">#283</a>: INSERT merges: rows a self search at ef 10 misses grow with the merges, while REBUILD stays flat</li>
 </ul>
 <h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>
 <p>Tracked, not scheduled. <a href="https://github.com/humemai/tiervec/issues/19">#19</a> keeps a checklist of items that wait until the host contract holds; each becomes its own issue when it is promoted.</p>
 <ul>
 <li><a href="https://github.com/humemai/tiervec/issues/19">#19</a>: Later: work that waits until the host contract holds</li>
-<li><a href="https://github.com/humemai/tiervec/issues/66">#66</a>: Software page on humem.ai (milestone: paper evidence)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/67">#67</a>: Evidence page: how the tiervec measurements are published (milestone: paper evidence)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/69">#69</a>: JOSS submission: a short software paper, not before 2027-05-08 (milestone: JOSS submission (not before 2027-05-08))</li>
 <li><a href="https://github.com/humemai/tiervec/issues/72">#72</a>: Quantization: screen SQ8 on the graph tier at 100k and 1M, JVM and native image (milestone: 0.3.0 scale and research)</li>
@@ -1799,8 +1799,9 @@
 <li><a href="https://github.com/humemai/tiervec/issues/97">#97</a>: Rotate the Central user token before 2027-11 (milestone: integration and upkeep)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/117">#117</a>: Re-run the native INT8 against FP32 comparison on the merge of jvector 709 and on the first release that has it</li>
 <li><a href="https://github.com/humemai/tiervec/issues/121">#121</a>: Head-to-head: tiervec graph tier against jvector (FP32 and INT8) at 100k, 1M and 10M (milestone: paper evidence)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/202">#202</a>: Research page on humem.ai (milestone: paper evidence)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/254">#254</a>: Format: name the lock call, because a Rust process can take the directory lock while Java holds it</li>
+<li><a href="https://github.com/humemai/tiervec/issues/280">#280</a>: Rust port: default scan_below to 0.02 after a short timed check, for parity with Java</li>
+<li><a href="https://github.com/humemai/tiervec/issues/290">#290</a>: Host contract: awaitReady, flush, drop and clear, and verify are planned, but their issues are closed (milestone: integration and upkeep)</li>
 </ul>
 <h2 id="milestones">Milestones<a class="headerlink" href="#milestones" title="Permanent link">&para;</a></h2>
 <p>The issues are grouped in milestones: two releases, <code>0.2.0 scale and host contract</code> and <code>0.3.0 scale and research</code>, each tagged when its issues are done, and the themes <code>agent-memory workload</code>, <code>paper evidence</code>, <code>paper</code>, <code>JOSS submission</code>, and <code>integration and upkeep</code> (<a href="https://github.com/humemai/tiervec/milestones">list</a>). No milestone has a due date that this project set for itself. The dates that come from outside are the JOSS submission, not before 2027-05-08 because JOSS asks for six months of public history (<a href="https://github.com/humemai/tiervec/issues/69">#69</a>), with the arXiv preprint of the systems paper at the same time (<a href="https://github.com/humemai/tiervec/issues/79">#79</a>), and the Central token, which expires around 2027-11 (<a href="https://github.com/humemai/tiervec/issues/97">#97</a>).</p>
