@@ -1369,6 +1369,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-seal-fold-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The seal-fold screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1671,6 +1682,17 @@
     <span class="md-ellipsis">
       
         S27 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s28-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S28 results
       
     </span>
   </a>
@@ -2234,6 +2256,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-seal-fold-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The seal-fold screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2536,6 +2569,17 @@
     <span class="md-ellipsis">
       
         S27 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s28-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S28 results
       
     </span>
   </a>
@@ -2959,6 +3003,13 @@
 <td>The four bars of <a href="#the-seal-insert-screen">the seal-insert screen</a>, in each of 12 cells</td>
 <td>failed: bars 1, 3, and 4 held in all 12 cells and bar 2 in the 6 cells of <code>p2000</code>; on <code>a10k</code> a search computed 1.165 to 1.423 times the distances of <code>d-a60</code> (bound 1.05) with every seed on both data. Rows built per row written fell to 0.024 to 0.026 times those of <code>d-a60</code> at 10,000 rows (<a href="#s27-results">results</a>); not merged</td>
 </tr>
+<tr>
+<td>S28</td>
+<td>Option A of <a href="https://github.com/humemai/tiervec/issues/297">#297</a> with a fold of the segments it fills into the largest: <code>ageSeal=insert</code> with <code>mergeTriggerRatio</code> 0.25 or 0.10 and <code>mergeMode=INSERT</code> (<code>i-r25-a60</code>, <code>i-r10-a60</code>), existing keys on top of the research commit of S27</td>
+<td>The fold removes the segments of up to <code>tailLimit</code> rows that S27 left at 10,000 rows, so a search computes no more distances than today, while the graph work stays a small share of today's</td>
+<td>The four bars of <a href="#the-seal-fold-screen">the seal-fold screen</a>, for each arm in each of 12 cells</td>
+<td>failed, both arms on bar 3 alone: at 10,000 rows on the generated data <code>recallChurnMean</code> minus that of <code>d-a60</code> was -0.0234 to -0.0199 (<code>i-r25-a60</code>) and -0.0266 to -0.0213 (<code>i-r10-a60</code>), while a search computed 0.368 to 0.595 and 0.317 to 0.492 times its distances (<a href="#s28-results">results</a>); not merged</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3353,6 +3404,14 @@
 <li>No failing violation and no search with fewer than <code>k</code> ids.</li>
 </ol>
 <p>Reported, deciding nothing: the segments per search, the rows per seal by age, the rows of the graphs that option A copied per row written (a copy is not a built row, as with the insert merge), the merges, the share of graph edges between clusters at the last checkpoint, <code>exact</code>, <code>d-a0</code>, and the fast-writer pair. The cost of writing a replaced segment to disk is not measured.</p>
+<h2 id="the-seal-fold-screen">The seal-fold screen<a class="headerlink" href="#the-seal-fold-screen" title="Permanent link">&para;</a></h2>
+<p>Screen S28, option A of <a href="https://github.com/humemai/tiervec/issues/297">#297</a> together with a merge that folds the full segments into the largest, for the gap that <a href="#s27-results">S27</a> left at 10,000 rows. <a href="https://github.com/humemai/tiervec/issues/297#issuecomment-7288395280">The rule</a> was posted on 2026-12-01, before the run. It times nothing, and changes no default and no public API: the arms are settings of existing keys on top of the research commit of S27, and the commit is not merged.</p>
+<ul>
+<li>The fold: <code>mergeTriggerRatio</code> X merges all segments into one when the live rows of the others exceed X times those of the largest, and <code>mergeMode=INSERT</code> builds that merge from a copy of the graph of the largest, into which the rows of the others are inserted. <code>MergeMode.INSERT</code> alone folds nothing: it acts only on a merge that takes the largest segment, and the count rule takes the smallest. With <code>REBUILD</code> a fold rebuilds about (1 + X) / X rows per row it adds, which bar 1 leaves no room for, so it was not run.</li>
+<li>Workload, clock, shapes, seeds, and data: those of <a href="#the-seal-insert-screen">the seal-insert screen</a>, in one dispatch with both data, at most 4 jobs at once.</li>
+<li>Variants (<code>src/bench/seal-fold.variants</code> of the research commit): <code>d-a60</code>, the control; <code>d-a0</code>; <code>i-a60</code> (option A), reported and the check of the port; <code>i-r25-a60</code> and <code>i-r10-a60</code> (option A with <code>mergeTriggerRatio</code> 0.25 or 0.10 and <code>mergeMode=INSERT</code>), judged. At 10,000 rows, 0.25 folds when the other segments pass about 2,000 live rows, and 0.10 when they pass about 900 (the ratio of the merge study of <a href="https://github.com/humemai/tiervec/issues/4">#4</a>).</li>
+</ul>
+<p>The bars are the four of <a href="#the-seal-insert-screen">the seal-insert screen</a>, for each judged arm on its own, in each of the 12 cells; a cell that does not run counts as not passed. Reported, deciding nothing: the segments per search, the merges and the merges into the largest (<code>bigMerges</code>), the rows that option A copied per row written (the rows that a fold copies are not counted), and the share of graph edges between clusters at the last checkpoint.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
@@ -10360,6 +10419,79 @@
 </tbody>
 </table>
 <p>What was observed: option A takes the same seals by age as <code>d-a60</code> (about 5 rows each) and puts nearly all of them into the newest segment, so a collection merges 8 to 52 times instead of 491 to 2,794 times, and the graph work per written row is that of a tier without the seal by age. At 2,000 rows a search then meets about 2 segments instead of about 8 and computes fewer distances. At 10,000 rows it meets 7.0 to 7.4 segments instead of 8.7 to 8.8, and computes more distances than <code>d-a60</code>, though fewer than <code>d-a0</code>. Inferred, not measured: today's merges fold the segments into a few large ones and leave several segments of a few rows, each of which costs a search only a few distances, while option A leaves several segments of up to <code>tailLimit</code> rows that each get a full beam. Each seal by age of option A copies the graph of the newest segment, 194 to 253 rows per written row; a copy is not a built row, and its time is not measured. The fast writer (<code>fast-i-a60</code> against <code>fast-a60</code>, not judged) built 0.353 to 0.647 times the rows and computed 0.296 to 1.034 times the distances, with <code>recallChurnMean</code> from 0.0008 below to 0.0004 above. All tables, cell by cell, are in <a href="https://github.com/humemai/tiervec/blob/main/results/297/analysis.txt"><code>results/297/analysis.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/297/report.py"><code>results/297/report.py</code></a> writes.</p>
+<h3 id="s28-results">S28 results<a class="headerlink" href="#s28-results" title="Permanent link">&para;</a></h3>
+<p>The <a href="#the-seal-fold-screen">seal-fold screen</a>, run <a href="https://github.com/humemai/tiervec/actions/runs/46488369045">46488369045</a> on both data, on the research commit <code>d24d2b9</code> (<a href="https://github.com/humemai/tiervec/blob/main/results/screen/s28-d24d2b9.patch">patch</a>), files in <a href="https://github.com/humemai/tiervec/blob/main/results/297/README.md">results/297</a>. Both arms failed, on bar 3 alone. Bars 1, 2, and 4 held in all 12 cells for both, and bar 3 held on <code>p2000</code>; it was missed by <code>i-r25-a60</code> in the 3 cells of <code>a10k</code> on the generated data, and by <code>i-r10-a60</code> in those 3 and on <code>a10k</code> on the pool with seed 1. Nothing is timed, and no default or public API changes.</p>
+<table>
+<thead>
+<tr>
+<th>shape</th>
+<th>variant</th>
+<th>rows built, times <code>d-a60</code> (bar 1: at most 0.25)</th>
+<th>times <code>d-a0</code> (at most 2)</th>
+<th>distances per search, times <code>d-a60</code> (bar 2: at most 1.05)</th>
+<th><code>recallChurnMean</code> minus <code>d-a60</code> (bar 3: at least -0.005)</th>
+<th>cells that hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p2000</code></td>
+<td><code>i-a60</code></td>
+<td>0.100 to 0.104</td>
+<td>1.390 to 1.416</td>
+<td>0.472 to 0.821</td>
+<td>-0.0003 to -0.0001</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>i-a60</code></td>
+<td>0.024 to 0.026</td>
+<td>0.936 to 0.978</td>
+<td>1.165 to 1.423</td>
+<td>-0.0013 to 0.0003</td>
+<td>0 of 6 (bar 2)</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>i-r25-a60</code></td>
+<td>0.072 to 0.078</td>
+<td>1.010 to 1.077</td>
+<td>0.265 to 0.641</td>
+<td>-0.0010 to -0.0003</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>i-r25-a60</code></td>
+<td>0.018 to 0.019</td>
+<td>0.706 to 0.719</td>
+<td>0.368 to 0.595</td>
+<td>-0.0234 to -0.0018</td>
+<td>3 of 6 (bar 3)</td>
+</tr>
+<tr>
+<td><code>p2000</code></td>
+<td><code>i-r10-a60</code></td>
+<td>0.068 to 0.072</td>
+<td>0.952 to 1.005</td>
+<td>0.223 to 0.573</td>
+<td>-0.0010 to -0.0005</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>a10k</code></td>
+<td><code>i-r10-a60</code></td>
+<td>0.019</td>
+<td>0.722 to 0.736</td>
+<td>0.317 to 0.492</td>
+<td>-0.0266 to -0.0032</td>
+<td>2 of 6 (bar 3)</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed: the fold changes the layout as intended. At 10,000 rows a search meets 2.00 segments with both arms on both data, against 7.16 to 7.35 (generated) and 7.02 to 7.39 (pool) with option A alone and 8.72 to 8.74 and 8.80 to 8.82 today, and computes 0.368 to 0.595 (<code>i-r25-a60</code>) and 0.317 to 0.492 (<code>i-r10-a60</code>) times the distances of <code>d-a60</code>. The rows built per row written stay below those of <code>d-a0</code> at 10,000 rows (0.706 to 0.719 and 0.722 to 0.736 times). The cost is in the graph: on the generated data at 10,000 rows <code>recallChurnMean</code> is 0.9765 to 0.9800 and 0.9734 to 0.9786, against 0.9999 to 1.0000 for <code>d-a60</code> (-0.0234 to -0.0199 and -0.0266 to -0.0213), and the share of graph edges between clusters at the last checkpoint is 0.0014 to 0.0015 and 0.0005 to 0.0008, against 0.2055 to 0.2097 for <code>d-a60</code>, 0.0352 to 0.0367 for <code>d-a0</code>, and 0.0709 to 0.0815 for option A alone. A collection of <code>a10k</code> had 21 (<code>i-r25-a60</code>) and 49 (<code>i-r10-a60</code>) merges into the largest, which <code>mergeMode=INSERT</code> builds from a copy of its graph unless more than <code>deadFraction</code> of it is hidden. On the pool the share stayed at 0.3319 to 0.3329 and 0.3550 to 0.3608, and <code>recallChurnMean</code> moved by -0.0049 to -0.0018 and -0.0052 to -0.0032 against <code>d-a60</code>. Inferred, not measured: many insert merges into one graph leave almost no edges between the clusters of the generated data, so a search misses rows in other clusters; the note on <code>MergeMode</code> already says that the graph of repeated insert merges is not the graph a rebuild makes (<a href="https://github.com/humemai/tiervec/issues/16">#16</a>).</p>
+<p>Check of the port: <code>d-a60</code> and <code>i-a60</code> repeat S27 in every column of <code>results.tsv</code> in all 12 cells, and <code>d-a0</code> in 11; in the twelfth (<code>a10k</code>, generated, seed 3) <code>distancesPerSearch</code> is 5472.9 against 5473.0. The <code>COUNTERS</code> lines differ from S27 only in <code>searchCalls</code> and <code>segmentsSearched</code>, so the segments per search moved slightly between the runs; the seals, merges, and rows are the same. All tables, cell by cell, are in <a href="https://github.com/humemai/tiervec/blob/main/results/297/s28.txt"><code>results/297/s28.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/297/s28.py"><code>results/297/s28.py</code></a> writes.</p>
 
 
 
