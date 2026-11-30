@@ -2309,6 +2309,11 @@
 <td><a href="https://github.com/humemai/tiervec/issues/249">#249</a></td>
 </tr>
 <tr>
+<td>The same, real embeddings at 100,000 rows and generated rows at 1,000,000, <code>ef</code> 10</td>
+<td><code>INSERT</code> 2.00 to 79.34 times less work than the compactor and holds recall where the compactor drifts at 1M, but more rows lost by self search, growing with the merges (<a href="https://github.com/humemai/tiervec/issues/283">#283</a>)</td>
+<td><a href="https://github.com/humemai/tiervec/blob/main/results/249/README.md#second-run-real-data-ef-10-1m-rows">results/249</a></td>
+</tr>
+<tr>
 <td>One large plus one small segment</td>
 <td>p50 0.47 and 0.35 of the default at recall 0.95, but the writer waited in every run</td>
 <td><a href="https://github.com/humemai/tiervec/issues/4">#4</a></td>
@@ -2901,7 +2906,7 @@
 <td>Compactor comparison, second run</td>
 <td><code>mergeMode</code>, <a href="https://github.com/humemai/tiervec/issues/78">#78</a></td>
 <td>Screen</td>
-<td>Registered (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>)</td>
+<td>Ran (<a href="https://github.com/humemai/tiervec/blob/main/results/249/README.md#second-run-real-data-ef-10-1m-rows">results/249</a>)</td>
 </tr>
 <tr>
 <td>6</td>
@@ -2945,7 +2950,7 @@
 <li><strong>Tail kernel.</strong> p50 and recall@10 of the tail scan in fp32 and in SQ8 with rescore factors 2, 5, and 10, at 500, 2,000, and 8,000 rows (the default limits), on DBpedia at 768 and 1536 dimensions and on generated data. One timed JVM per cell as in the #12 studies. This is the whole index for a collection below <code>smallLimit</code>, so it matters most if #263 confirms small memories.</li>
 <li><strong>Size thresholds.</strong> The runbook shapes <code>p200</code>, <code>p2000</code>, and <code>a10k</code> with <code>smallLimit</code> 250, 1,000, and 4,000, <code>tailLimit</code> 500, 2,000, and 8,000, and <code>tailAgeMs</code> 60,000 and 0, plus a slow write rate at which seals by age happen. Columns: distances per search, rows built per written row, segments, bytes held, and recall under churn. It shows where graphs pay in work, not in time.</li>
 <li><strong>S24.</strong> Already registered: <code>INSERT</code>, the live graph, and <code>alpha</code> 1.2 over the long churn on the real pool, at 10,000, 30,000, and 100,000 rows. The S23 comment estimated about 4.5 hours of CI for the insert merge alone on 9 cells.</li>
-<li><strong>#249, second run.</strong> Already registered: real embeddings at <code>ef</code> 10, and 1,000,000 generated rows.</li>
+<li><strong>#249, second run.</strong> Ran: real embeddings at <code>ef</code> 10, and 1,000,000 generated rows. <code>INSERT</code> was cheaper than the compactor in every cell and held recall where the compactor drifted, and it showed a weakness of its own, rows lost by self search growing with the merges (#283).</li>
 <li><strong>Exact scan against one graph.</strong> Timed p50 at matched recall@10 of 0.95 and 0.99 between the exact scan and one sealed graph from 1,000 to 20,000 rows at 384, 768, and 1536 dimensions, with the graph build cost per written row from rank 3 added at the churn rates of the runbook. Counts do not decide this: a scan reads vectors in order and a walk does not (<a href="https://github.com/humemai/tiervec/issues/12">#12</a>).</li>
 <li><strong>Segment codes.</strong> The timed measurement that #164 asks for (float32 and SQ8, each with <code>HEAP</code> and <code>MAPPED</code>, at 100,000 and 1,000,000 rows of 768 and 1536 dimensions, heap and resident bytes per row, p50 at matched recall), with the 1-bit kernel prototyped in the benchmark if option B is chosen.</li>
 <li><strong>In-place deletion.</strong> The IP-DiskANN variant and its control at the same distance spend, as <a href="../RESEARCH-2026-11-30/#next-experiments">rank 3 of the research</a> describes. On real data S23 found nothing to repair in the live graph, so this runs only if S24 finds a loss there.</li>
