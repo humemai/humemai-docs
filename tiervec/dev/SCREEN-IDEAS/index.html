@@ -1069,6 +1069,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-outside-slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The outside slot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1387,6 +1398,17 @@
     <span class="md-ellipsis">
       
         S20 and S21 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s22-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S22 results
       
     </span>
   </a>
@@ -1813,6 +1835,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-outside-slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The outside slot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-filter-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2131,6 +2164,17 @@
     <span class="md-ellipsis">
       
         S20 and S21 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s22-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S22 results
       
     </span>
   </a>
@@ -2511,6 +2555,13 @@
 <td>As S20</td>
 <td>passed with every seed on <code>dbpedia768</code> and <code>dbpedia1536</code> at 100,000 rows: 0.26 to 0.29 times the bytes per row of <code>sq8</code>, 0.19 to 0.95 times its fp32 rows at recall 0.95 and 0.99; no time measured (run <a href="https://github.com/humemai/tiervec/actions/runs/46319515881">46319515881</a>; <a href="#s20-and-s21-results">results</a>)</td>
 </tr>
+<tr>
+<td>S22</td>
+<td>One more layer-0 entry per row, beside the 32: the nearest of 8 live rows drawn at random, taken at an insert and at a repair of <code>consolidate()</code>, and kept without the pruning rule while its target lives (<code>outsideDraws</code>, new, off by default); first proposed as S19 in <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7258365123">a comment</a>; <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
+<td>The long churn cuts rows off by whole clusters, and random entries keep links between clusters, so no row is lost and filtered searches across clusters keep the recall of the rebuild</td>
+<td>The four bars of <a href="#the-outside-slot">the outside slot</a>, with each of the seeds 1, 2, and 3</td>
+<td>failed: bars 1 to 3 held with every seed (no unreached row at any checkpoint), and bar 4 was missed: 1.186 to 1.222 times the distances per filtered search of <code>graph-a10</code>, bound 1.1 (<a href="#s22-results">results</a>); not merged</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -2578,6 +2629,22 @@
 <li>Reported without a bar: <code>distancesPerSearch</code>, <code>distancesPerRowWritten</code>, the out-degrees (mean, 10th percentile, share below <code>M</code>), the share of edges between clusters, and the numbers of rows repaired and entries added.</li>
 <li>No default and no public API changes on this screen. An arm that passes goes to the study on a real embedding set that <a href="https://github.com/humemai/tiervec/issues/161">#161</a> asks for, with latency and build time, under rules written before that run.</li>
 </ul>
+<h3 id="the-outside-slot">The outside slot<a class="headerlink" href="#the-outside-slot" title="Permanent link">&para;</a></h3>
+<p>The screen of S22, first <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7258365123">proposed as S19</a>; the number S19 went to another screen before this one ran. <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7264050996">The rule</a> was posted on 2026-11-30, after a rerun of <a href="#s18-results">S18</a> on <code>main</code> and before the code of the switch had been compiled or run. It changes the proposal in one point: since <a href="https://github.com/humemai/tiervec/pull/221">#221</a> a search that finds fewer than <code>k</code> rows scans, and a scan is exact, so an arm could pass the recall half of the S18 rule by scanning more; bar 4 limits that.</p>
+<ul>
+<li>The slot: when a row is inserted, it draws 8 distinct live rows uniformly at random, and the nearest of them that its list does not hold takes one layer-0 entry beyond the 32. Pruning, reverse links, and forced links never remove that entry. The refill of <code>consolidate()</code> keeps it while its target is live, and draws again only when the target is deleted or the entry is missing. The drawn rows compete for this entry only, and it gets no reverse link.</li>
+<li>The switch is <code>GraphIndex.outsideDraws</code>, package-private and off by default, set by the arm setting <code>outside=</code>, on a research branch only.</li>
+<li>Data: the <a href="#the-long-churn">long churn</a>, seeds 1, 2, and 3, with the filtered searches of <a href="#s18-results">S18</a>, counted by the copy of the library that counts distances.</li>
+<li>Arms: <code>graph-a10-out</code> (8 draws, judged), <code>rebuild</code> (without the slot) and <code>graph-a10</code> (controls), and <code>graph-a10-out1</code> (1 draw, reported only).</li>
+</ul>
+<p><code>graph-a10-out</code> passes when all four hold with every seed:</p>
+<ol>
+<li>At every checkpoint its filtered recall@10 is at least that of <code>rebuild</code> minus 0.01, and no search returns fewer than 10 hits while 10 or more allowed rows are live.</li>
+<li>The bar of <a href="#s6-results">S6</a>: <code>recallChurnMean</code> at least that of <code>rebuild</code> minus 0.005, <code>recallFinal</code> at least that of <code>rebuild</code> minus 0.01, <code>unreached</code> in <code>graph.tsv</code> at most 10 at every checkpoint, and no failing violation.</li>
+<li><code>distancesPerRowWritten</code> at most 1.25 times that of <code>graph-a10</code>.</li>
+<li>Distance computations per filtered search, over all 16 checkpoints, at most 1.1 times those of <code>graph-a10</code>.</li>
+</ol>
+<p>A pass sends the idea to a confirmation on larger and real data under rules written before that run. No default and no public API changes.</p>
 <h3 id="the-filter-screen">The filter screen<a class="headerlink" href="#the-filter-screen" title="Permanent link">&para;</a></h3>
 <p>The screen of S7 and S8. It replays no runbook: the program <code>FilterScreen</code> (in <code>src/bench/java</code>) builds one graph and searches it with filters. <code>gh workflow run screen.yml --ref &lt;branch&gt; -f program=filtered-walk</code> runs it once for each of the seeds 1, 2, and 3. The cells, the arms, and the bars were written on 2026-11-28, before the program or any run of it existed.</p>
 <p><strong>Data and graph.</strong> 100,000 rows of 768 dimensions, cosine, drawn as the screen draws them (8 clusters, noise of length 0.8 in every dimension), except that each row takes one of all 8 clusters at random (the load of a runbook fills half of them). A query is a new row of a random cluster. No row is deleted. One <code>GraphIndex</code> with the default parameters (<code>M</code> 16, <code>efConstruction</code> 200, <code>alpha</code> 1.0, fp32) is built on one thread and sealed, so it is a <code>SealedGraph</code>, what a tier searches as a segment. All arms search that one graph with <code>k</code> 10 and <code>ef</code> 100, and the same 500 queries are used in every cell.</p>
@@ -8671,6 +8738,149 @@
 <li>The bytes of <code>rabitq</code> include a dense rotation matrix of 2.4 MB or 9.4 MB shared by 100,000 rows. They do not include the id maps and the tail of a tier.</li>
 <li>Not measured: time, resident memory, a SIMD kernel for the codes, a query reduced to a few bits as fast kernels do, any other embedding set (1-bit codes are known to be weak on the 128 dimensions of <a href="https://github.com/humemai/tiervec/issues/73">#73</a>), a shift to another model or domain (the parts here are clusters of one set), updates, deletes, filters, and a tier of several segments.</li>
 </ul>
+<h3 id="s22-results">S22 results<a class="headerlink" href="#s22-results" title="Permanent link">&para;</a></h3>
+<p>S22 failed. <code>graph-a10-out</code> held bars 1, 2, and 3 with every seed and missed bar 4: a filtered search computed 1.186 to 1.222 times the distances of <code>graph-a10</code>, above the bound of 1.1. <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7264050996">The rule</a> was posted before the runs and is unchanged. The code is not in the library.</p>
+<p>The filtered queries ran as <a href="https://github.com/humemai/tiervec/actions/runs/46322903539">46322903539</a> on commit <a href="https://github.com/humemai/tiervec/commit/43958f08bf06189cec957f0bd4124cf444e6e913"><code>43958f0</code></a>, and the long churn as <a href="https://github.com/humemai/tiervec/actions/runs/46320426251">46320426251</a>, <a href="https://github.com/humemai/tiervec/actions/runs/46320429151">46320429151</a>, <a href="https://github.com/humemai/tiervec/actions/runs/46320432031">46320432031</a> (seeds 1, 2, and 3) on <a href="https://github.com/humemai/tiervec/commit/8320a1a03048367ee984f2b2c521c3be83ed0752"><code>8320a1a</code></a>. The two commits differ in one file, the smoke check. The first filtered run, <a href="https://github.com/humemai/tiervec/actions/runs/46320423442">46320423442</a> on <code>8320a1a</code>, stopped in that check before the screen started: it asked for an extra entry on nearly every row also with 1 draw, where the rule gives none to a row whose drawn row is already a neighbor (<a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7264402936">note</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Bar</th>
+<th><code>graph-a10-out</code>, seeds 1 / 2 / 3</th>
+<th>Bound</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Lowest filtered recall@10 difference to <code>rebuild</code> at any checkpoint</td>
+<td>+0.0078 / +0.0094 / +0.0064</td>
+<td>at least -0.01</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>1. Searches with fewer than 10 hits</td>
+<td>0 / 0 / 0</td>
+<td>0</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2. <code>recallChurnMean</code> minus that of <code>rebuild</code></td>
+<td>-0.0010 / -0.0027 / -0.0040</td>
+<td>at least -0.005</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2. <code>recallFinal</code> minus that of <code>rebuild</code></td>
+<td>+0.0000 / +0.0020 / -0.0040</td>
+<td>at least -0.01</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2. Most unreached rows at any checkpoint</td>
+<td>0 / 0 / 0</td>
+<td>at most 10</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>3. Distances per row written, times <code>graph-a10</code></td>
+<td>0.864 / 0.898 / 0.933</td>
+<td>at most 1.25</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>4. Distances per filtered search, times <code>graph-a10</code></td>
+<td>1.222 / 1.186 / 1.218</td>
+<td>at most 1.1</td>
+<td><strong>no</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Over seeds 1 to 3</th>
+<th><code>graph-a10</code></th>
+<th><code>graph-a10-out</code> (judged)</th>
+<th><code>graph-a10-out1</code> (reported)</th>
+<th><code>rebuild</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filtered recall@10</td>
+<td>0.9506 to 0.9527</td>
+<td>0.9700 to 0.9721</td>
+<td>0.9778 to 0.9793</td>
+<td>0.9582 to 0.9596</td>
+</tr>
+<tr>
+<td>Share of filtered searches that end in a scan</td>
+<td>0.760 to 0.777</td>
+<td>0.801 to 0.816</td>
+<td>0.873 to 0.885</td>
+<td>0.700 to 0.716</td>
+</tr>
+<tr>
+<td>Distances per filtered search</td>
+<td>4,797 to 4,962</td>
+<td>5,859 to 5,901</td>
+<td>6,084 to 6,113</td>
+<td>5,503 to 5,552</td>
+</tr>
+<tr>
+<td><code>recallChurnMean</code></td>
+<td>0.9700 to 0.9772</td>
+<td>0.9753 to 0.9789</td>
+<td>0.9752 to 0.9777</td>
+<td>0.9793 to 0.9800</td>
+</tr>
+<tr>
+<td>Distances per unfiltered search</td>
+<td>1,212 to 1,217</td>
+<td>1,281 to 1,287</td>
+<td>1,333 to 1,341</td>
+<td>1,110 to 1,116</td>
+</tr>
+<tr>
+<td>Distances per row written</td>
+<td>6,544 to 7,094</td>
+<td>6,106 to 6,143</td>
+<td>6,245 to 6,283</td>
+<td>2,411 to 2,427*</td>
+</tr>
+<tr>
+<td>Bytes held per row</td>
+<td>4,065 to 4,066</td>
+<td>4,078 to 4,079</td>
+<td>4,078 to 4,079</td>
+<td>3,374 to 3,375</td>
+</tr>
+<tr>
+<td>Most unreached rows at any checkpoint</td>
+<td>6,836 to 8,523</td>
+<td>0</td>
+<td>0</td>
+<td>0 to 2</td>
+</tr>
+<tr>
+<td>Share of edges between clusters, checkpoint 15</td>
+<td>0.0001 to 0.0008</td>
+<td>0.0178 to 0.0188</td>
+<td>0.0408 to 0.0414</td>
+<td>0.0142 to 0.0153</td>
+</tr>
+</tbody>
+</table>
+<p>* <code>rebuild</code> builds a graph at each checkpoint only, so its write figure is not that of a live graph.</p>
+<p>What was observed:</p>
+<ul>
+<li>No row of <code>graph-a10-out</code> was unreached at any checkpoint with any seed; <code>graph-a10</code> had 6,836 to 8,523 unreached rows at its worst checkpoint.</li>
+<li>More of its filtered searches ended in a scan than with <code>graph-a10</code> (0.801 to 0.816 against 0.760 to 0.777). A scan is exact, so part of its recall can come from that; I did not separate it from what the walks gained, and I did not trace why more walks end in a scan.</li>
+<li>Against <code>rebuild</code> instead of <code>graph-a10</code>, its filtered searches computed 1.060 to 1.065 times the distances. The posted bar is against <code>graph-a10</code>, and it stays.</li>
+<li>With 1 draw (reported only), filtered recall and the scan share were higher still, and so were the distances per filtered search.</li>
+</ul>
+<p>Before the screen, <a href="#s18-results">S18</a> ran again on <code>main</code> at <code>6c1fa22</code> with its program on commit <a href="https://github.com/humemai/tiervec/commit/a72bf23d950a2f7a517f57fce8abca93453c33ae"><code>a72bf23</code></a>, run <a href="https://github.com/humemai/tiervec/actions/runs/46319046959">46319046959</a>. It failed as on the fix of <a href="https://github.com/humemai/tiervec/issues/220">#220</a>: the worst checkpoint of <code>graph-a10</code> was 0.0194 to 0.0275 below <code>rebuild</code>. With the switch off, <code>graph-a10</code> and <code>rebuild</code> of the S22 run match that rerun in 5,206 of 5,208 lines, and their long churn recall means and final recalls equal those of <a href="#s6-results">S6</a> with every seed. The 2 lines that differ are of seed 1, which ran on runners with different vector widths.</p>
+<p>The data is generated, the runs are on shared x86-64 GitHub runners with JDK 25, and nothing is timed. The programs and the switch are in <a href="https://github.com/humemai/tiervec/blob/main/results/screen/s18-a72bf23.patch"><code>s18-a72bf23.patch</code></a>, <a href="https://github.com/humemai/tiervec/blob/main/results/screen/s22-8320a1a.patch"><code>s22-8320a1a.patch</code></a>, and <a href="https://github.com/humemai/tiervec/blob/main/results/screen/s22-43958f0.patch"><code>s22-43958f0.patch</code></a>. All tables and checkpoints are in <a href="https://github.com/humemai/tiervec/blob/main/results/161/s22.txt"><code>results/161/s22.txt</code></a>, which <a href="https://github.com/humemai/tiervec/blob/main/results/161/s22.py"><code>results/161/s22.py</code></a> writes from the folders of the runs.</p>
 
 
 
