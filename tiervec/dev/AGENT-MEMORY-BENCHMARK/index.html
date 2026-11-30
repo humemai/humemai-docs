@@ -965,6 +965,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The runbook">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#filtered-searches-and-restarts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filtered searches and restarts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules-for-a-timed-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules for a timed run
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1467,6 +1495,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The runbook">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#filtered-searches-and-restarts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filtered searches and restarts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules-for-a-timed-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules for a timed run
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1704,9 +1760,9 @@
 <td>Writes during searches, other libraries</td>
 </tr>
 <tr>
-<td><code>AgentMemory</code>, the first step of <a href="https://github.com/humemai/tiervec/issues/159">#159</a>: <a href="#the-runbook">the runbook</a> replayed into the exact, tier, live graph, JVector, and Lucene arms (<a href="#how-the-program-replays-a-runbook">how</a>)</td>
-<td>Creates, updates, deletes, reuses, batches, searches, and checkpoints from a seed; violation counts; recall at every checkpoint; distance computations; rows built per row written; memory per row; the <a href="#the-screen">screen</a>, started by hand</td>
-<td>Restarts, filtered searches, many collections as its own study, real embeddings, every timing</td>
+<td><code>AgentMemory</code> (<a href="https://github.com/humemai/tiervec/issues/159">#159</a>): <a href="#the-runbook">the runbook</a> replayed into the exact, tier, live graph, JVector, and Lucene arms (<a href="#how-the-program-replays-a-runbook">how</a>)</td>
+<td>Creates, updates, deletes, reuses, batches, searches, checkpoints, <a href="#filtered-searches-and-restarts">filtered searches and restarts</a> from a seed; violation counts; recall at every checkpoint; distance computations; rows built per row written; memory per row; the <a href="#the-screen">screen</a>, started by hand</td>
+<td>The skewed many-collection mix and many collections as their own study, real embeddings, every <a href="#rules-for-a-timed-run">timing</a></td>
 </tr>
 </tbody>
 </table>
@@ -1817,23 +1873,147 @@
 <li>A collection starts with a load of its rows and a checkpoint. Then it runs in rounds. A round retires a tenth of the rows (at least 4): 30 percent expire (the oldest), 30 percent are rows of one cluster that are deleted, 30 percent are updated, and the rest are deleted and added again later under the same id (<code>reuse</code>). New rows replace the deleted ones.</li>
 <li>New and replaced vectors come from the cluster that grows in that round, so the distribution moves. The rounds end when as many row versions have been retired as the chosen turnover asks for.</li>
 <li>Part of the writes arrive in batches of 1 to 50, and no id appears twice in one batch. Searches are placed between the writes at a chosen number per written row, with the queries of the table above.</li>
-<li>A checkpoint carries the queries that recall is scored on. In this first version nothing is persisted at a checkpoint: restarts are a later step.</li>
+<li>A checkpoint carries the queries that recall is scored on. It persists nothing: that is the operation <code>PERSIST</code>.</li>
 </ul>
 <p><code>--clusters</code> sets the clusters of a collection; by default there is one per 20 rows, at least 4 and at most 16. For every shape the program says how hard the queries of the checkpoints are, from the live rows alone and before any arm runs: the local intrinsic dimension (the maximum likelihood estimate from the 100 nearest rows, or all rows but one in a smaller collection) and the relative contrast (the mean distance to the live rows over the distance to the 10th nearest). Both use the Euclidean distance between unit vectors. The line is <code>DATA</code> in <code>result.txt</code>.</p>
+<h3 id="filtered-searches-and-restarts">Filtered searches and restarts<a class="headerlink" href="#filtered-searches-and-restarts" title="Permanent link">&para;</a></h3>
+<p>Three options add operations to a runbook. All are 0 by default; the file then has format 2 and is byte for byte what it was before these operations. With any of them it has format 3, whose header holds the three values. None of them draws a random number, so one seed gives the same rows, writes, searches, and queries with or without them.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--filtered F</code></td>
+<td><code>F</code> filtered searches per search. Each reuses the query of the search before it and takes the 12 filter cells (3 kinds times 4 shares) in turn</td>
+</tr>
+<tr>
+<td><code>--filter-queries N</code></td>
+<td>At every checkpoint, the first <code>N</code> queries are also scored under all 12 cells</td>
+</tr>
+<tr>
+<td><code>--restarts N</code></td>
+<td><code>N</code> restarts, spread over the rounds: a clean restart, then a kill, and so on in turn. At most one per round</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>In the file</th>
+<th>What the replay does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FILTERED</code></td>
+<td>query, kind of rows, share, salt</td>
+<td>Searches with a <code>SizedIdFilter</code> over the allowed ids</td>
+</tr>
+<tr>
+<td><code>PERSIST</code></td>
+<td>nothing</td>
+<td>An arm that persists writes its state</td>
+</tr>
+<tr>
+<td><code>RESTART</code></td>
+<td>nothing</td>
+<td>Persists, stops, and opens again</td>
+</tr>
+<tr>
+<td><code>KILL</code></td>
+<td>nothing</td>
+<td>Stops without writing, opens what was persisted last, and applies the writes since then again, as a host would from its log. Its <code>PERSIST</code> stands one round before it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The allowed set</strong> is a function of the filter, the query, and the live rows, so it is the same for every arm. It has <code>max(1, round(share * live))</code> rows; the shares are 0.5, 0.1, 0.01, and 0.001, and <code>meanAllowed</code> in the results says how many rows that was. <code>random</code> takes the rows with the smallest hash of salt and id. <code>near</code> takes whole clusters, the one of the query first and then outward by the cosine of the cluster centres, and <code>far</code> the other way round; the cluster that the share cuts gives its rows with the smallest hashes. The cluster of a row or a query is the nearest centre of the generated data. The filter says how many ids it allows, so an arm may scan a small set exactly.</p>
+<p><strong>Scoring of filtered searches.</strong> Recall of a filtered query of a checkpoint is measured against the exact top 10 over the allowed live rows, with <code>min(10, allowed)</code> places, per cell. Every filtered search, of the runbook or of a checkpoint, is checked: a deleted id and an old score count as in any search; a live id outside the filter (<code>notAllowed</code>) fails every arm; fewer than <code>min(10, allowed)</code> ids (<code>filterShortfall</code>) fails an arm that promises <code>k</code> ids under a filter (exact, tier, live graph, and rebuild, because the library scans when a walk ends short) and is counted for the others.</p>
+<p><strong>Scoring of restarts.</strong> The queries of the last checkpoint are scored right before the stop and right after the open (<code>recallBefore</code>, <code>recallAfter</code>). Then every id that the collection has ever held is probed, 50 at a time: a live one has to be found with its current vector, and a deleted one must not come back. Counted per restart: the writes that the host applied again (<code>writesReplayed</code>), the rows it loaded (<code>rowsReloaded</code>), the rows put into a graph, and, in a build that counts them, the distance computations from the open until the arm could answer. This work is not part of the rows built or distances per written row.</p>
+<p><strong>What an arm persists.</strong> The exact arm writes <code>FlatIndex.serialize</code> and reads it with <code>load</code>. The tier writes <code>checkpoint</code> into a directory and opens it with <code>open</code>. The other arms persist nothing here (<code>persists=false</code>): at a restart or a kill they are closed, opened empty, and loaded from the live rows in the order of their ids. A new arm needs no code for either operation; one that can persist overrides <code>persists</code>, <code>persist</code>, and <code>reopen</code> of <code>MemoryArm</code>.</p>
+<p><strong>What this does not test.</strong> The replay is one process. A kill closes the index without a checkpoint, which writes nothing; it does not cut a write in the middle and does not lose the page cache. Torn files are the subject of the library's own crash tests.</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>java -Xmx2g --add-modules jdk.incubator.vector -cp target/bench/classes ai.humem.tiervec.AgentMemory \
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  --mix write --filtered 0.25 --filter-queries 5 --restarts 2 --variants 'exact exact; tier tier' --out target/agent-memory/ops
+</code></pre></div>
+<p>The results are <code>filtered.tsv</code> (one row per shape, variant, and cell) and <code>restart.tsv</code> (one row per shape, variant, and restart), with the same lines in <code>result.txt</code> (<code>FILTERED</code>, <code>RESTART</code>, and <code>OPERATIONS</code>).</p>
+<h2 id="rules-for-a-timed-run">Rules for a timed run<a class="headerlink" href="#rules-for-a-timed-run" title="Permanent link">&para;</a></h2>
+<p>No timed run of this benchmark exists, and the program times nothing. A timed study writes its claim, arms, shapes, rates, number of runs, and bounds on its issue before its first run (<a href="../ROADMAP/#how-to-read-measurements">ROADMAP.md</a>), and follows these rules.</p>
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correctness first</td>
+<td>The same runbook (same SHA-256) passes the untimed replay in every arm of the study. A timed run does no exact scoring and no probes on the threads that it measures</td>
+</tr>
+<tr>
+<td>Process</td>
+<td>One arm and one shape per fresh JVM, with the same JDK, heap limit, and cores. The order of the arms changes between repetitions. An A/A pair of one arm is part of the study</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>One timed job at a time on an idle host. The run records CPU, kernel, JDK, frequency settings, and any throttling, and a throttled run is discarded</td>
+</tr>
+<tr>
+<td>Warm-up</td>
+<td>The load and a fixed first part of the rounds, named in the rules, are not measured</td>
+</tr>
+<tr>
+<td>Offered rate</td>
+<td>Writes and searches start on a fixed schedule that does not wait for earlier ones. All arms of a comparison get the same rates and thread counts</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>From the scheduled start to the return, so waiting counts. For a write, to the point where a search sees it, refreshes included. p50, p99, the maximum, and the number of operations</td>
+</tr>
+<tr>
+<td>Sustained write rate</td>
+<td>The highest offered rate of a fixed ladder at which the backlog does not grow over the measured window and no write is refused. The window and the ladder are in the rules</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>Process CPU time over the measured window, collector and background threads included, per 1,000 operations</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>Heap after a full collection, resident bytes (<code>VmRSS</code>, and the peak <code>VmHWM</code>), and mapped bytes, each over live rows, and each named with its counter</td>
+</tr>
+<tr>
+<td>Restart</td>
+<td>From the start of a new process to the first answer that passes the checks of a restart, with the time to open and the time to apply the log apart. After a clean stop, and after <code>SIGKILL</code> with unpersisted writes. The state of the page cache is stated</td>
+</tr>
+<tr>
+<td>Filtered searches</td>
+<td>Latency per cell, next to its recall and its shortfall</td>
+</tr>
+<tr>
+<td>Comparison</td>
+<td>Latencies of two arms are compared only at matched recall. At least five runs for a claim of 1.3x or more, more for a smaller one</td>
+</tr>
+</tbody>
+</table>
 <h2 id="ground-truth">Ground truth<a class="headerlink" href="#ground-truth" title="Permanent link">&para;</a></h2>
 <p>At every checkpoint of the runbook the program computes the exact top 10 over the rows that are live at that point, with their current vectors, using its own scalar distance and none of the arm's kernels. The ground truth has its own test with known answers that include deletes and replacements. A score that differs from the exact one by more than 0.0001 counts as the score of another vector. The streaming track had to correct its published recall after the competition: the declared winner went from 0.985 to 0.0921 in the corrected table.</p>
 <h2 id="how-the-program-replays-a-runbook">How the program replays a runbook<a class="headerlink" href="#how-the-program-replays-a-runbook" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mkdir -p target/bench/classes
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>javac -d target/bench/classes --add-modules jdk.incubator.vector $(find src/main/java src/bench/java -name '*.java')
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>java -Xmx2g --add-modules jdk.incubator.vector -cp target/bench/classes ai.humem.tiervec.AgentMemory \
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  --shapes smoke,p20 --variants 'exact exact; tier tier; graph-a12 graph graph.alpha=1.2' --mix read --out target/agent-memory/out
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir -p target/bench/classes
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>javac -d target/bench/classes --add-modules jdk.incubator.vector $(find src/main/java src/bench/java -name '*.java')
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>java -Xmx2g --add-modules jdk.incubator.vector -cp target/bench/classes ai.humem.tiervec.AgentMemory \
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  --shapes smoke,p20 --variants 'exact exact; tier tier; graph-a12 graph graph.alpha=1.2' --mix read --out target/agent-memory/out
 </code></pre></div>
 <p>The arms <code>jvector</code> and <code>lucene</code> need the jars of the profile <code>bench</code> of the pom. Fetch them, compile <code>src/bench/jvector</code> and <code>src/bench/lucene</code> with the rest, and put them on the class path:</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mvn -B -ntp -Pbench dependency:copy-dependencies -DoutputDirectory=target/bench/lib -DincludeScope=runtime
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>javac -d target/bench/classes --add-modules jdk.incubator.vector -cp 'target/bench/lib/*' \
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  $(find src/main/java src/bench/java src/bench/jvector src/bench/lucene -name '*.java')
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>java -Xmx2g --add-modules jdk.incubator.vector -Djvector.vectorization_provider=panama -cp 'target/bench/classes:target/bench/lib/*' \
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  ai.humem.tiervec.AgentMemory --variants 'exact exact; jvector jvector; lucene lucene' --out target/agent-memory/out
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mvn -B -ntp -Pbench dependency:copy-dependencies -DoutputDirectory=target/bench/lib -DincludeScope=runtime
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>javac -d target/bench/classes --add-modules jdk.incubator.vector -cp 'target/bench/lib/*' \
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  $(find src/main/java src/bench/java src/bench/jvector src/bench/lucene -name '*.java')
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>java -Xmx2g --add-modules jdk.incubator.vector -Djvector.vectorization_provider=panama -cp 'target/bench/classes:target/bench/lib/*' \
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  ai.humem.tiervec.AgentMemory --variants 'exact exact; jvector jvector; lucene lucene' --out target/agent-memory/out
 </code></pre></div>
 <p>The program writes one runbook per shape into <code>--out</code>, reads it back, replays it into each variant, and writes there <code>result.txt</code> (one line per fact), <code>results.tsv</code> (one row per shape and variant), <code>curve.tsv</code> (recall at every checkpoint), <code>graph.tsv</code> (<a href="#the-shape-of-the-graphs">the shape of the graphs</a> at every checkpoint), and <code>summary.md</code>. A variant is <code>name arm key=value ...</code>. The arm <code>tier</code> takes every key of <code>TieredIndex.Config</code> (see <code>Config.toMap</code>) except <code>buildThreads</code>, <code>tailAgeMs</code>, and <code>mergeRatePerSec</code>, and the key <code>reopen</code> (<code>false</code> by default: with <code>true</code> the arm writes the tier with <code>checkpoint</code>, closes it, and opens it again before the searches of each checkpoint, which <code>vectorStorage=MAPPED</code> needs, because it acts on the segments that <code>open</code> reads); the arm <code>graph</code> takes <code>graph.M</code>, <code>graph.efConstruction</code>, <code>graph.efSearch</code>, <code>graph.alpha</code>, <code>graph.sq8</code>, and <code>consolidateAt</code> (default 0.2: <code>consolidate()</code> runs when the deleted nodes are more than that share of the live ones); the arm <code>rebuild</code> takes the <code>graph.</code> keys; the arm <code>exact</code> takes none; the arm <code>jvector</code> takes <code>degree</code> (32, on the base layer), <code>upperDegree</code> (16, above it), <code>efConstruction</code> (200), <code>efSearch</code> (100), <code>alpha</code> (1.2), <code>neighborOverflow</code> (1.2), and <code>removeAt</code> (0.2). Its degrees and beam widths are those of the graphs of the tier, and <code>alpha</code> and the overflow are those of JVector's tuning page; the arm <code>lucene</code> takes <code>maxConn</code> (16), <code>beamWidth</code> (200), <code>efSearch</code> (100), and <code>quant</code> (<code>none</code>, or <code>int8</code>). For an arm that reports them, <code>result.txt</code> also has an <code>ABOUT</code> line (the library, its SIMD provider, and the settings) and a <code>COUNTERS</code> line (counts of the arm's own work, summed over the collections). The shapes are <code>smoke</code> (3,000 rows), <code>p20</code>, <code>p200</code>, and <code>p2000</code> (50, 20, and 5 collections of that many rows), and <code>a10k</code> and <code>a100k</code>. <code>--turnover</code> sets how many row versions are retired per live row (3 by default), and <code>--checkpoints</code> how many checkpoints follow the load (10 by default).</p>
 <p>The arm <code>rebuild</code> is the control of a graph that lives through changes (<a href="https://github.com/humemai/tiervec/issues/161">#161</a>): at every checkpoint it builds a new graph from the live rows, in the order of their last write, and answers the checkpoint from it. Between the checkpoints its searches are exact, so it says nothing about searches under writes, and its distances per written row hold the rebuilds of the checkpoints.</p>
@@ -1875,8 +2055,8 @@
 <h2 id="the-screen">The screen<a class="headerlink" href="#the-screen" title="Permanent link">&para;</a></h2>
 <p>The screen is the quick round for one idea: small shapes, many named variants over the same runbooks, and only measures that do not depend on timing. The ideas, with the bar each one has to pass, are in <a href="../SCREEN-IDEAS/">SCREEN-IDEAS.md</a>. Its results pick what is worth a confirmation run at larger sizes; they change no default by themselves.</p>
 <p>Start it by hand on any branch that has it. The result files are the artifact <code>screen-results</code> of the run, and the summary table is on the run page. GitHub deletes an artifact after 90 days, so the files of every cited run are kept in <a href="https://github.com/humemai/tiervec/blob/main/results/screen/README.md">results/screen/</a>.</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gh workflow run screen.yml --ref &lt;branch&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>gh workflow run screen.yml --ref &lt;branch&gt; -f shapes=p20,a10k -f variants='tier tier; mine tier tailLimit=500' -f seed=2
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>gh workflow run screen.yml --ref &lt;branch&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>gh workflow run screen.yml --ref &lt;branch&gt; -f shapes=p20,a10k -f variants='tier tier; mine tier tailLimit=500' -f seed=2
 </code></pre></div>
 <p><code>--preset screen</code> runs <code>p20</code>, <code>p200</code>, <code>p2000</code>, and <code>a10k</code> (add <code>a100k</code> with <code>--shapes</code>), 768 dimensions with <code>--latent</code> 768 and <code>--clusters</code> 8 (<a href="../SCREEN-IDEAS/#the-data-of-the-screen">how that data was chosen</a>), the write-heavy mix, and the variants of <code>src/bench/agent-memory-screen.variants</code>. It reports violations, recall at every checkpoint and its mean over the checkpoints after the load (<code>recallChurnMean</code>), distance computations per search and per written row, rows built per row written, and memory per row.</p>
 <ul>
