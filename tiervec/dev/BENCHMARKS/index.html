@@ -3026,7 +3026,7 @@
 <li><strong>Very small collections are a trade-off.</strong> At 10,000 x 20, one tier per collection used 4.5 times the heap of the shared tier.</li>
 <li><strong>An empty tier holds about 115 KiB of heap</strong> (<a href="https://github.com/humemai/tiervec/issues/227">#227</a>).</li>
 <li><strong>Reopening an idle tier is cheap.</strong> A cold open plus the first search took 1.2 to 6.6 ms at p50 (16.2 ms at the worst p99) for 20 to 2,000 rows, in 3 runs of 200 tiers per size.</li>
-<li><strong>Unloading cost more.</strong> <code>checkpoint</code> took 26.1 to 26.6 ms at p50, with or without a change since the last one, and <code>close</code> 0.024 to 0.027 ms (<a href="https://github.com/humemai/tiervec/issues/226">#226</a>).</li>
+<li><strong>Unloading cost more.</strong> <code>checkpoint</code> took 26.1 to 26.6 ms at p50, with or without a change since the last one, and <code>close</code> 0.024 to 0.027 ms (<a href="https://github.com/humemai/tiervec/issues/226">#226</a>). Since that study, a <code>checkpoint</code> with nothing to record writes no new generation (<a href="../SEGMENT-FORMAT/#a-checkpoint-with-nothing-to-record">SEGMENT-FORMAT.md</a>), so these figures no longer describe an unchanged tier; the study did not measure the new path. A checkpoint after a change works as it did.</li>
 <li><strong>Use a <code>HostEnv</code>.</strong> Without one every tier starts its own thread (1,000 threads for 1,000 tiers).</li>
 <li><strong>Raise the file limit.</strong> A tier that was opened from a directory, or checkpointed into one, keeps the lock file of that directory open until <code>close</code> (see the Javadoc of <code>checkpoint</code> and <code>open</code>). A host with 10,000 such tiers needs a limit above that.</li>
 </ul>
