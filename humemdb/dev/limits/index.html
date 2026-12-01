@@ -974,7 +974,7 @@
 <h2 id="mapping">Mapping<a class="headerlink" href="#mapping" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A table without a primary key or a unique constraint is not mapped.</li>
-<li>From Python, a declared mapping holds node tables only, and it replaces the inferred one.</li>
+<li>A declared mapping replaces the inferred one. It is not checked against the database, and neither is the uniqueness of a <a href="../mapping/#declared-relationships">declared relationship key</a>.</li>
 <li>The mapping is not stored in the file.</li>
 <li>A search index covers one node table with a single integer key.</li>
 </ul>
