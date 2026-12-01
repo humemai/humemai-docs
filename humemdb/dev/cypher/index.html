@@ -1241,6 +1241,10 @@
 <td>refused</td>
 </tr>
 <tr>
+<td><code>datetime()</code> and <code>timestamp()</code> with no argument, as a value of <code>CREATE</code>, <code>MERGE</code>, and <code>SET</code>: the statement reads the clock once, so every row gets the same value. <code>datetime()</code> goes into a column declared <code>datetime</code> in the stored form, <code>timestamp()</code> (milliseconds since 1970) into an integer column</td>
+<td>refused (<code>read.temporal</code>) anywhere else (in a <code>WHERE</code> or a <code>RETURN</code>, with an argument, and <code>date()</code>, <code>localdatetime()</code>, <code>datetime.realtime()</code>), and in a column of another type, with the fix: declare the column</td>
+</tr>
+<tr>
 <td>The key is given, or the table generates it (<code>INTEGER PRIMARY KEY</code> or a default)</td>
 <td>refused</td>
 </tr>
@@ -1259,7 +1263,7 @@
 </tbody>
 </table>
 <p>A table's own triggers run, and the notices name them: what they do to other rows is not part of the statement. In Rust, <code>Rows::counters</code> counts the nodes created and the properties set.</p>
-<p>Not built yet: <code>datetime()</code> and <code>timestamp()</code>, writing after another write and <code>WITH</code>, and reading or changing what the same statement creates.</p>
+<p>Not built yet: writing after another write and <code>WITH</code>, and reading or changing what the same statement creates.</p>
 <h2 id="creating-relationships">Creating relationships<a class="headerlink" href="#creating-relationships" title="Permanent link">&para;</a></h2>
 <p>A <code>CREATE</code> pattern may hold relationships, each with one type and a direction, between nodes that the reading clauses bind and nodes that the statement creates. The type and the tables of the two nodes pick one relationship of the mapping. A relationship of an edge table is a new row. A relationship over a foreign key fills the column of the row at its start; where that row is a new node, the column goes into the node's insert, so a <code>NOT NULL</code> column works.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
