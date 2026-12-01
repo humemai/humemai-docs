@@ -2162,7 +2162,7 @@
 <li><strong>The strongest candidate change is in the codes of sealed segments.</strong> Rotated 1-bit codes with an exact rescore held 0.26 to 0.29 times the bytes per row of SQ8 and, at matched recall, read 0.99 to 1.27 times its fp32 rows (<a href="../SCREEN-IDEAS/#s20-and-s21-results">S20 and S21</a>, untimed). They need only a centroid per segment, which a seal or merge can set, so churn cannot make them stale between merges <em>(inference)</em>. Two engines changed their default to codes without trained codebooks: Weaviate (8-bit rotational quantization, 1.33) and Elasticsearch (BBQ at 384 dimensions or more, 9.1).</li>
 <li><strong>Not to build for this workload:</strong> product quantization and its variants (trained codebooks, <a href="https://github.com/humemai/tiervec/issues/74">#74</a> stands), partition indexes (SPANN, SPFresh, ScaNN aim at sizes far above one memory), disk-resident graph layouts (DiskANN, Starling), GPU graphs (CAGRA, a <a href="../ROADMAP/#non-goals">non-goal</a>), and LVQ or LeanVec (closed source, Intel hardware only).</li>
 <li><strong>A per-tier configuration can stay backward compatible.</strong> New keys default to today's behaviour, so <code>Config.fromMap</code> of every stored map gives today's index, and a key that changes segment data enters the fingerprint text only when it is not at its default.</li>
-<li><strong>The cheapest open default is already measured:</strong> <code>filterScanBelow</code> 0.02 passed its timed rule in 243 of 243 cells (<a href="https://github.com/humemai/tiervec/issues/12">#12</a>), and <a href="https://github.com/humemai/tiervec/pull/272">#272</a> waits for the decision. If an agent memory holds at most about 1,000 rows (<a href="https://github.com/humemai/tiervec/issues/263">#263</a>), only the tail kernel and the size thresholds matter, and those have never been swept.</li>
+<li><strong>The cheapest open default is already measured:</strong> <code>filterScanBelow</code> 0.02 passed its timed rule in 243 of 243 cells (<a href="https://github.com/humemai/tiervec/issues/12">#12</a>) and is the default since <a href="https://github.com/humemai/tiervec/pull/272">#272</a>, with walk first since <a href="https://github.com/humemai/tiervec/issues/298">#298</a>. If an agent memory holds at most about 1,000 rows (<a href="https://github.com/humemai/tiervec/issues/263">#263</a>), only the tail kernel and the size thresholds matter, and those have never been swept.</li>
 </ul>
 <h2 id="comparison">Comparison<a class="headerlink" href="#comparison" title="Permanent link">&para;</a></h2>
 <table>
@@ -2330,7 +2330,7 @@
 <p><code>open</code> reads a checkpointed tier. With <code>vectorStorage</code> <code>HEAP</code> (default) the fp32 vectors are copied into the heap, and with <code>MAPPED</code> they stay in the mapped segment file, while the graph, the ids, and the SQ8 codes stay heap arrays (<a href="../SEGMENT-FORMAT/#mapped-vectors">SEGMENT-FORMAT.md</a>). A segment that a running tier seals or merges keeps its vectors on the heap until the next <code>open</code>.</p>
 <p>Evidence: a walk of fp32 vectors took 0.92 to 1.40 times as long on mapped rows (<a href="../BENCHMARKS/#the-cost-of-a-row-copy">BENCHMARKS.md</a>). At 100,000 rows of 768 dimensions, mapped vectors without codes held 266 to 271 bytes per live row and with SQ8 codes 1,178 to 1,184 (<a href="../SCREEN-IDEAS/#s14-results">S14</a>). A cold open plus the first search of an idle tier took 1.2 to 6.6 ms at p50 for 20 to 2,000 rows, and a <code>checkpoint</code> 26.1 to 26.6 ms, measured before an unchanged checkpoint stopped writing (<a href="../BENCHMARKS/#many-small-collections">BENCHMARKS.md</a>, <a href="https://github.com/humemai/tiervec/issues/226">#226</a>). Neither setting is recommended yet: resident memory and time are unmeasured (<a href="../SEGMENT-FORMAT/#sq8-codes-with-mapped-vectors-not-a-recommended-setting-yet">SEGMENT-FORMAT.md</a>).</p>
 <h3 id="filtered-search">Filtered search<a class="headerlink" href="#filtered-search" title="Permanent link">&para;</a></h3>
-<p>The tails are always scanned exactly. In a segment, a <code>SizedIdFilter</code> that allows at most <code>ef</code> ids is scanned exactly; a sampled share at or below <code>filterScanBelow</code> (default 0.02 since <a href="https://github.com/humemai/tiervec/pull/272">#272</a>; 0 is off) is scanned exactly; otherwise the walk runs with a budget of <code>max(50 * ef, rows / 20)</code> visits, and a walk that its budget stops is replaced by an exact scan (<a href="../DESIGN/#graph-index">DESIGN.md</a>). A segment with hidden rows takes this path even without a filter.</p>
+<p>The tails are always scanned exactly. In a segment, a <code>SizedIdFilter</code> that allows at most <code>ef</code> ids is scanned exactly; otherwise the walk runs with a budget of <code>max(50 * ef, rows / 20)</code> visits, and a walk that its budget stops is replaced by an exact scan (<a href="../DESIGN/#graph-index">DESIGN.md</a>). With <code>filterScanBelow</code> above 0 (default 0.02 since <a href="https://github.com/humemai/tiervec/pull/272">#272</a>; 0 is off), a walk that has asked the filter more than 5 times <code>ef</code> and has not ended takes a sample of 256 rows, and a sampled share at or below the threshold is scanned exactly (walk first, since <a href="https://github.com/humemai/tiervec/issues/298">#298</a>). A segment with hidden rows takes this path even without a filter.</p>
 <table>
 <thead>
 <tr>
@@ -2354,6 +2354,11 @@
 <td><code>filterScanBelow</code> 0.02 against 0, timed</td>
 <td>Passed in 243 of 243 cells: none slower, none more than 0.001 lower in recall</td>
 <td><a href="https://github.com/humemai/tiervec/issues/12">#12</a></td>
+</tr>
+<tr>
+<td><code>filterScanBelow</code> 0.02 with walk first against 0, timed, both ports</td>
+<td>Passed in 60 of 60 cells per port, also with filters that allow exactly the rows nearest the query: none slower, none more than 0.001 lower in recall</td>
+<td><a href="https://github.com/humemai/tiervec/issues/298">#298</a>, <a href="https://github.com/humemai/tiervec/blob/main/results/298w/README.md">results/298w</a></td>
 </tr>
 <tr>
 <td>ACORN-1 and NaviX walks</td>
@@ -2851,7 +2856,7 @@
 <tr>
 <td><code>filter.scanBelow</code> (new key for the method)</td>
 <td>Filtered</td>
-<td>0, the method's default today</td>
+<td>0.02 with walk first, the method's default today</td>
 <td>No, search time</td>
 <td>1</td>
 </tr>
@@ -2862,7 +2867,7 @@
 <li><code>seal.graphMinRows</code>: a seal of fewer rows would write a flat segment (codes optional, no graph), which the next merge folds in. It needs a segment kind that the format does not have ("Formats for the flat tail" is listed as left out in <a href="../SEGMENT-FORMAT/#what-the-first-cut-leaves-out">SEGMENT-FORMAT.md</a>), so it is the largest change here.</li>
 <li><code>graph.bits</code> and <code>graph.rescore</code>: the scope that <a href="https://github.com/humemai/tiervec/issues/164">#164</a> recommends as option B, a centroid per segment set at seal and merge, the rescore of all <code>ef</code> results first and the error bound (<code>BOUND</code>) later. <code>graph.sq8=true</code> together with <code>graph.bits</code> above 0 would be refused: one code per segment.</li>
 <li><code>MAPPED_WRITTEN</code>: also map the segments that a running tier writes, after the checkpoint that writes them, which item 2 of <a href="../SEGMENT-FORMAT/#sq8-codes-with-mapped-vectors-not-a-recommended-setting-yet">SEGMENT-FORMAT.md</a> says needs its own issue.</li>
-<li><code>filter.scanBelow</code>: today <code>filterScanBelow(fraction)</code> is a method and not in the map, so a host has to set it after every <code>open</code>. As a key it would follow the default that #12 decides.</li>
+<li><code>filter.scanBelow</code>: today <code>filterScanBelow(fraction)</code> is a method and not in the map, so a host has to set it after every <code>open</code>. As a key it would follow the method's default, 0.02 with walk first (#12, #298).</li>
 </ul>
 <p>Not proposed: presets such as a "small" profile (they hide which setting changed), keys for the filter visit budget (S23 shows that the budget decides most filtered walks on real data, so it is a policy to study before it becomes a knob), per-segment build parameters, product quantization, and IVF or disk segment types.</p>
 <h2 id="4-studies-that-would-decide-the-open-defaults">4. Studies that would decide the open defaults<a class="headerlink" href="#4-studies-that-would-decide-the-open-defaults" title="Permanent link">&para;</a></h2>
@@ -2883,7 +2888,7 @@
 <td>None more</td>
 <td><code>filterScanBelow</code></td>
 <td>Decision</td>
-<td>Passed; <a href="https://github.com/humemai/tiervec/pull/272">#272</a> open</td>
+<td>Default since <a href="https://github.com/humemai/tiervec/pull/272">#272</a>; walk first since <a href="https://github.com/humemai/tiervec/issues/298">#298</a></td>
 </tr>
 <tr>
 <td>2</td>
@@ -3010,7 +3015,7 @@
 <tbody>
 <tr>
 <td><code>filterScanBelow</code> default (<a href="https://github.com/humemai/tiervec/issues/12">#12</a>, <a href="https://github.com/humemai/tiervec/pull/272">#272</a>)</td>
-<td>Decide it now; it is measured and the cheapest</td>
+<td>Decided: 0.02 (<a href="https://github.com/humemai/tiervec/pull/272">#272</a>), with walk first (<a href="https://github.com/humemai/tiervec/issues/298">#298</a>)</td>
 </tr>
 <tr>
 <td>1-bit codes (<a href="https://github.com/humemai/tiervec/issues/164">#164</a>)</td>

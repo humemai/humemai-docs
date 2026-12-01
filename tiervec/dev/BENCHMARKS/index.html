@@ -2089,6 +2089,11 @@
 <td><code>filterScanBelow</code> values of the filtered cells. 0 is off (the walk, with its fallback to a scan). 1 scans first at every share</td>
 </tr>
 <tr>
+<td><code>--walk-first</code></td>
+<td>0</td>
+<td>0: a threshold above 0 takes the sample before the walk, the plan of every result on this page. 1: the segments walk first and sample only when the walk has not ended within 5 times <code>ef</code> filter calls, the library's default since <a href="https://github.com/humemai/tiervec/issues/298">#298</a></td>
+</tr>
+<tr>
 <td><code>--tail-limit</code>, <code>--small-limit</code>, <code>--max-segments</code>, <code>--merge-fan</code>, <code>--build-threads</code></td>
 <td>the library defaults</td>
 <td>The tier configuration. <code>--build-threads 0</code> keeps the default of <code>TieredIndex.Config</code></td>
