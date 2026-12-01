@@ -1770,7 +1770,7 @@
 </tr>
 </tbody>
 </table>
-<p>The bars on <a href="https://github.com/humemai/tiervec/issues/321">#321</a> are written for one large collection. No pass bar for the thousands of small memories is written yet.</p>
+<p>The bars on <a href="https://github.com/humemai/tiervec/issues/321">#321</a> are written for one large collection. The bars for the thousands of small memories are on <a href="https://github.com/humemai/tiervec/issues/331">#331</a>: 10,000 collections of 20 to 20,000 rows on one machine. They are proposals until confirmed there, and none has been run as a gate. Earlier measurements already miss two of them: the memory of an idle collection under 1,000 rows, and the time to unload a changed one.</p>
 <h3 id="what-the-release-needs">What the release needs<a class="headerlink" href="#what-the-release-needs" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -1783,6 +1783,10 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/321">#321</a></td>
 <td>The gates themselves: the pass bars, written before the runs, and the steps from 1 million to 10 million</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/331">#331</a></td>
+<td>The gates for thousands of small memories on one machine: proposed bars for memory, open, unload, latency under mixed load, recall, threads, and crashes</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/322">#322</a></td>
@@ -1987,6 +1991,7 @@
 <li><a href="https://github.com/humemai/tiervec/issues/325">#325</a>: Choose segment size, storage, and codes from the row count, the dimension, and the memory budget (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/326">#326</a>: Mapped vectors: a search and a filtered scan read far more fp32 rows from disk than they need (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/327">#327</a>: Map newly sealed and merged segments without a reopen, and make builds fit in memory (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/331">#331</a>: Release gate: thousands of small memories on one machine (proposed bars) (milestone: 0.2.0 release gates)</li>
 </ul>
 <h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>
 <p>Tracked, not scheduled.</p>
