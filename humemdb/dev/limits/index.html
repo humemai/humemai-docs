@@ -968,7 +968,7 @@
 <li>Reads, search, and schema commands only. <a href="../cypher/#what-is-refused">Writes are refused</a>: write with SQL.</li>
 <li>A variable-length pattern needs an upper bound.</li>
 <li>A statement is at most 65,536 bytes.</li>
-<li>A <code>MATCH</code> is expanded into one branch for each way it can match: each length of a variable-length path and each combination of tables. More than 64 branches are refused, so <a href="../cypher/#what-is-refused">a large upper bound</a> is refused too.</li>
+<li>A <code>MATCH</code> is expanded into one branch for each way it can match: each length of a variable-length path and each combination of relationship types, directions, and tables. More than 64 branches are refused, so <a href="../cypher/#what-is-refused">a large upper bound</a> is refused too.</li>
 <li>Point values are not supported.</li>
 </ul>
 <h2 id="mapping">Mapping<a class="headerlink" href="#mapping" title="Permanent link">&para;</a></h2>
