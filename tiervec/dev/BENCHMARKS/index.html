@@ -1140,6 +1140,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The cost of the fixed lane order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-cheaper-form-of-the-same-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The cheaper form of the same order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1940,6 +1957,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="The cost of the fixed lane order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-cheaper-form-of-the-same-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The cheaper form of the same order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3096,6 +3130,8 @@
 </table>
 <p>Of the 14 figures 12 are <code>COST</code>, 1 is at the margin, and 1 is within it. Of 1152 runs 0 failed and 0 were unclean under the throttle rule.</p>
 <p>Not covered: aarch64, 16 float lanes, native images, other JDKs, search at 768 dimensions, SQ8 search, and concurrent search.</p>
+<h3 id="the-cheaper-form-of-the-same-order">The cheaper form of the same order<a class="headerlink" href="#the-cheaper-form-of-the-same-order" title="Permanent link">&para;</a></h3>
+<p>The table above times the form of #105, which takes every step with <code>slice</code>. <a href="https://github.com/humemai/tiervec/pull/214">#214</a> computes the same order, with the same result bits, with one constant shuffle and four lane reads. It was timed twice. Against the code before #105, under <a href="https://github.com/humemai/tiervec/issues/169#issuecomment-7257738225">its rules</a>, it <a href="https://github.com/humemai/tiervec/issues/169#issuecomment-7298648680">did not pass</a>. Against <code>main</code> with the form of #105, under <a href="https://github.com/humemai/tiervec/blob/main/results/169/README.md#third-study-pr-214-against-todays-main-rules-before-any-timed-run">rules committed before the run</a>, the outcome is B FASTER: of the 14 figures 11 are faster, none is slower, and 3 are not read (<code>dot</code> at 128 on JDK 21, <code>l2</code> at 128 on JDK 21, and <code>dotQ8</code> at 128 on JDK 25). The 11 read ratios of #214 over <code>main</code> lie between 0.7085 and 0.9278; search p50 is 0.8739 on JDK 21 and 0.8974 on JDK 25. This was measured on 2026-12-01 on one laptop (Intel Core Ultra X9 388H, two efficiency cores, turbo on), JDK 21.0.12 and 25.0.5, 24 rounds of fresh JVMs; another job used one other core for under four minutes of the reported run, against the rules. These figures are not comparable with the table above. The table, the conditions, and the files are in <a href="https://github.com/humemai/tiervec/blob/main/results/169/README.md#third-study-result">results/169</a>.</p>
 <h2 id="many-small-collections">Many small collections<a class="headerlink" href="#many-small-collections" title="Permanent link">&para;</a></h2>
 <p><strong>Lay out many small collections as one <code>TieredIndex</code> per collection on one <code>HostEnv</code>.</strong> The study of <a href="https://github.com/humemai/tiervec/issues/165">#165</a> compared that with one shared <code>TieredIndex</code> that holds every row and is searched with a <code>SizedIdFilter</code> for one collection. Its <a href="https://github.com/humemai/tiervec/issues/165#issuecomment-7256944338">rules</a> were posted before the first timed run and named the three cells marked "decides". The files and the scripts are in <a href="https://github.com/humemai/tiervec/tree/main/results/165"><code>results/165</code></a>.</p>
 <table>
