@@ -2690,7 +2690,7 @@
 </tr>
 </tbody>
 </table>
-<p>Users of other libraries report the failure that these methods target: "Live records become unreachable by query() after deletes and upserts" (<a href="https://github.com/chroma-core/chroma/issues/7758">Chroma #7758</a>), and JVector graphs that "routinely contain nodes that are unreachable" (<a href="https://github.com/datastax/jvector/issues/804">JVector #804</a>). Both are single voices (<a href="../CREDIBILITY-2026-11-30/#user-quotations">credibility check</a>).</p>
+<p>Users of other libraries report the failure that these methods target: "Live records become unreachable by query() after deletes and upserts" (<a href="https://github.com/chroma-core/chroma/issues/7758">Chroma #7758</a>), and JVector graphs that "routinely contain nodes that are unreachable" (<a href="https://github.com/datastax/jvector/issues/804">JVector #804</a>; fixed for graphs that go through <code>cleanup()</code> by <a href="https://github.com/datastax/jvector/pull/863">JVector #863</a> on 2026-12-01, while deletes without <code>cleanup()</code> and compaction are not covered by it). Both are single voices (<a href="../CREDIBILITY-2026-11-30/#user-quotations">credibility check</a>).</p>
 <p>Intel's SVS documents a streaming benchmark against FreshVamana and hnswlib with delete consolidation up to 17.7 times faster and stable recall <em>(claim)</em> (<a href="https://intel.github.io/ScalableVectorSearch/benchs/dynamic.html">benchmark page</a>); the page does not say which codes that run used, and hnswlib has no consolidation step to compare.</p>
 <h3 id="what-each-tier-can-use">What each tier can use<a class="headerlink" href="#what-each-tier-can-use" title="Permanent link">&para;</a></h3>
 <table>
