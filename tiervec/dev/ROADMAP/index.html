@@ -1789,16 +1789,8 @@
 <td>The gates for thousands of small memories on one machine: proposed bars for memory, open, unload, latency under mixed load, recall, threads, and crashes</td>
 </tr>
 <tr>
-<td><a href="https://github.com/humemai/tiervec/issues/322">#322</a></td>
-<td>A segment size limit that seals, merges, and rebuilds respect</td>
-</tr>
-<tr>
 <td><a href="https://github.com/humemai/tiervec/issues/325">#325</a></td>
-<td>Default settings: the library picks segment size, storage, and codes from the row count, the dimension, and the memory budget</td>
-</tr>
-<tr>
-<td><a href="https://github.com/humemai/tiervec/issues/327">#327</a></td>
-<td>New segments are mapped without a reopen, and builds fit in memory, so that 1,536 dimensions can reach 10 million</td>
+<td>Default settings: the library picks segment size, storage, and codes from the row count, the dimension, and the memory budget. Merged; no run at size has judged the rules</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/326">#326</a></td>
@@ -1944,7 +1936,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/275">#275</a></td>
 <td>Design: which algorithm and which vector codes each tier uses, with configurable defaults</td>
-<td>Revisit when the default rules of #325 are chosen, or when a gate misses on a default that this design covers.</td>
+<td>Revisit when a gate misses on a default that this design covers.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/290">#290</a></td>
@@ -1977,9 +1969,7 @@
 <p>The lists below follow the labels <code>now</code>, <code>next</code>, and <code>later</code> of the open issues, with each issue's milestone.</p>
 <h2 id="now">Now<a class="headerlink" href="#now" title="Permanent link">&para;</a></h2>
 <p>Being worked on now: an open pull request or a run in progress.</p>
-<ul>
-<li><a href="https://github.com/humemai/tiervec/issues/322">#322</a>: A segment cannot hold more than 2^31 floats, and merges and rebuilds do not cap its size (milestone: 0.2.0 release gates)</li>
-</ul>
+<p>Nothing at the moment.</p>
 <h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
 <p>After the Now items.</p>
 <ul>
@@ -1988,9 +1978,7 @@
 <li><a href="https://github.com/humemai/tiervec/issues/164">#164</a>: Memory per vector: SQ8 codes on the heap with mapped fp32 vectors, then a decision on 1-bit codes with rerank (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/226">#226</a>: Unloading an idle tier takes about 26 ms, and an unchanged checkpoint costs as much (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/321">#321</a>: Release gate: 10 million real vectors at 768 and 1,536 dimensions must work on default settings (milestone: 0.2.0 release gates)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/325">#325</a>: Choose segment size, storage, and codes from the row count, the dimension, and the memory budget (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/326">#326</a>: Mapped vectors: a search and a filtered scan read far more fp32 rows from disk than they need (milestone: 0.2.0 release gates)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/327">#327</a>: Map newly sealed and merged segments without a reopen, and make builds fit in memory (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/331">#331</a>: Release gate: thousands of small memories on one machine (proposed bars) (milestone: 0.2.0 release gates)</li>
 </ul>
 <h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>

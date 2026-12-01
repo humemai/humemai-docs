@@ -2291,7 +2291,7 @@
 <td><code>partly</code></td>
 <td><code>HostEnv</code>, <code>TieredIndex.maintain</code></td>
 <td><code>HostEnvTest</code>, <code>BuildEstimateTest</code></td>
-<td>The memory budget cannot shrink what the vectors need and does not hold writes back. Under G1 a host leaves about 1.75 times the build estimate free: <a href="https://github.com/humemai/tiervec/issues/13">#13</a></td>
+<td>The memory budget picks the layout and the segment size; it cannot shrink what the rows need in the smallest layout and does not hold writes back (under <code>vectorStorage</code> <code>AUTO</code> a rebuild or merge that cannot fit is refused). Under G1 a host leaves about 1.75 times the build estimate free: <a href="https://github.com/humemai/tiervec/issues/13">#13</a></td>
 </tr>
 <tr>
 <td>Epoch, high-water id, replay, liveness check, durable prefix</td>
