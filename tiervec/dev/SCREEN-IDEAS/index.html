@@ -1173,6 +1173,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How to add an idea">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Statuses
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2082,6 +2099,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How to add an idea">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Statuses
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2707,7 +2741,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>Every idea for the index is listed here before its first run, with its source, what it is expected to do, and the bar it has to pass. The result is added after the run. An idea that fails stays in the list with its numbers, so that it is not tried twice.</p>
+<p>Every idea for the index is listed here before its first run, with its source, what it is expected to do, and the bar it has to pass. The result is added after the run. An idea that misses its bar stays in the list as parked, with its numbers and a condition under which to try it again.</p>
 <p>The ideas are tested in two stages (<a href="https://github.com/humemai/tiervec/issues/159#issuecomment-7222822816">plan on #159</a>): many quick rounds on the <a href="../AGENT-MEMORY-BENCHMARK/#the-screen">screen</a>, at small sizes, and then a confirmation at larger sizes only for the ideas that pass, under rules written before that run. A screen has no timing, and its sizes and data are small and generated, so no default changes on a screen result alone.</p>
 <p>Since 2026-12-01 (<a href="https://github.com/humemai/tiervec/issues/270#issuecomment-7284245156">decision on #270</a>), every screen also runs on one real-data pool, to start with the DBpedia pool of <a href="#the-outside-slot-on-real-embeddings">S23</a>, and reports the share of graph edges between clusters next to its verdict. The verdicts of S1 to S18 and S22 rest on generated data only and stay as recorded, as generated-data verdicts, and a library change that rested on one of them is checked again on the pool when it is next touched.</p>
 <p>The links to runs on this page lead to GitHub Actions, which deletes the files of a run after 90 days. The result files of the cited runs are kept in <a href="https://github.com/humemai/tiervec/blob/main/results/screen/README.md">results/screen/</a>, one folder per run, with an <a href="https://github.com/humemai/tiervec/blob/main/results/screen/index.md">index</a> of what each run belongs to and which commit it ran on.</p>
@@ -2843,9 +2877,18 @@
 <li>Add a row below with its source, hypothesis, and pass bar, and the status <code>not run</code>. The bar names a shape, a column of <code>results.tsv</code>, and a number.</li>
 <li>Add its variants to <code>src/bench/agent-memory-screen.variants</code>, or give them to the run. A change in the library is tried on its branch, as a new setting or a new arm.</li>
 <li>Commit, then run the screen on that commit: <code>gh workflow run screen.yml --ref &lt;branch&gt;</code>.</li>
-<li>Write the result and the link to the run into the row, and set the status to <code>passed</code> or <code>failed</code>. Change a bar only before the first run.</li>
-<li>In the same pull request, <a href="https://github.com/humemai/tiervec/blob/main/results/screen/README.md#add-a-run">add the result files of the run</a> to <code>results/screen/</code>, whether the idea passed or failed, and name the commit of any code that is not merged (<a href="../CONTRIBUTING/#measurements">the rule</a>).</li>
+<li>Write the result and the link to the run into the row, and set the status (<a href="#statuses">below</a>). Change a bar only before the first run.</li>
+<li>In the same pull request, <a href="https://github.com/humemai/tiervec/blob/main/results/screen/README.md#add-a-run">add the result files of the run</a> to <code>results/screen/</code>, whether the idea passed or was parked, and name the commit of any code that is not merged (<a href="../CONTRIBUTING/#measurements">the rule</a>).</li>
 </ol>
+<h3 id="statuses">Statuses<a class="headerlink" href="#statuses" title="Permanent link">&para;</a></h3>
+<p>A bar decides whether an idea becomes a default, not whether it stays: how an idea compares can change with the library, the data, and the hosts, so an idea that misses a bar is parked, not dropped.</p>
+<ul>
+<li><code>adopted</code>: it passed and became a default or an option of the library.</li>
+<li><code>passed</code>: it passed and is not adopted yet.</li>
+<li><code>parked</code>: it missed a bar. The row gives the result, the bar it missed and by how much, where its branch or patch is, and a "revisit when" condition. If the bar is a correctness bar, the status is <code>parked (missed a correctness bar)</code>.</li>
+<li><code>not run</code>.</li>
+</ul>
+<p>Correctness bars (wrong answers, recall or lost rows beyond the noise band, data loss) and the validity rules (an A/A control, the throttle counters, the rule written before the run, a bar changed only before the first run) stay as strict as before. A parked idea comes back only through a new run under a rule written before it.</p>
 <h2 id="ideas">Ideas<a class="headerlink" href="#ideas" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2863,14 +2906,14 @@
 <td>A live graph with <code>alpha</code> 1.2. <a href="https://arxiv.org/abs/2105.09613">FreshDiskANN</a> reports stable recall under churn with its repair rules for the values of <code>alpha</code> it tried except 1; <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>Over three replacements of the live rows, <code>alpha</code> 1.2 keeps recall better than <code>alpha</code> 1.0</td>
 <td>On <code>a10k</code>, with each of the seeds 1, 2, and 3: <code>recallChurnMean</code> of <code>graph-a12</code> is at least 0.005 above that of <code>graph-a10</code>, with at most 1.25 times its <code>distancesPerSearch</code></td>
-<td>failed: <code>recallChurnMean</code> 0.023 to 0.059 lower with <code>alpha</code> 1.2 (<a href="#s1-results">results</a>)</td>
+<td>parked (missed a correctness bar): <code>recallChurnMean</code> 0.023 to 0.059 lower with <code>alpha</code> 1.2 (<a href="#s1-results">results</a>); revisit if the two passes of <a href="#s4-results">S4</a>, which replaced it, are ever dropped</td>
 </tr>
 <tr>
 <td>S2</td>
 <td>Merge by insertion into the largest segment, <code>MergeMode.INSERT</code> (<a href="https://github.com/humemai/tiervec/issues/16">#16</a>, <a href="https://github.com/humemai/tiervec/issues/161">#161</a>)</td>
 <td>It keeps the recall of a rebuild and writes cost less graph work</td>
 <td>On <code>a10k</code>, with each of the seeds 1, 2, and 3: <code>recallChurnMean</code> of <code>tier-m1-insert</code> is at most 0.005 below that of <code>tier-m1</code>, with at most 0.7 times its <code>distancesPerRowWritten</code></td>
-<td>failed: the recall bar was missed with seed 1 (0.0103 lower); the cost bar held with every seed (<a href="#s2-results">results</a>)</td>
+<td>parked (missed a correctness bar): the recall bar was missed with seed 1 (0.0103 lower); the cost bar held with every seed (<a href="#s2-results">results</a>); revisit if <code>INSERT</code> merges get a new repair rule (<a href="https://github.com/humemai/tiervec/issues/283">#283</a>)</td>
 </tr>
 <tr>
 <td>S3</td>
@@ -2884,70 +2927,70 @@
 <td><code>alpha</code> above 1 in two passes over the candidates, as <code>occlude_list</code> of <a href="https://github.com/microsoft/DiskANN/blob/cpp_main/src/index.cpp">DiskANN's code</a> does: the first pass keeps what the rule keeps at <code>alpha</code> 1, and only the room that is left goes to candidates that pass at the configured <code>alpha</code>. At <code>alpha</code> 1.0 nothing changes. <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>One pass at <code>alpha</code> 1.2 fills a list with the nearest candidates before it looks at the far ones (<a href="#why-alpha-12-failed">measured</a>). Two passes keep the far ones, so the layer-0 graph stays connected under churn and recall at <code>alpha</code> 1.2 is no lower than at 1.0</td>
 <td>On the data of the screen, with each of the seeds 1, 2, and 3: on <code>a10k</code> and on <code>p2000</code>, <code>recallChurnMean</code> of <code>graph-a12</code> with the change is at least that of <code>graph-a10</code> minus 0.002, with at most 1.25 times its <code>distancesPerSearch</code>; and on <code>a10k</code>, <code>unreached</code> of <code>graph-a12</code> in <code>graph.tsv</code> is at most 10 at every checkpoint</td>
-<td>passed: with every seed, <code>recallChurnMean</code> of <code>graph-a12</code> was within the bar of <code>graph-a10</code> on both shapes, and no checkpoint of <code>a10k</code> had more than 1 unreached row (<a href="#s4-results">results</a>); the change is in the library</td>
+<td>adopted: with every seed, <code>recallChurnMean</code> of <code>graph-a12</code> was within the bar of <code>graph-a10</code> on both shapes, and no checkpoint of <code>a10k</code> had more than 1 unreached row (<a href="#s4-results">results</a>); the change is in the library</td>
 </tr>
 <tr>
 <td>S5</td>
 <td>Repair of low-degree nodes in <code>consolidate()</code>, after Lucene's <a href="https://github.com/apache/lucene/pull/16559">GITHUB#16552</a>: there, a node that lost a neighbor and fell below half of its limit searches from its neighbors, adds the candidates that the rule keeps beside them, and gets their reverse links. Here the loss is not asked for, because <code>consolidate()</code> already refills a list that lost a neighbor, and the low degrees measured here come from insertion: every live node with fewer than <code>M</code> layer-0 entries searches (beam <code>efConstruction</code>) and is repaired the same way</td>
 <td>21.6% of the rows of <code>graph-a10</code> have fewer than <code>M</code> live neighbors after the load. More ways in and out of them keep recall closer to a rebuild's over a long churn</td>
 <td>The <a href="#the-long-churn">long churn</a> with each of the seeds 1, 2, and 3: <code>recallChurnMean</code> of <code>graph-a10</code> with the repair is at least 0.005 above that of <code>graph-a10</code> without it, with at most 1.25 times its <code>distancesPerRowWritten</code></td>
-<td>failed: with every seed the gain bar was missed (<code>recallChurnMean</code> -0.0001 / -0.0012 / +0.0004 against <code>graph-a10</code>), at 1.041 to 1.084 times its <code>distancesPerRowWritten</code> (<a href="#s5-and-s17-results">results</a>); not merged</td>
+<td>parked: with every seed the gain bar was missed (<code>recallChurnMean</code> -0.0001 / -0.0012 / +0.0004 against <code>graph-a10</code>), at 1.041 to 1.084 times its <code>distancesPerRowWritten</code> (<a href="#s5-and-s17-results">results</a>); not merged; revisit when a data set shows low-degree rows costing recall</td>
 </tr>
 <tr>
 <td>S6</td>
 <td>The <a href="#the-long-churn">long churn</a> of the live graph and of the insert merge against a rebuild of the same live rows, the test that <a href="https://github.com/humemai/tiervec/issues/161">#161</a> asks for. <a href="https://arxiv.org/abs/2105.09613">FreshDiskANN</a> reports falling recall and degree over cycles at <code>alpha</code> 1; Lucene measured its decay over <a href="https://github.com/apache/lucene/issues/16552">100 generations</a></td>
 <td>A graph that lives through 15 turnovers keeps the recall of a rebuild</td>
 <td>On <code>a10k</code> with <code>--turnover 15 --checkpoints 15</code>, with each of the seeds 1, 2, and 3: for <code>graph-a10</code> against <code>rebuild</code>, and for <code>tier-m1-insert</code> against <code>tier-m1</code>, <code>recallChurnMean</code> is at least the control's minus 0.005 and <code>recallFinal</code> at least the control's minus 0.01; and <code>unreached</code> in <code>graph.tsv</code> is at most 10, 0.1% of the live rows, at every checkpoint</td>
-<td>failed: <code>graph-a10</code> and <code>tier-m1-insert</code> missed the bound on unreached rows with every seed (up to 8,523 rows), and <code>graph-a10</code> also missed the mean-recall bound with seed 3; the final-recall bounds held (<a href="#s6-results">results</a>)</td>
+<td>parked (missed a correctness bar): <code>graph-a10</code> and <code>tier-m1-insert</code> missed the bound on unreached rows with every seed (up to 8,523 rows), and <code>graph-a10</code> also missed the mean-recall bound with seed 3; the final-recall bounds held (<a href="#s6-results">results</a>); revisit when the live graph or the insert merge gets a change that keeps every row reached</td>
 </tr>
 <tr>
 <td>S7</td>
 <td>A filter-aware walk after Lucene's ACORN-1 based search: only rows that pass are scored, and neighbors that fail are expanded to their own neighbors. <a href="https://arxiv.org/abs/2403.04871">ACORN</a> (section 5.3), Lucene's <a href="https://github.com/apache/lucene/blob/main/lucene/core/src/java/org/apache/lucene/util/hnsw/FilteredHnswGraphSearcher.java"><code>FilteredHnswGraphSearcher</code></a> (<a href="https://github.com/apache/lucene/pull/14160">apache/lucene#14160</a>), arm <code>acorn</code>; <a href="https://github.com/humemai/tiervec/issues/162">#162</a></td>
 <td>On the existing graph, where the shipped walk spends distances on rows that fail, this walk keeps its recall with fewer distance computations than both the walk and a scan</td>
 <td>The three bars of the <a href="#the-filter-screen">filter screen</a>, with each of the seeds 1, 2, and 3</td>
-<td>failed: missed bar 1 at random 0.01 with every seed; missed bar 3 at positive 0.1 and negative 0.1 with every seed; bar 2 held (<a href="#s7-and-s8-results">results</a>)</td>
+<td>parked (missed a correctness bar): missed bar 1 at random 0.01 with every seed; missed bar 3 at positive 0.1 and negative 0.1 with every seed; bar 2 held (<a href="#s7-and-s8-results">results</a>); revisit when filter-aware walks are screened on the real pool of <a href="#s23-results">S23</a></td>
 </tr>
 <tr>
 <td>S8</td>
 <td>The adaptive-local walk of <a href="https://arxiv.org/abs/2506.23397">NaviX</a> (section 3): at each node, the share of its neighbors that pass picks one of three rules, arm <code>navix</code>; <a href="https://github.com/humemai/tiervec/issues/162">#162</a></td>
 <td>As S7, and because the rule follows the share near each node, it holds when the filter is correlated with the query</td>
 <td>The three bars of the <a href="#the-filter-screen">filter screen</a>, with each of the seeds 1, 2, and 3</td>
-<td>failed: missed bar 1 at random 0.01, positive 0.1, and negative 0.5 with every seed; missed bar 3 at negative 0.1 with every seed and at positive 0.1 with seed 3; bar 2 held (<a href="#s7-and-s8-results">results</a>)</td>
+<td>parked (missed a correctness bar): missed bar 1 at random 0.01, positive 0.1, and negative 0.5 with every seed; missed bar 3 at negative 0.1 with every seed and at positive 0.1 with seed 3; bar 2 held (<a href="#s7-and-s8-results">results</a>); revisit when filter-aware walks are screened on the real pool of <a href="#s23-results">S23</a></td>
 </tr>
 <tr>
 <td>S9</td>
 <td>The <a href="#the-long-churn">long churn</a> of the live graph at <code>alpha</code> 1.2 in two passes (<a href="#s4-results">S4</a>), <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7237301893">proposed on #161</a></td>
 <td>A graph at <code>alpha</code> 1.2 in two passes lives through 15 turnovers with the recall of a rebuild. It is not expected to: at checkpoint 10 of S4 on <code>a10k</code> its share of edges between clusters was 0.0001 to 0.0003, below the 0.0004 to 0.0006 of <code>alpha</code> 1.0, which came apart in the long churn</td>
 <td>The bar of S6 for the live graph, at <code>alpha</code> 1.2. On <code>a10k</code> with <code>--turnover 15 --checkpoints 15</code>, with each of the seeds 1, 2, and 3: for <code>graph-a12</code> against <code>rebuild</code>, <code>recallChurnMean</code> is at least the control's minus 0.005 and <code>recallFinal</code> at least the control's minus 0.01; and <code>unreached</code> of <code>graph-a12</code> in <code>graph.tsv</code> is at most 10 at every checkpoint. The insert merge is not judged, because the long churn runs it at the default <code>alpha</code> only</td>
-<td>failed: <code>graph-a12</code> missed the bound on unreached rows with every seed (up to 9,213 rows), and the mean-recall bound with seed 3 (0.0060 below <code>rebuild</code>); the final-recall bound held (<a href="#s9-results">results</a>)</td>
+<td>parked (missed a correctness bar): <code>graph-a12</code> missed the bound on unreached rows with every seed (up to 9,213 rows), and the mean-recall bound with seed 3 (0.0060 below <code>rebuild</code>); the final-recall bound held (<a href="#s9-results">results</a>); revisit with S6, when a change keeps every row reached</td>
 </tr>
 <tr>
 <td>S10</td>
 <td>A beam for each segment by its size: the existing setting <code>splitBeam</code>, with which segment s gets max(k, ceil(<code>ef</code> × rows(s) / rows of all searched segments)) instead of <code>ef</code>. Lucene 10.6.0 also sizes its first pass over a segment by the segment's share, with a margin, and then searches again the segments whose hits all made the global top (<a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java"><code>AbstractKnnVectorQuery</code></a>); that second pass is not part of this idea. <a href="https://github.com/humemai/tiervec/issues/4">#4</a></td>
 <td>The full beam in every segment computes far more distances than the answer needs, and a beam by size keeps the recall of the tier. It may miss the recall bound: the distribution moves, so segments hold different clusters, and a split by size does not know which segment holds the neighbors of a query</td>
 <td>The <a href="#the-segment-search-screen">segment search screen</a>, with each of the seeds 1, 2, and 3: on <code>a10k</code> and <code>a100k</code>, <code>recallChurnMean</code> of <code>tier-split</code> is at least that of <code>tier</code> minus 0.005 and its <code>distancesPerSearch</code> at most 0.6 times that of <code>tier</code>; on <code>p2000</code>, <code>recallChurnMean</code> is at least that of <code>tier</code> minus 0.005 and <code>distancesPerSearch</code> at most that of <code>tier</code>; no run has a failing violation</td>
-<td>failed: with every seed, recall below <code>tier</code> by 0.1069 to 0.1137 on <code>a10k</code> and 0.3386 to 0.3409 on <code>a100k</code>; the distance bounds held (<a href="#s10-and-s11-results">results</a>)</td>
+<td>parked (missed a correctness bar): with every seed, recall below <code>tier</code> by 0.1069 to 0.1137 on <code>a10k</code> and 0.3386 to 0.3409 on <code>a100k</code>; the distance bounds held (<a href="#s10-and-s11-results">results</a>); revisit if Lucene's second pass over the segments whose hits all made the top is added</td>
 </tr>
 <tr>
 <td>S11</td>
 <td>One beam over all segments (<code>sharedBeam</code>, new, off by default): the walks of the segments take turns, always the one whose nearest candidate is nearest of all, and a walk ends when that candidate is farther than both the <code>ef</code>-th nearest row found in all segments and the <code>k</code>-th nearest row found in its own. The shared queue and the floor per segment follow Lucene's <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/knn/MultiLeafKnnCollector.java"><code>MultiLeafKnnCollector</code></a>, whose greediness of 0.9 leaves a tenth of the beam to each segment on its own (here <code>k</code> 10 of <code>ef</code> 100), and which Elastic <a href="https://www.elastic.co/search-labs/blog/multi-graph-vector-search">describes</a> as faster at slightly lower recall. <a href="https://github.com/humemai/tiervec/issues/4">#4</a></td>
 <td>The work goes to the segments that hold rows near the query, and the walks of the others end early, so the recall stays near that of the tier with far fewer distance computations</td>
 <td>As S10, with <code>tier-shared</code> in place of <code>tier-split</code></td>
-<td>failed: with every seed, recall below <code>tier</code> by 0.0168 to 0.0197 on <code>a10k</code> and 0.1930 to 0.1978 on <code>a100k</code>; the distance bounds held (<a href="#s10-and-s11-results">results</a>); not merged</td>
+<td>parked (missed a correctness bar): with every seed, recall below <code>tier</code> by 0.0168 to 0.0197 on <code>a10k</code> and 0.1930 to 0.1978 on <code>a100k</code>; the distance bounds held (<a href="#s10-and-s11-results">results</a>); not merged; revisit if each segment gets a floor larger than <code>k</code> of the beam</td>
 </tr>
 <tr>
 <td>S12</td>
 <td>Keep a spanning tree of layer 0 (<code>keepReachable</code>, new, off by default), for the <a href="#why-rows-lose-all-ways-in">measured causes</a>: <a href="#the-repair-of-s12">the repair</a>. <a href="https://arxiv.org/abs/1707.00143">NSG</a> spans its graph once after the build and links the nodes that the tree misses to their approximate nearest neighbors (section 3.5, step iv). Lucene 10.6.0 has a pass that connects the components of a finished graph and does not call it, as too expensive by the comment in <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/util/hnsw/HnswGraphBuilder.java"><code>HnswGraphBuilder</code></a>. <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>The tree forbids or repairs each measured cause (removed rows, dropped edges, a moved entry), so no live row is unreached at any checkpoint, and recall stays within the bounds of S6</td>
 <td>The bar of S6 with the repair on. On <code>a10k</code> with <code>--turnover 15 --checkpoints 15</code>, with each of the seeds 1, 2, and 3: for <code>graph-a10-tree</code> against <code>rebuild</code>, and for <code>tier-m1-insert-tree</code> against <code>tier-m1</code>, <code>recallChurnMean</code> is at least the control's minus 0.005 and <code>recallFinal</code> at least the control's minus 0.01; <code>unreached</code> of <code>graph-a10-tree</code> and of <code>tier-m1-insert-tree</code> in <code>graph.tsv</code> is at most 10 at every checkpoint; and no run has a failing violation. The controls run without the repair</td>
-<td>failed: no checkpoint had an unreached row, but the mean-recall bound was missed with the seeds 2 and 3 by <code>graph-a10-tree</code> (0.0062 and 0.0066 below <code>rebuild</code>) and with seed 3 by <code>tier-m1-insert-tree</code> (0.0055 below <code>tier-m1</code>); the final-recall bounds held (<a href="#s12-results">results</a>); not merged</td>
+<td>parked (missed a correctness bar): no checkpoint had an unreached row, but the mean-recall bound was missed with the seeds 2 and 3 by <code>graph-a10-tree</code> (0.0062 and 0.0066 below <code>rebuild</code>) and with seed 3 by <code>tier-m1-insert-tree</code> (0.0055 below <code>tier-m1</code>); the final-recall bounds held (<a href="#s12-results">results</a>); not merged; revisit when a workload loses rows to churn (<a href="#s24-results">S24</a> found no unreached row on real embeddings)</td>
 </tr>
 <tr>
 <td>S13</td>
 <td>A plan per query from two samples of the filter: the exact scan when few rows are expected to pass or few of the rows near the query pass, the walk of <a href="#s7-and-s8-results">S8</a> when the filter looks unrelated to the query, and the shipped walk when it follows the query (<a href="#the-filter-pick-screen">the rule</a>), arm <code>pick</code>; <a href="https://github.com/humemai/tiervec/issues/162">#162</a></td>
 <td>In every cell the rule costs about what the better of today's two plans costs, at the recall of the walk, and the filter-aware walk makes it cheaper on random filters of a large share</td>
 <td>The three bars of the <a href="#the-filter-pick-screen">filter pick screen</a>, with each of the seeds 1, 2, and 3</td>
-<td>failed: bars 1 and 2 held in all 18 cells with every seed; bar 3 was missed with every seed (0.944 to 0.996 times the distances of the best current plan on the random filter at shares of 0.1 or more) (<a href="#s13-results">results</a>)</td>
+<td>parked: bars 1 and 2 held in all 18 cells with every seed; bar 3 was missed with every seed (0.944 to 0.996 times the distances of the best current plan on the random filter at shares of 0.1 or more) (<a href="#s13-results">results</a>); revisit when the filter-aware walk gets cheaper on random filters at shares of 0.1 or more</td>
 </tr>
 <tr>
 <td>S14</td>
@@ -2961,28 +3004,28 @@
 <td>Scan whenever a filtered walk passes its budget, whatever it collected (<a href="#the-budget-scan-screen">the rules</a>). Lucene 10.6.0 also replaces a filtered search that passes its visit limit with an exact search: <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java"><code>AbstractKnnVectorQuery.getLeafResults</code></a> returns the hits of the approximate search only when its count of visited vectors is exact and it holds enough of them, and a search that <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/AbstractKnnCollector.java">reached the limit</a> <a href="https://github.com/apache/lucene/blob/releases/lucene/10.6.0/lucene/core/src/java/org/apache/lucene/search/TopKnnCollector.java">does not report one</a>. There the limit is the number of documents that pass the filter plus one; here the budget stays as it is. <a href="https://github.com/humemai/tiervec/issues/209">#209</a></td>
 <td>A walk that its budget stops has not finished, so the rows that it holds can miss much of the answer, and the scan returns the exact answer</td>
 <td>The two bars of the <a href="#the-budget-scan-screen">budget scan screen</a>, with each of the seeds 1, 2, and 3</td>
-<td>passed with every seed: recall@10 of at least 0.9998 in each of the 10 cells past the budget, and the recall and distances of the rule before in the other 8 (<a href="#s15-results">results</a>); the change is in the library</td>
+<td>adopted (passed with every seed): recall@10 of at least 0.9998 in each of the 10 cells past the budget, and the recall and distances of the rule before in the other 8 (<a href="#s15-results">results</a>); the change is in the library</td>
 </tr>
 <tr>
 <td>S16</td>
 <td>The filter-aware walks of <a href="#s7-and-s8-results">S7 and S8</a> against the walk of <a href="#s15-results">S15</a>, on a segment with and without hidden rows, with the beam of the walk and with twice that beam, arms <code>acorn</code>, <code>navix</code>, <code>acorn-wide</code>, and <code>navix-wide</code>; <a href="https://github.com/humemai/tiervec/issues/162">#162</a></td>
 <td>Since S15 the shipped walk is followed by a scan whenever it passes its budget, so a filter-aware walk that ends within the budget saves both. A beam of twice the size may close the gap in recall that failed S7 and S8. In a segment with hidden rows, these walks compute no distance for a hidden row</td>
 <td>The three bars of the <a href="#the-deleted-filter-screen">deleted filter screen</a>, with each of the seeds 1, 2, and 3</td>
-<td>failed with every seed: each arm missed the recall bar, in 16 (<code>acorn</code>), 27 (<code>navix</code>), 15 (<code>acorn-wide</code>), 10 (<code>navix-wide</code>) of the 76 cells of the two sizes (a cell counts when any seed misses it); <code>acorn</code> and <code>navix</code> held the cost bar and the wide arms missed it; <code>navix</code> and <code>navix-wide</code> also missed the gain bar in one cell (<a href="#s16-results">results</a>)</td>
+<td>parked (missed a correctness bar): with every seed, each arm missed the recall bar, in 16 (<code>acorn</code>), 27 (<code>navix</code>), 15 (<code>acorn-wide</code>), 10 (<code>navix-wide</code>) of the 76 cells of the two sizes (a cell counts when any seed misses it); <code>acorn</code> and <code>navix</code> held the cost bar and the wide arms missed it; <code>navix</code> and <code>navix-wide</code> also missed the gain bar in one cell (<a href="#s16-results">results</a>); revisit when filter-aware walks are screened on the real pool of <a href="#s23-results">S23</a></td>
 </tr>
 <tr>
 <td>S17</td>
 <td>The <a href="#the-long-churn">long churn</a> with <code>alpha</code> and a <a href="#the-low-degree-repair">repair of low-degree rows</a> together, the arms that the acceptance test of <a href="https://github.com/humemai/tiervec/issues/161">#161</a> names, with two triggers of the repair: every row below <code>M</code> (<a href="#ideas">S5</a>), and only the rows that lost a neighbor, as <a href="https://github.com/apache/lucene/pull/16559">Lucene</a> does</td>
 <td>A graph that gets edges back keeps the recall of a rebuild. It is not expected to keep every row reached, because the repair looks for rows near a row, and what the long churn loses are the <a href="#why-rows-lose-all-ways-in">links between clusters</a></td>
 <td>The bar of S6 for each repaired arm and each arm at <code>alpha</code> 1.2 on its own, with each of the seeds 1, 2, and 3 (<a href="#the-low-degree-repair">the arms</a>)</td>
-<td>failed: each of the 10 judged arms missed the bound on unreached rows with every seed (6,836 to 9,213 rows at the worst checkpoint); all 5 judged graph arms also missed the mean-recall bound with at least one seed, and the 5 judged tier arms held both recall bounds (<a href="#s5-and-s17-results">results</a>); not merged</td>
+<td>parked (missed a correctness bar): each of the 10 judged arms missed the bound on unreached rows with every seed (6,836 to 9,213 rows at the worst checkpoint); all 5 judged graph arms also missed the mean-recall bound with at least one seed, and the 5 judged tier arms held both recall bounds (<a href="#s5-and-s17-results">results</a>); not merged; revisit if a repair adds links between clusters</td>
 </tr>
 <tr>
 <td>S18</td>
 <td>Queries of one cluster filtered to the rows of another, over the <a href="#the-long-churn">long churn</a>, live graph against rebuild; measurement only, no change of the library (<a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7258365123">proposal</a>); <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>The rows that the live graph cannot reach matter to searches that start elsewhere, and a filtered walk that runs out of rows does not fall back to the scan</td>
 <td>At every seed and checkpoint, recall@10 of <code>graph-a10</code> is at least that of <code>rebuild</code> minus 0.01, and no search of <code>graph-a10</code> returns fewer than 10 hits while 10 allowed rows are live (<a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7258486522">the rule</a>)</td>
-<td>failed with every seed: the largest recall@10 gap below <code>rebuild</code> was 0.6886 to 0.8791 by seed (the bound was missed at 14 of 16 checkpoints), and 5,513 to 6,705 of 21,700 searches returned fewer than 10 hits (<a href="#s18-results">results</a>); the short answers were a bug (<a href="https://github.com/humemai/tiervec/issues/220">#220</a>)</td>
+<td>parked (missed a correctness bar): with every seed, the largest recall@10 gap below <code>rebuild</code> was 0.6886 to 0.8791 by seed (the bound was missed at 14 of 16 checkpoints), and 5,513 to 6,705 of 21,700 searches returned fewer than 10 hits (<a href="#s18-results">results</a>); the short answers were a bug (<a href="https://github.com/humemai/tiervec/issues/220">#220</a>); revisit when the live graph keeps rows between clusters reached</td>
 </tr>
 <tr>
 <td>S19</td>
@@ -3010,7 +3053,7 @@
 <td>One more layer-0 entry per row, beside the 32: the nearest of 8 live rows drawn at random, taken at an insert and at a repair of <code>consolidate()</code>, and kept without the pruning rule while its target lives (<code>outsideDraws</code>, new, off by default); first proposed as S19 in <a href="https://github.com/humemai/tiervec/issues/161#issuecomment-7258365123">a comment</a>; <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>The long churn cuts rows off by whole clusters, and random entries keep links between clusters, so no row is lost and filtered searches across clusters keep the recall of the rebuild</td>
 <td>The four bars of <a href="#the-outside-slot">the outside slot</a>, with each of the seeds 1, 2, and 3</td>
-<td>failed: bars 1 to 3 held with every seed (no unreached row at any checkpoint), and bar 4 was missed: 1.186 to 1.222 times the distances per filtered search of <code>graph-a10</code>, bound 1.1 (<a href="#s22-results">results</a>); not merged</td>
+<td>parked: bars 1 to 3 held with every seed (no unreached row at any checkpoint), and bar 4 was missed: 1.186 to 1.222 times the distances per filtered search of <code>graph-a10</code>, bound 1.1 (<a href="#s22-results">results</a>); not merged; revisit when a workload loses rows between clusters (<a href="#s23-results">S23</a> found none to repair on real embeddings)</td>
 </tr>
 <tr>
 <td>S23</td>
@@ -3024,7 +3067,7 @@
 <td>The arms of S2, S6, S9, and S17 whose failures were about one graph updated in place (<code>graph-a10</code>, <code>graph-a12</code>, <code>tier-m1-insert</code>, <code>tier-m1-insert-a12</code>), again on the real embeddings of <a href="#s23-results">S23</a> at 10,000, 30,000, and 100,000 rows: a second data set, not a correction; <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>On real embeddings, where a graph keeps many edges between clusters, the live graph and the insert merge keep the recall of a rebuild and every row reached</td>
 <td>The bars of S2, S6, S9, and S17, unchanged (<a href="#the-re-screen-on-real-embeddings">the rule</a>)</td>
-<td>passed where it ran: every judged arm held its bars in every cell that finished, and no arm or control had an unreached row at any checkpoint; on the churn of S2 at 100,000 rows <code>tier-m1</code> hit the job limit with seeds 2 and 3, so S2 is not judged at that size (<a href="#s24-results">results</a>). S2, S6, S9, and S17 stay failed on the generated data; not merged</td>
+<td>passed where it ran: every judged arm held its bars in every cell that finished, and no arm or control had an unreached row at any checkpoint; on the churn of S2 at 100,000 rows <code>tier-m1</code> hit the job limit with seeds 2 and 3, so S2 is not judged at that size (<a href="#s24-results">results</a>). S2, S6, S9, and S17 stay parked on the generated data; not merged</td>
 </tr>
 <tr>
 <td>S26</td>
@@ -3038,35 +3081,35 @@
 <td>An in-place delete after <a href="https://arxiv.org/abs/2502.13826">IP-DiskANN</a> (a preprint): a delete searches for the removed row (list 128), gives each in-neighbour it finds the 3 nearest of the 50 nearest live rows, and adds each live out-neighbour to the lists of its 3 nearest of them; <code>consolidate()</code> then only drops removed entries from layer-0 lists (<code>inPlaceDelete</code>, new, off by default); rank 3 of <a href="../RESEARCH-2026-11-30/">the research page</a>; <a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
 <td>New paths at each delete keep the rows that <code>consolidate()</code> cuts off now, at a cost near that of consolidating more often</td>
 <td>The five bars of <a href="#s25-results">the in-place delete</a>, in 12 cells: generated data and the pool of S23, 10,000 and 100,000 rows, seeds 1 to 3</td>
-<td>failed: 1.510 to 2.214 times the write distances of <code>graph-a10</code> in every cell that finished (bound 1.25), and lost rows and filtered recall missed their bars on generated data; 5 cells at 100,000 rows not run (<a href="#s25-results">results</a>); not merged</td>
+<td>parked (missed a correctness bar): 1.510 to 2.214 times the write distances of <code>graph-a10</code> in every cell that finished (bound 1.25), and lost rows and filtered recall missed their bars on generated data; 5 cells at 100,000 rows not run (<a href="#s25-results">results</a>); not merged; revisit if the delete's search gets cheaper than the 1.25 times write-cost bar</td>
 </tr>
 <tr>
 <td>S27</td>
 <td>Option A of <a href="https://github.com/humemai/tiervec/issues/297">#297</a>: the seal by age inserts the tail into the graph of the newest segment while that segment holds fewer than <code>tailLimit</code> visible rows, instead of sealing a new segment; a research method only the benchmark calls (<code>ageSeal=insert</code>)</td>
 <td>On a slow writer the tail stays short, as with today's seal by age, without the stream of segments of about 5 rows and the merges that rewrite them</td>
 <td>The four bars of <a href="#the-seal-insert-screen">the seal-insert screen</a>, in each of 12 cells</td>
-<td>failed: bars 1, 3, and 4 held in all 12 cells and bar 2 in the 6 cells of <code>p2000</code>; on <code>a10k</code> a search computed 1.165 to 1.423 times the distances of <code>d-a60</code> (bound 1.05) with every seed on both data. Rows built per row written fell to 0.024 to 0.026 times those of <code>d-a60</code> at 10,000 rows (<a href="#s27-results">results</a>); not merged</td>
+<td>parked: bars 1, 3, and 4 held in all 12 cells and bar 2 in the 6 cells of <code>p2000</code>; on <code>a10k</code> a search computed 1.165 to 1.423 times the distances of <code>d-a60</code> (bound 1.05) with every seed on both data. Rows built per row written fell to 0.024 to 0.026 times those of <code>d-a60</code> at 10,000 rows (<a href="#s27-results">results</a>); not merged; revisit when a slow writer case is reported or search cost per segment drops</td>
 </tr>
 <tr>
 <td>S28</td>
 <td>Option A of <a href="https://github.com/humemai/tiervec/issues/297">#297</a> with a fold of the segments it fills into the largest: <code>ageSeal=insert</code> with <code>mergeTriggerRatio</code> 0.25 or 0.10 and <code>mergeMode=INSERT</code> (<code>i-r25-a60</code>, <code>i-r10-a60</code>), existing keys on top of the research commit of S27</td>
 <td>The fold removes the segments of up to <code>tailLimit</code> rows that S27 left at 10,000 rows, so a search computes no more distances than today, while the graph work stays a small share of today's</td>
 <td>The four bars of <a href="#the-seal-fold-screen">the seal-fold screen</a>, for each arm in each of 12 cells</td>
-<td>failed, both arms on bar 3 alone: at 10,000 rows on the generated data <code>recallChurnMean</code> minus that of <code>d-a60</code> was -0.0234 to -0.0199 (<code>i-r25-a60</code>) and -0.0266 to -0.0213 (<code>i-r10-a60</code>), while a search computed 0.368 to 0.595 and 0.317 to 0.492 times its distances (<a href="#s28-results">results</a>); not merged</td>
+<td>parked (missed a correctness bar), both arms on bar 3 alone: at 10,000 rows on the generated data <code>recallChurnMean</code> minus that of <code>d-a60</code> was -0.0234 to -0.0199 (<code>i-r25-a60</code>) and -0.0266 to -0.0213 (<code>i-r10-a60</code>), while a search computed 0.368 to 0.595 and 0.317 to 0.492 times its distances (<a href="#s28-results">results</a>); not merged; revisit if <code>INSERT</code> merges get a new pruning rule</td>
 </tr>
 <tr>
 <td>S29</td>
 <td>The repair of the tombstones of an <code>INSERT</code> merge (<code>repairNode</code> of <code>consolidate()</code>, which only <code>INSERT</code> runs) chooses each list it rewrites with the <code>select</code> rule of an insert, without filling it to 32; a research switch only the benchmark calls (arm <code>tier-insert-prune</code>); <a href="https://github.com/humemai/tiervec/issues/283">#283</a></td>
 <td>Ten rounds of today's repair turn pruned lists into lists of the nearest candidates, so <code>INSERT</code> loses more rows than <code>REBUILD</code> to a self search at <code>ef</code> 10; a repair that prunes closes at least half of that gap</td>
 <td>The five bars of step 2 of <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7282163654">the #283 rule</a>, on 1,000,000 generated rows and 100,000 DBpedia rows (<a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7288873675">the S29 rule</a>)</td>
-<td>failed: bars 1 and 2 were missed on both shapes, as it lost more rows than <code>INSERT</code> with a mean degree of 12.52 and 17.15 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73); bars 3 to 5 held (<a href="#s29-results">results</a>); not merged</td>
+<td>parked (missed a correctness bar): bars 1 and 2 were missed on both shapes, as it lost more rows than <code>INSERT</code> with a mean degree of 12.52 and 17.15 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73); bars 3 to 5 held (<a href="#s29-results">results</a>); not merged; revisit if <code>INSERT</code> merges get a new pruning rule</td>
 </tr>
 <tr>
 <td>S30</td>
 <td>The repair of the tombstones of an <code>INSERT</code> merge chooses each list it rewrites with the <code>select</code> rule of an insert at the length the list had before the merge, and fills it up to that length; a research switch only the benchmark calls (arm <code>tier-insert-keep</code>); <a href="https://github.com/humemai/tiervec/issues/283">#283</a></td>
 <td>Today's repair raises the degree (it fills each list to 32) and that of S29 lowered it (no fill); a repair that keeps each list's length keeps the degree, so <code>INSERT</code> closes at least half of its gap to <code>REBUILD</code></td>
 <td>The five bars of step 2 of <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7282163654">the #283 rule</a>, on 1,000,000 generated rows and 100,000 DBpedia rows (<a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7291288938">the S30 rule</a>)</td>
-<td>failed: bars 1 and 2 were missed on both shapes; the rewritten lists kept their old length unless they had fewer candidates, but the mean degree still fell at every merge, to 14.81 and 17.74 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73), and it lost more rows than <code>INSERT</code>; bars 3 to 5 held (<a href="#s30-results">results</a>); not merged</td>
+<td>parked (missed a correctness bar): bars 1 and 2 were missed on both shapes; the rewritten lists kept their old length unless they had fewer candidates, but the mean degree still fell at every merge, to 14.81 and 17.74 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73), and it lost more rows than <code>INSERT</code>; bars 3 to 5 held (<a href="#s30-results">results</a>); not merged; revisit if <code>INSERT</code> merges get a new pruning rule</td>
 </tr>
 </tbody>
 </table>
