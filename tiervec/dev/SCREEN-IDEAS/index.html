@@ -1738,6 +1738,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s31-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S31 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2664,6 +2675,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s31-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S31 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3110,6 +3132,13 @@
 <td>Today's repair raises the degree (it fills each list to 32) and that of S29 lowered it (no fill); a repair that keeps each list's length keeps the degree, so <code>INSERT</code> closes at least half of its gap to <code>REBUILD</code></td>
 <td>The five bars of step 2 of <a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7282163654">the #283 rule</a>, on 1,000,000 generated rows and 100,000 DBpedia rows (<a href="https://github.com/humemai/tiervec/issues/283#issuecomment-7291288938">the S30 rule</a>)</td>
 <td>parked (missed a correctness bar): bars 1 and 2 were missed on both shapes; the rewritten lists kept their old length unless they had fewer candidates, but the mean degree still fell at every merge, to 14.81 and 17.74 at checkpoint 10 (<code>REBUILD</code> 20.80 and 24.73), and it lost more rows than <code>INSERT</code>; bars 3 to 5 held (<a href="#s30-results">results</a>); not merged; revisit if <code>INSERT</code> merges get a new pruning rule</td>
+</tr>
+<tr>
+<td>S31</td>
+<td>The repair of the tombstones of an <code>INSERT</code> merge keeps the live entries of each list it touches and replaces each deleted entry <code>v</code> by at most one row, the first live entry of <code>v</code> by distance from <code>v</code>, with no <code>select</code>, no fill, and no reverse link; a research switch only the benchmark calls (arm <code>tier-insert-patch</code>, with the diagnostic arm <code>tier-insert-patch-near</code>); <a href="https://github.com/humemai/tiervec/issues/318">#318</a></td>
+<td>The three repairs before it choose the whole list again for almost every older row at every merge; a repair that only replaces the deleted entries keeps the lists of a build, so <code>INSERT</code> closes at least half of its gap to <code>REBUILD</code></td>
+<td>The five bars of S29 with bar 2 judged against <code>REBUILD</code> minus 0.005, on 1,000,000 generated rows and 100,000 DBpedia rows (<a href="https://github.com/humemai/tiervec/issues/318#issuecomment-7301140156">the S31 rule</a>)</td>
+<td>parked (missed a correctness bar): bars 1 and 2 were missed on both shapes; the mean degree at checkpoint 10 stayed near that of <code>REBUILD</code> (20.39 and 24.23, against 20.81 and 24.73), yet it lost more rows than <code>INSERT</code>, so the first kill condition of #318 applied; bars 3 to 5 held (<a href="#s31-results">results</a>); not merged; revisit if a measurement of the edges of lost rows names a cause other than the degree and the choice of whole lists</td>
 </tr>
 </tbody>
 </table>
@@ -10886,6 +10915,121 @@
 </tbody>
 </table>
 <p>What was observed: the lists the repair rewrote ended at their length from before the merge unless they had fewer candidates, yet the mean degree fell at every merge and stayed below that of <code>REBUILD</code>, and the self searches lost more rows than with either control. The controls repeat S29 (mean degree within 0.0019, merge work within 0.06%). With S29 this ends the repair screens of #283: today's repair raises the degree, and both repairs that hold it down lower it below that of a build and lose more rows.</p>
+<h3 id="s31-results">S31 results<a class="headerlink" href="#s31-results" title="Permanent link">&para;</a></h3>
+<p>S31 failed. <a href="https://github.com/humemai/tiervec/issues/318#issuecomment-7301140156">The rule</a> was posted before the runs: <a href="https://github.com/humemai/tiervec/actions/runs/46581050812">46581050812</a> (1,000,000 generated rows) and <a href="https://github.com/humemai/tiervec/actions/runs/46578747271">46578747271</a> (100,000 DBpedia rows) on the research commit <code>229e9ce</code> (<a href="https://github.com/humemai/tiervec/blob/main/results/screen/s31-229e9ce.patch">patch</a>), each with <code>tier-rebuild</code>, <code>tier-insert</code>, <code>tier-insert-patch</code>, and <code>tier-insert-patch-near</code>, one run per arm. Bar 2 is judged against <code>REBUILD</code> minus 0.005 (<a href="https://github.com/humemai/tiervec/issues/318#issuecomment-7301038549">the answer on #318</a>). All tables and the method are in <a href="https://github.com/humemai/tiervec/blob/main/results/283/README.md#screen-s31-of-318-a-repair-that-replaces-only-the-deleted-entries">results/283</a>, which <code>results/283/report.py</code> writes. Nothing is timed, and no default or public API changes.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>1. Mean lost, 6 to 10 (at most the bound)</th>
+<th>2. Mean recall@10, 6 to 10, minus <code>REBUILD</code> at <code>ef</code> 10 / 20 / 100 (at least -0.005)</th>
+<th>3. Merge work, times <code>INSERT</code> (at most 1.25)</th>
+<th>4. Distances per search, times <code>INSERT</code> (at most 1.1)</th>
+<th>5. Files</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1M generated</td>
+<td>272.6 (bound 104.0) (fails)</td>
+<td>-0.0498 / -0.0377 / -0.0079 (fails)</td>
+<td>0.482</td>
+<td>0.942</td>
+<td>4 of 4 files <code>status=OK</code>, unreached 0, bad 0</td>
+<td>not passed</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td>191.8 (bound 66.8) (fails)</td>
+<td>-0.0367 / -0.0261 / -0.0088 (fails)</td>
+<td>0.459</td>
+<td>0.940</td>
+<td>4 of 4 files <code>status=OK</code>, unreached 0, bad 0</td>
+<td>not passed</td>
+</tr>
+</tbody>
+</table>
+<p>What would kill the idea, as #318 states it:</p>
+<table>
+<thead>
+<tr>
+<th>Condition (#318)</th>
+<th>Read</th>
+<th>Applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The degree stays within 2.0 of <code>REBUILD</code> and bar 1 is still missed on both shapes</td>
+<td>degree at 10 minus <code>REBUILD</code>: 1M generated -0.42, DBpedia 100k -0.50; bar 1: 1M generated missed, DBpedia 100k missed</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The degree drifts more than 2.0 from <code>REBUILD</code> by checkpoint 10</td>
+<td>1M generated -0.42, DBpedia 100k -0.50</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>tier-insert-patch-near</code> does as well as <code>tier-insert-patch</code> (its mean lost, 6 to 10, at most that of <code>tier-insert-patch</code> on both shapes)</td>
+<td>1M generated 328.2 against 272.6, DBpedia 100k 172.4 against 191.8</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>The predictions of #318 that are not bars ("outside" marks a figure outside the predicted range):</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Merge</th>
+<th>Mean degree at 10, minus <code>REBUILD</code> (within 2.0)</th>
+<th>Older rows, lost rate / <code>REBUILD</code>, in-degree 9 to 16, 17 to 24, 25 to 32, 33 or more (at most 1.3 each)</th>
+<th>Mean in-degree of the rows of the last merge, minus <code>REBUILD</code> (within 1.0)</th>
+<th>Merge work, times <code>INSERT</code> (0.3 to 0.6)</th>
+<th>Distances per search, times <code>INSERT</code> (below 1) and <code>REBUILD</code> (at most 1.05)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code>, patch repair</td>
+<td>-0.42</td>
+<td>2.17, 2.57, 4.24, 7.24 (outside)</td>
+<td>-1.32 (outside)</td>
+<td>0.482</td>
+<td>0.942 and 1.020</td>
+</tr>
+<tr>
+<td>1M generated</td>
+<td><code>INSERT</code>, patch repair, nearest to the row</td>
+<td>-0.20</td>
+<td>2.72, 3.44, 4.78, 8.38 (outside)</td>
+<td>-1.70 (outside)</td>
+<td>0.523</td>
+<td>0.904 and 0.978</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code>, patch repair</td>
+<td>-0.50</td>
+<td>2.91, 3.22, 3.42, 4.28 (outside)</td>
+<td>-1.24 (outside)</td>
+<td>0.459</td>
+<td>0.940 and 0.989</td>
+</tr>
+<tr>
+<td>DBpedia 100k</td>
+<td><code>INSERT</code>, patch repair, nearest to the row</td>
+<td>-0.31</td>
+<td>3.30, 2.79, 3.79, 3.56 (outside)</td>
+<td>-1.70 (outside)</td>
+<td>0.503</td>
+<td>0.915 and 0.963</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed: the repair replaced 0.9999 and 1.0000 of the deleted entries and kept the live ones, and the mean degree stayed near that of a build, yet the self searches lost more rows than with either control: 272.6 and 191.8 over checkpoints 6 to 10, against 136.6 and 83.0 for <code>INSERT</code> and 71.4 and 50.6 for <code>REBUILD</code>. At equal in-degree, older rows are lost 2.17 to 7.24 and 2.91 to 4.28 times as often as under <code>REBUILD</code> from 9 in-links up. The share of layer-0 edges whose reverse edge exists, a new counter, is 0.679 and 0.701 at checkpoint 10, against 0.559 and 0.658 for <code>INSERT</code> and 0.927 and 0.891 for <code>REBUILD</code>. The controls repeat S29 and S30 (mean degree within 0.0032 and 0.0035, merge work within 0.08% and 0.14%). By the first kill condition of #318, neither the degree nor choosing whole lists again explains the extra losses of <code>INSERT</code> merges, and the repair screens of the tombstones stop here.</p>
 
 
 
