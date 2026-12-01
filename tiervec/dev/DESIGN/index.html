@@ -2010,6 +2010,46 @@
 <p>A search can take a <code>SearchContext</code>, one method <code>expired()</code> for a deadline, a cancel flag, or both. The search asks it when it starts, before each tail and each segment, before more than 1024 candidates have been looked at since the last poll (tail scan, rerank, greedy descent, beam, exact scan of a segment). When the answer is true the search throws <code>SearchCancelledException</code>, and a stopped search holds nothing back. A search without a context pays a test for null in those loops.</p>
 <h3 id="merge">Merge<a class="headerlink" href="#merge" title="Permanent link">&para;</a></h3>
 <p>When the segment count exceeds <code>maxSegments</code>, or one segment is <code>deadFraction</code> hidden, the worker rebuilds the smallest segments (or the dead one) into one segment from their valid vectors only, throttled to <code>mergeRatePerSec</code> inserts per second so the cores that serve queries are not starved, copies the marks that were set meanwhile onto the new segment, and swaps it in. A search that started before the swap goes on with the old segments and their marks. The optional size-ratio trigger (<code>mergeTriggerRatio</code>) is described with the knobs.</p>
+<h4 id="segment-size">Segment size<a class="headerlink" href="#segment-size" title="Permanent link">&para;</a></h4>
+<p>A segment keeps its fp32 vectors in one <code>float[]</code>, so it holds at most about 2^31 floats, and the file format has the same bound:</p>
+<table>
+<thead>
+<tr>
+<th>Dimensions</th>
+<th style="text-align: right;">384</th>
+<th style="text-align: right;">768</th>
+<th style="text-align: right;">1024</th>
+<th style="text-align: right;">1536</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Most rows in one segment</td>
+<td style="text-align: right;">5,592,405</td>
+<td style="text-align: right;">2,796,202</td>
+<td style="text-align: right;">2,097,151</td>
+<td style="text-align: right;">1,398,101</td>
+</tr>
+</tbody>
+</table>
+<p>Below <code>2 * graph.M</code> dimensions the array of the layer 0 edges sets the bound instead.</p>
+<p>The limit that the tier builds to needs no setting:</p>
+<ol>
+<li>The memory budget is the smaller of the maximum heap of the JVM and <code>HostEnv.memoryBudgetBytes()</code>.</li>
+<li>The free memory is that budget minus what the segments and tail rows of the tier hold. A rebuild also subtracts the vectors that it reads.</li>
+<li>The limit is the largest segment whose build estimate (<code>estimatedBuildBytes</code>, from the dimension, <code>graph.M</code>, and <code>graph.sq8</code>) times 1.75, the free heap that <code>HostEnv</code> asks for under G1, fits in the free memory, or whose estimate is at most an eighth of the budget when that is larger.</li>
+<li>It is at least 100,000 rows, and never more than a segment can hold.</li>
+</ol>
+<p><code>maxSegmentRows</code> above 0 replaces steps 1 to 4 (a value above what a segment can hold counts as that). So while memory is free the limit is large and a tier merges as it did before, and the segments that are built later get smaller as the data fills the budget. With a budget of 48 GiB, default graph parameters, and fp32 at 768 dimensions, the limit is 2,796,202 rows with nothing held, 1,642,098 with 32.2 GB held, and 957,087 with the budget full.</p>
+<p>The rule is arithmetic for the storage of this version, in which every segment that a tier builds is on the heap. No study has measured which limit is best, and <a href="https://github.com/humemai/tiervec/issues/325">#325</a> is to replace the rule by one that chooses the storage too. The limit depends on the machine. A tier counts only its own data, so tiers that share a heap need a budget each from their host. A heap too small for the build can still run out of memory.</p>
+<ul>
+<li>A seal, a merge, or a rebuild whose rows do not fit in one segment builds several, in arrival order, each full but the last, one after the other under one permit, and publishes them in one swap. A search, a checkpoint, and a crash therefore see all of them or none, as with one segment.</li>
+<li>While the live rows of all segments fit in one segment, the merge rules above and below apply unchanged.</li>
+<li>Once they do not, a background merge takes only inputs whose live rows fit in one segment. The size-ratio trigger is off. The count rule counts and takes only the segments that are at most half full, so any two of them fit together, and the segment count can stay above <code>maxSegments</code>: once no merge is due, it is at most <code>maxSegments</code> plus about twice the live rows divided by the limit. A segment that is more than half full is rewritten only by the dead rule, the fold, or <code>mergeNow</code>. The fold takes the smallest marked segments that fit.</li>
+<li><code>mergeNow</code> puts the live rows into as few segments as can hold them. It leaves a segment that has no hidden row and the limit or more rows as it is, and builds nothing when that would neither drop a row nor leave fewer segments.</li>
+<li>The limit is not part of the fingerprint and changes no file. A segment above it (built when more memory was free, or read by <code>open</code>) stays until it has hidden rows and the dead rule or <code>mergeNow</code> takes it, which splits it.</li>
+<li>The estimate that a permit is asked for still counts all rows of the call as one graph, so for a split build it is higher than needed.</li>
+</ul>
 <h4 id="sealing-beside-a-merge">Sealing beside a merge<a class="headerlink" href="#sealing-beside-a-merge" title="Permanent link">&para;</a></h4>
 <p>A merge can take far longer than the tail takes to fill. So that <code>add</code> does not wait for the end of a merge, the build threads of a background merge look at the tail between their inserts (every 64 rows, during the pauses of <code>mergeRatePerSec</code>, and once before they seal the merged graph). When the active tail holds half of the hard tail limit, one of those threads stops inserting, seals the tail by itself, with the three steps of a seal, and then goes on with the merge (<a href="https://github.com/humemai/tiervec/issues/216">#216</a>). No thread is added, and with a host environment no task. A merge that ends before the tail reaches that size does nothing of this.</p>
 <ul>
@@ -2050,7 +2090,7 @@
 </tr>
 <tr>
 <td>Memory budget</td>
-<td>A background merge waits while <code>bytesHeld()</code> plus its estimate is above <code>env.memoryBudgetBytes()</code>. A seal beside a merge starts only when <code>bytesHeld()</code> plus the estimates of both builds fit. The seal threshold becomes the smaller of <code>tailLimit</code> and about an eighth of the budget in tail rows, at least 64, and the hard tail limit follows. A call of <code>mergeNow</code> asks for a permit only.</td>
+<td>Without <code>maxSegmentRows</code> it sets the <a href="#segment-size">segment size</a>. A background merge waits while <code>bytesHeld()</code> plus its estimate is above <code>env.memoryBudgetBytes()</code>. A seal beside a merge starts only when <code>bytesHeld()</code> plus the estimates of both builds fit. The seal threshold becomes the smaller of <code>tailLimit</code> and about an eighth of the budget in tail rows, at least 64, and the hard tail limit follows. A call of <code>mergeNow</code> asks for a permit only.</td>
 </tr>
 <tr>
 <td><code>close</code></td>
@@ -2134,6 +2174,11 @@
 <td><code>buildThreads</code></td>
 <td><code>max(1, min(4, cpus - 1))</code></td>
 <td>Threads of one seal or merge build.</td>
+</tr>
+<tr>
+<td><code>maxSegmentRows</code></td>
+<td>0</td>
+<td>Optional override of the most rows of a segment that a seal, a merge, or a rebuild builds. 0 means automatic, from the dimension, the graph parameters, and the memory budget. See <a href="#segment-size">Segment size</a>.</td>
 </tr>
 <tr>
 <td><code>splitBeam</code></td>
