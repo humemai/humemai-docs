@@ -574,6 +574,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-next-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The next release
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The next release">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-release-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the release needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-a-host-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -585,10 +613,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-agent-memory-needs-next" class="md-nav__link">
+  <a href="#parked" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What agent memory needs next
+        Parked
       
     </span>
   </a>
@@ -1511,6 +1539,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-next-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The next release
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The next release">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-release-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the release needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-a-host-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1522,10 +1578,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-agent-memory-needs-next" class="md-nav__link">
+  <a href="#parked" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What agent memory needs next
+        Parked
       
     </span>
   </a>
@@ -1681,7 +1737,87 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>The order of work follows one question: what does a database that embeds this index for agent memory need from it? The list is ordered by that need. It has no dates of its own (see <a href="#milestones">Milestones</a>). Each item is a GitHub issue with a problem statement, an acceptance test, and an explicit out-of-scope list. What exists today is in <a href="../STATUS/">STATUS.md</a>, and the architecture is in <a href="../DESIGN/">DESIGN.md</a>.</p>
+<p>The order of work follows the bar of the next release. Each item is a GitHub issue with a problem statement and a statement of when it is done. The list has no dates of its own (see <a href="#milestones">Milestones</a>). What exists today is in <a href="../STATUS/">STATUS.md</a>, and the architecture is in <a href="../DESIGN/">DESIGN.md</a>.</p>
+<h2 id="the-next-release">The next release<a class="headerlink" href="#the-next-release" title="Permanent link">&para;</a></h2>
+<p>There is no further release until the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass. The next one is <code>0.2.0</code>. The pass bars are written on the issue before the runs they apply to, and the issue holds the plan and the order of the steps. Today the gates do not pass, and nothing is measured at 10 million vectors.</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size</td>
+<td>10 million realistic vectors, at 768 and at 1,536 dimensions</td>
+</tr>
+<tr>
+<td>Both shapes of memory</td>
+<td>One large memory that a team shares, and thousands of small memories on one machine</td>
+</tr>
+<tr>
+<td>Default settings</td>
+<td>A user chooses no algorithm, tier layout, or quantization for a number of vectors. The library picks segment size, storage, and codes from the number of vectors, the dimension, and the memory budget that the host gives it. Overrides are optional, and the gates run on the defaults</td>
+</tr>
+<tr>
+<td>Beyond 10 million</td>
+<td>A database host can have larger collections, but more than 10 million is not a goal of this release. The segment cap and the file format should not rule it out</td>
+</tr>
+<tr>
+<td>A DiskANN-style build</td>
+<td>A fallback only: it is looked at again if search over capped segments misses the latency gate at 3 or 10 million vectors</td>
+</tr>
+</tbody>
+</table>
+<p>The bars on <a href="https://github.com/humemai/tiervec/issues/321">#321</a> are written for one large collection. No pass bar for the thousands of small memories is written yet.</p>
+<h3 id="what-the-release-needs">What the release needs<a class="headerlink" href="#what-the-release-needs" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Part in the release</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/321">#321</a></td>
+<td>The gates themselves: the pass bars, written before the runs, and the steps from 1 million to 10 million</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/322">#322</a></td>
+<td>A segment size limit that seals, merges, and rebuilds respect</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/325">#325</a></td>
+<td>Default settings: the library picks segment size, storage, and codes from the row count, the dimension, and the memory budget</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/327">#327</a></td>
+<td>New segments are mapped without a reopen, and builds fit in memory, so that 1,536 dimensions can reach 10 million</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/326">#326</a></td>
+<td>A search over mapped vectors reads fewer rows from disk</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/164">#164</a></td>
+<td>The measurement of SQ8 codes in memory with mapped fp32 vectors, the route at 1,536 dimensions, and the decision on 1-bit codes, which come afterwards and only if timing shows they are worth it</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/4">#4</a></td>
+<td>The default merge policy, which sets how many segments a search walks</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/60">#60</a></td>
+<td>One large shared memory: many writers and readers, throughput, tail latency, and crashes at size</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/226">#226</a></td>
+<td>Thousands of small memories: what it costs to checkpoint and unload an idle one</td>
+</tr>
+</tbody>
+</table>
 <h2 id="what-a-host-needs">What a host needs<a class="headerlink" href="#what-a-host-needs" title="Permanent link">&para;</a></h2>
 <p>A host is the database that runs the index in its own process. These are the properties that decide whether an index fits a host, as opposed to fitting a benchmark:</p>
 <ul>
@@ -1692,116 +1828,195 @@
 <li>A filter from the host's query language (an allowed set of ids) is fast and correct at every selectivity.</li>
 <li>Memory is bounded, and the host, not the index, owns threads, build concurrency, and the memory budget.</li>
 <li>Rebuild and merge cost does not stall queries while writes continue.</li>
-<li>Small and medium collections work well by default, with few knobs.</li>
+<li>One large shared memory and thousands of small ones both work on the default settings, where the one input a host gives is a memory budget.</li>
 <li>It runs on the JVM and in a native image.</li>
 </ul>
-<h2 id="what-agent-memory-needs-next">What agent memory needs next<a class="headerlink" href="#what-agent-memory-needs-next" title="Permanent link">&para;</a></h2>
-<p>The target is to be a good index, and if the measurements allow it the best one, for the memory of an agent inside a database: continuous creates, reads, updates, and deletes. <a href="../RELATED-WORK/">RELATED-WORK.md</a> (2026-11-28) found that tiervec cannot claim this today, and <a href="../AGENT-MEMORY-BENCHMARK/">AGENT-MEMORY-BENCHMARK.md</a> defines the measurement that could. The research of 2026-11-30 ranks the next experiments (<a href="../RESEARCH-2026-11-30/">RESEARCH-2026-11-30.md</a>), and its credibility check says which of them rest on weak sources (<a href="../CREDIBILITY-2026-11-30/">CREDIBILITY-2026-11-30.md</a>). The order below follows that review. The new items are in the milestone <a href="https://github.com/humemai/tiervec/milestones">agent-memory workload</a>. A result that favors another design changes the design, breaking changes included.</p>
+<h2 id="parked">Parked<a class="headerlink" href="#parked" title="Permanent link">&para;</a></h2>
+<p>These issues are open and wait. Each has a condition under which it is taken up again, also written on the issue.</p>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>Question</th>
-<th>Open issues</th>
-<th>Done</th>
+<th>Issue</th>
+<th>Subject</th>
+<th>When to revisit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>What happens to recall, freshness, latency, write cost, memory, and restart under churn, and against a live graph, JVector, and Lucene?</td>
-<td><a href="https://github.com/humemai/tiervec/issues/159">#159</a>, <a href="https://github.com/humemai/tiervec/issues/160">#160</a></td>
-<td><a href="https://github.com/humemai/tiervec/issues/250">#250</a></td>
+<td><a href="https://github.com/humemai/tiervec/issues/19">#19</a></td>
+<td>Later: work that waits until the host contract holds</td>
+<td>Revisit the on-disk graph (a DiskANN-style build) if search over capped segments misses the latency gate at 3 or 10 million vectors, or when collections beyond 10 million become a goal. Revisit the other items when the 0.2.0 gates pass.</td>
 </tr>
 <tr>
-<td>2</td>
-<td>Do answers and recall hold under a steady stream of changes? Snapshot reads for batches (<a href="../STATUS/#atomic-batches">built</a>), and the update rules of long-lived graphs</td>
-<td><a href="https://github.com/humemai/tiervec/issues/161">#161</a>, <a href="https://github.com/humemai/tiervec/issues/249">#249</a></td>
-<td><a href="https://github.com/humemai/tiervec/issues/163">#163</a>, <a href="https://github.com/humemai/tiervec/issues/16">#16</a></td>
+<td><a href="https://github.com/humemai/tiervec/issues/67">#67</a></td>
+<td>Evidence page: how the tiervec measurements are published</td>
+<td>Revisit when the results of the release gates are published.</td>
 </tr>
 <tr>
-<td>3</td>
-<td>Is filtered search good at every share, also for filters that follow the data?</td>
-<td><a href="https://github.com/humemai/tiervec/issues/162">#162</a>, <a href="https://github.com/humemai/tiervec/issues/12">#12</a></td>
-<td></td>
+<td><a href="https://github.com/humemai/tiervec/issues/69">#69</a></td>
+<td>JOSS submission: a short software paper, not before 2027-05-08</td>
+<td>Revisit from 2027-05-08, the earliest date for the submission.</td>
 </tr>
 <tr>
-<td>4</td>
-<td>Can a host keep thousands of collections, and restart without sealing first?</td>
-<td><a href="https://github.com/humemai/tiervec/issues/226">#226</a></td>
-<td><a href="https://github.com/humemai/tiervec/issues/165">#165</a>, <a href="https://github.com/humemai/tiervec/issues/158">#158</a></td>
+<td><a href="https://github.com/humemai/tiervec/issues/71">#71</a></td>
+<td>Rust implementation: pilot, scope and a shared file format as the contract</td>
+<td>Revisit when the 0.2.0 gates pass, or earlier if a host commits to the Rust build.</td>
 </tr>
 <tr>
-<td>5</td>
-<td>How much memory does a row need?</td>
-<td><a href="https://github.com/humemai/tiervec/issues/164">#164</a>, <a href="https://github.com/humemai/tiervec/issues/72">#72</a>, <a href="https://github.com/humemai/tiervec/issues/73">#73</a>, <a href="https://github.com/humemai/tiervec/issues/74">#74</a></td>
-<td></td>
+<td><a href="https://github.com/humemai/tiervec/issues/72">#72</a></td>
+<td>Quantization: screen SQ8 on the graph tier at 100k and 1M, JVM and native image</td>
+<td>Revisit when the 1,536-dimension route (#164) needs a figure that the gate runs do not give, such as SQ8 in the native image.</td>
 </tr>
 <tr>
-<td>6</td>
-<td>Which merge layout and merge mode cost least at equal recall?</td>
-<td><a href="https://github.com/humemai/tiervec/issues/4">#4</a>, <a href="https://github.com/humemai/tiervec/issues/249">#249</a></td>
-<td><a href="https://github.com/humemai/tiervec/issues/16">#16</a>, <a href="https://github.com/humemai/tiervec/issues/216">#216</a></td>
+<td><a href="https://github.com/humemai/tiervec/issues/73">#73</a></td>
+<td>Binary quantization: recall at 1M and the re-rank policy</td>
+<td>Revisit when the 1-bit codes of #164 are timed.</td>
 </tr>
 <tr>
-<td>7</td>
-<td>How large is one agent's memory? The layout advice of step 4 and the weight on the exact path assume hundreds to a few thousand vectors per memory, which rests on benchmark datasets only</td>
+<td><a href="https://github.com/humemai/tiervec/issues/74">#74</a></td>
+<td>Product quantization: scope and a decision</td>
+<td>Revisit if SQ8 codes miss the memory gate at 10 million vectors, or when collections beyond 10 million become a goal.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/76">#76</a></td>
+<td>ARM: measure the JVM kernels and the native image on real arm64 hardware</td>
+<td>Revisit when dedicated arm64 hardware is available for timed runs.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/78">#78</a></td>
+<td>ArcadeDB integration: plan, scope and what ArcadeDB has to provide</td>
+<td>Revisit when the 0.2.0 gates pass.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/79">#79</a></td>
+<td>Systems paper: outline, claims and the evidence list</td>
+<td>Revisit when the results of the release gates are in.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/97">#97</a></td>
+<td>Rotate the Central user token before 2027-11</td>
+<td>Revisit before the token expires, around 2027-11.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/117">#117</a></td>
+<td>Re-run the native INT8 against FP32 comparison on the merge of jvector 709 and on the first release that has it</td>
+<td>Revisit when the 0.2.0 gates pass, or earlier if native INT8 is considered for the graph tier.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/121">#121</a></td>
+<td>Head-to-head: tiervec graph tier against jvector (FP32 and INT8) at 100k, 1M and 10M</td>
+<td>Revisit when the 0.2.0 gates pass. Its 10 million cell can then use the data of the gates.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/159">#159</a></td>
+<td>Benchmark: replay an agent-memory runbook and score recall, freshness, latency, write cost, memory, and restart under churn</td>
+<td>Revisit when the 0.2.0 gates pass, for the comparison with other designs under churn.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/161">#161</a></td>
+<td>Graphs that live through deletes: measure alpha and repair low-degree nodes before graph reuse becomes a default</td>
+<td>Revisit when a release gate needs <code>INSERT</code> merges, or when the 0.2.0 gates pass.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/162">#162</a></td>
+<td>Filtered search: try a filter-aware walk before falling back to a scan</td>
+<td>Revisit when the filtered-search gate misses at 1 or 3 million vectors.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/181">#181</a></td>
+<td>Use smaller graph chunks: at 20 rows the live graph holds about 16 times more bytes per row than it needs</td>
+<td>Revisit when memory per small collection is what stands between the release and its many-small-collections requirement, or when the spread between runs on the benchmark host is explained.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/254">#254</a></td>
+<td>Format: name the lock call, because a Rust process can take the directory lock while Java holds it</td>
+<td>Revisit before any Rust code takes the directory lock.</td>
+</tr>
+<tr>
 <td><a href="https://github.com/humemai/tiervec/issues/263">#263</a></td>
-<td></td>
+<td>Workload: the size of an agent's memory is an assumption; find sizes from real deployments</td>
+<td>Revisit when one of the asked projects answers, or when a default for small collections depends on their size.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/275">#275</a></td>
+<td>Design: which algorithm and which vector codes each tier uses, with configurable defaults</td>
+<td>Revisit when the default rules of #325 are chosen, or when a gate misses on a default that this design covers.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/290">#290</a></td>
+<td>Host contract: awaitReady, flush, drop and clear, and verify are planned, but their issues are closed</td>
+<td>Revisit when ArcadeDB integration (#78) starts, or when a release gate needs one of these calls.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/297">#297</a></td>
+<td>Seal by age: a slow writer above smallLimit gets a new segment of about 5 rows a minute and 14 to 38 times the graph work</td>
+<td>Revisit if a user reports the slow-writer case, or a gate run shows small segments from the seal by age.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/315">#315</a></td>
+<td>Outside slot (S22, S23): add it as an opt-in setting, since it passed on real embeddings</td>
+<td>Revisit when the recall gate after replaces and deletes misses because rows are cut off, or when the 0.2.0 gates pass.</td>
 </tr>
 </tbody>
 </table>
+<p>The research behind the order of the parked work on agent memory is in <a href="../RELATED-WORK/">RELATED-WORK.md</a>, <a href="../RESEARCH-2026-11-30/">RESEARCH-2026-11-30.md</a>, and its <a href="../CREDIBILITY-2026-11-30/">credibility check</a>, and <a href="../AGENT-MEMORY-BENCHMARK/">AGENT-MEMORY-BENCHMARK.md</a> defines the benchmark against other designs. A result that favors another design changes the design, breaking changes included.</p>
 <h2 id="decisions-in-force">Decisions in force<a class="headerlink" href="#decisions-in-force" title="Permanent link">&para;</a></h2>
 <p>Each is the current decision and open to change. The reasons are on the issues.</p>
 <ul>
-<li>ArcadeDB: no more integration work (<a href="https://github.com/humemai/tiervec/issues/78">#78</a>) until the comparison of tiervec's merges with JVector's compactor (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>) is done, because ArcadeDB's own branch already merges with that compactor (decided 2026-11-30).</li>
+<li>Release: none until the gates pass, at 768 and 1,536 dimensions, on default settings (<a href="https://github.com/humemai/tiervec/issues/321">#321</a>, decided 2026-12-01).</li>
+<li>ArcadeDB: the comparison of tiervec's merges with JVector's compactor is done (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>), and integration work (<a href="https://github.com/humemai/tiervec/issues/78">#78</a>) is parked until the gates pass.</li>
 <li>Rust: the pilot ends after its timing run against the native image, and no write path is ported until a host commits to Rust (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>, decided 2026-11-30).</li>
+<li>Screens: every screen also runs on one real-data pool (<a href="https://github.com/humemai/tiervec/issues/270">#270</a>, decided 2026-11-30).</li>
 <li>Benchmark: time-window filters and a decayed ranking come in as a counting screen after the top three experiments of the research page (<a href="https://github.com/humemai/tiervec/issues/251">#251</a>, decided 2026-11-30).</li>
-<li>The size of an agent's memory is an assumption until sizes from a real deployment are found (<a href="https://github.com/humemai/tiervec/issues/263">#263</a>).</li>
+<li>The size of a small agent memory is an assumption until sizes from a real deployment are found (<a href="https://github.com/humemai/tiervec/issues/263">#263</a>).</li>
 </ul>
-<p>The lists follow the labels <code>now</code>, <code>next</code>, and <code>later</code> of the open issues, with each issue's milestone.</p>
+<p>The lists below follow the labels <code>now</code>, <code>next</code>, and <code>later</code> of the open issues, with each issue's milestone.</p>
 <h2 id="now">Now<a class="headerlink" href="#now" title="Permanent link">&para;</a></h2>
 <p>Being worked on now: an open pull request or a run in progress.</p>
 <ul>
-<li><a href="https://github.com/humemai/tiervec/issues/71">#71</a>: Rust implementation: pilot, scope and a shared file format as the contract</li>
-<li><a href="https://github.com/humemai/tiervec/issues/161">#161</a>: Graphs that live through deletes: measure alpha and repair low-degree nodes before graph reuse becomes a default (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/249">#249</a>: Benchmark: compare tiervec's merges with JVector's compactor under deletes (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/285">#285</a>: CI: pull request checks run past 15 minutes on 9 of the last 20 heads</li>
+<li><a href="https://github.com/humemai/tiervec/issues/322">#322</a>: A segment cannot hold more than 2^31 floats, and merges and rebuilds do not cap its size (milestone: 0.2.0 release gates)</li>
 </ul>
 <h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
 <p>After the Now items.</p>
 <ul>
-<li><a href="https://github.com/humemai/tiervec/issues/4">#4</a>: Choose the default merge policy: one large segment plus a small recent one (milestone: 0.2.0 scale and host contract)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/60">#60</a>: Scale target: one shared agent memory for a team (1M to 10M vectors, many concurrent writers and readers, crash safe) (milestone: 0.3.0 scale and research)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/159">#159</a>: Benchmark: replay an agent-memory runbook and score recall, freshness, latency, write cost, memory, and restart under churn (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/162">#162</a>: Filtered search: try a filter-aware walk before falling back to a scan (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/164">#164</a>: Memory per vector: SQ8 codes on the heap with mapped fp32 vectors, then a decision on 1-bit codes with rerank (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/181">#181</a>: Use smaller graph chunks: at 20 rows the live graph holds about 16 times more bytes per row than it needs (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/226">#226</a>: Unloading an idle tier takes about 26 ms, and an unchanged checkpoint costs as much (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/263">#263</a>: Workload: the size of an agent's memory is an assumption; find sizes from real deployments (milestone: agent-memory workload)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/270">#270</a>: Screens: the generated data has clusters that share almost no graph edges, unlike real embeddings; run every screen on a real-data pool as well</li>
-<li><a href="https://github.com/humemai/tiervec/issues/275">#275</a>: Design: which algorithm and which vector codes each tier uses, with configurable defaults</li>
+<li><a href="https://github.com/humemai/tiervec/issues/4">#4</a>: Choose the default merge policy: one large segment plus a small recent one (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/60">#60</a>: Scale target: one shared agent memory for a team (1M to 10M vectors, many concurrent writers and readers, crash safe) (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/164">#164</a>: Memory per vector: SQ8 codes on the heap with mapped fp32 vectors, then a decision on 1-bit codes with rerank (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/226">#226</a>: Unloading an idle tier takes about 26 ms, and an unchanged checkpoint costs as much (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/321">#321</a>: Release gate: 10 million real vectors at 768 and 1,536 dimensions must work on default settings (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/325">#325</a>: Choose segment size, storage, and codes from the row count, the dimension, and the memory budget (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/326">#326</a>: Mapped vectors: a search and a filtered scan read far more fp32 rows from disk than they need (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/327">#327</a>: Map newly sealed and merged segments without a reopen, and make builds fit in memory (milestone: 0.2.0 release gates)</li>
 </ul>
 <h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>
-<p>Tracked, not scheduled. <a href="https://github.com/humemai/tiervec/issues/19">#19</a> keeps a checklist of items that wait until the host contract holds; each becomes its own issue when it is promoted.</p>
+<p>Tracked, not scheduled.</p>
 <ul>
-<li><a href="https://github.com/humemai/tiervec/issues/19">#19</a>: Later: work that waits until the host contract holds</li>
+<li><a href="https://github.com/humemai/tiervec/issues/19">#19</a>: Later: work that waits until the host contract holds (milestone: after 0.2.0)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/67">#67</a>: Evidence page: how the tiervec measurements are published (milestone: paper evidence)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/69">#69</a>: JOSS submission: a short software paper, not before 2027-05-08 (milestone: JOSS submission (not before 2027-05-08))</li>
-<li><a href="https://github.com/humemai/tiervec/issues/72">#72</a>: Quantization: screen SQ8 on the graph tier at 100k and 1M, JVM and native image (milestone: 0.3.0 scale and research)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/73">#73</a>: Binary quantization: recall at 1M and the re-rank policy (milestone: 0.3.0 scale and research)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/74">#74</a>: Product quantization: scope and a decision (milestone: 0.3.0 scale and research)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/71">#71</a>: Rust implementation: pilot, scope and a shared file format as the contract (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/72">#72</a>: Quantization: screen SQ8 on the graph tier at 100k and 1M, JVM and native image (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/73">#73</a>: Binary quantization: recall at 1M and the re-rank policy (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/74">#74</a>: Product quantization: scope and a decision (milestone: after 0.2.0)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/76">#76</a>: ARM: measure the JVM kernels and the native image on real arm64 hardware (milestone: paper)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/78">#78</a>: ArcadeDB integration: plan, scope and what ArcadeDB has to provide (milestone: integration and upkeep)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/79">#79</a>: Systems paper: outline, claims and the evidence list (milestone: paper)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/97">#97</a>: Rotate the Central user token before 2027-11 (milestone: integration and upkeep)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/117">#117</a>: Re-run the native INT8 against FP32 comparison on the merge of jvector 709 and on the first release that has it</li>
+<li><a href="https://github.com/humemai/tiervec/issues/117">#117</a>: Re-run the native INT8 against FP32 comparison on the merge of jvector 709 and on the first release that has it (milestone: after 0.2.0)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/121">#121</a>: Head-to-head: tiervec graph tier against jvector (FP32 and INT8) at 100k, 1M and 10M (milestone: paper evidence)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/254">#254</a>: Format: name the lock call, because a Rust process can take the directory lock while Java holds it</li>
+<li><a href="https://github.com/humemai/tiervec/issues/159">#159</a>: Benchmark: replay an agent-memory runbook and score recall, freshness, latency, write cost, memory, and restart under churn (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/161">#161</a>: Graphs that live through deletes: measure alpha and repair low-degree nodes before graph reuse becomes a default (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/162">#162</a>: Filtered search: try a filter-aware walk before falling back to a scan (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/181">#181</a>: Use smaller graph chunks: at 20 rows the live graph holds about 16 times more bytes per row than it needs (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/254">#254</a>: Format: name the lock call, because a Rust process can take the directory lock while Java holds it (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/263">#263</a>: Workload: the size of an agent's memory is an assumption; find sizes from real deployments (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/275">#275</a>: Design: which algorithm and which vector codes each tier uses, with configurable defaults (milestone: after 0.2.0)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/290">#290</a>: Host contract: awaitReady, flush, drop and clear, and verify are planned, but their issues are closed (milestone: integration and upkeep)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/297">#297</a>: Seal by age: a slow writer above smallLimit gets a new segment of about 5 rows a minute and 14 to 38 times the graph work (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/315">#315</a>: Outside slot (S22, S23): add it as an opt-in setting, since it passed on real embeddings (milestone: after 0.2.0)</li>
 </ul>
 <h2 id="milestones">Milestones<a class="headerlink" href="#milestones" title="Permanent link">&para;</a></h2>
-<p>The issues are grouped in milestones: two releases, <code>0.2.0 scale and host contract</code> and <code>0.3.0 scale and research</code>, each tagged when its issues are done, and the themes <code>agent-memory workload</code>, <code>paper evidence</code>, <code>paper</code>, <code>JOSS submission</code>, and <code>integration and upkeep</code> (<a href="https://github.com/humemai/tiervec/milestones">list</a>). No milestone has a due date that this project set for itself. The dates that come from outside are the JOSS submission, not before 2027-05-08 because JOSS asks for six months of public history (<a href="https://github.com/humemai/tiervec/issues/69">#69</a>), with the arXiv preprint of the systems paper at the same time (<a href="https://github.com/humemai/tiervec/issues/79">#79</a>), and the Central token, which expires around 2027-11 (<a href="https://github.com/humemai/tiervec/issues/97">#97</a>).</p>
+<p><code>0.2.0 release gates</code> holds the gates and what they need. <code>after 0.2.0</code> holds the parked work on the index. <code>paper evidence</code>, <code>paper</code>, <code>JOSS submission</code>, and <code>integration and upkeep</code> keep their themes, and their open issues are parked too (<a href="https://github.com/humemai/tiervec/milestones">list</a>). No milestone has a due date that this project set for itself. The dates that come from outside are the JOSS submission, not before 2027-05-08 because JOSS asks for six months of public history (<a href="https://github.com/humemai/tiervec/issues/69">#69</a>), with the arXiv preprint of the systems paper at the same time (<a href="https://github.com/humemai/tiervec/issues/79">#79</a>), and the Central token, which expires around 2027-11 (<a href="https://github.com/humemai/tiervec/issues/97">#97</a>).</p>
 <h2 id="how-to-read-measurements">How to read measurements<a class="headerlink" href="#how-to-read-measurements" title="Permanent link">&para;</a></h2>
 <p>The harness is in the repository (<a href="../BENCHMARKS/">BENCHMARKS.md</a>), and the result files committed so far are listed in <a href="../EVIDENCE/">EVIDENCE.md</a>. A single run (n=1) is descriptive: it shows what happened, not what usually happens. A claim of a 1.3x difference or larger needs at least five runs, each in a fresh JVM, and a smaller difference needs more. Every study states its claim, its arms, its number of runs, and the bound it must meet before it runs. Memory figures say which unit and which counter they use, and latency figures say whether the JIT was warm.</p>
 <h2 id="non-goals">Non-goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h2>
