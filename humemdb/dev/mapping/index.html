@@ -681,6 +681,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#collations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-declared-mapping" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -871,6 +882,17 @@
     <span class="md-ellipsis">
       
         Value types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collations
       
     </span>
   </a>
@@ -1075,6 +1097,38 @@
 </tbody>
 </table>
 <p>The rules apply from the top. Dates and datetimes are never inferred. To compare them, <a href="../dates/">declare their types</a>.</p>
+<h2 id="collations">Collations<a class="headerlink" href="#collations" title="Permanent link">&para;</a></h2>
+<p>Cypher compares strings exactly, as Neo4j does, whatever collation a column declares. A column declared <code>COLLATE NOCASE</code>, <code>RTRIM</code>, or one of your own is compared with <code>COLLATE BINARY</code> in <code>WHERE</code>, <code>IN</code>, <code>ORDER BY</code>, <code>DISTINCT</code>, grouping, and <code>min()</code> and <code>max()</code>. SQL on the same file still follows the column's collation.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>How it behaves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A relationship over a foreign key</td>
+<td>joins by the collation of the referenced column, as the foreign key does, so a row that references <code>'work'</code> is related to the <code>NOCASE</code> key <code>'Work'</code>, and reads that key as <code>'Work'</code></td>
+</tr>
+<tr>
+<td>An equality or <code>IN</code> on a <code>NOCASE</code> or <code>RTRIM</code> column</td>
+<td>still uses an index of the column</td>
+</tr>
+<tr>
+<td><code>&lt;</code>, <code>&gt;</code>, and <code>ORDER BY</code> on such a column</td>
+<td>do not use an index under that collation; an index on <code>column COLLATE BINARY</code> serves them</td>
+</tr>
+<tr>
+<td><code>CREATE INDEX</code> and <code>CREATE CONSTRAINT</code> in Cypher on such a column</td>
+<td>index <code>column COLLATE BINARY</code>, so <code>'Alice'</code> and <code>'alice'</code> are two values of a unique property</td>
+</tr>
+<tr>
+<td>A column of a view, in a declared mapping</td>
+<td>is compared exactly, also as the key of a relationship</td>
+</tr>
+</tbody>
+</table>
 <h2 id="a-declared-mapping">A declared mapping<a class="headerlink" href="#a-declared-mapping" title="Permanent link">&para;</a></h2>
 <p>In Python, you can pass <code>mapping=</code> to <code>connect()</code> to declare node tables instead of inferring them. Each property is a column of the same name, with one of the types <code>integer</code>, <code>float</code>, <code>string</code>, <code>boolean</code>, <code>bytes</code>, <code>any</code>, <code>json</code>, <code>date</code>, <code>datetime</code>, or <code>localdatetime</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">declared</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
