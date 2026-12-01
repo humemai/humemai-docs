@@ -1101,6 +1101,7 @@
 </ul>
 <h2 id="not-supported">Not supported<a class="headerlink" href="#not-supported" title="Permanent link">&para;</a></h2>
 <ul>
+<li>A value that is a date or datetime on one row and something else on another, such as <code>coalesce(e.at, 'never')</code> or <code>coalesce()</code> of an <code>at</code> column and a naive parameter, is not compared, ordered, or grouped by: SQL would compare the two as text. Returned as it is, it comes back as ISO-8601 text.</li>
 <li><code>toString()</code> of a date or datetime is refused.</li>
 <li>A fraction of a second finer than a microsecond is refused.</li>
 <li>An offset is at most 18 hours.</li>
