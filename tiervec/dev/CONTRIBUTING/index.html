@@ -1784,7 +1784,7 @@
 <tbody>
 <tr>
 <td>Every pull request</td>
-<td>The documentation build and the workflow check. The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, and the benchmark smoke on JDK 21, each when the pull request changes a file it reads (below). The Maven Central dry run and the measurement workflows start only when the files they cover change (<code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> run on <code>main</code> instead).</td>
+<td>The documentation build and the workflow check. The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, and the benchmark smoke on JDK 21, each when the pull request changes a file it reads (below). The Maven Central dry run and the measurement workflows start only when the files they cover change (<code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> run on <code>main</code> instead). <code>scale-gates.yml</code>, the smoke of the <a href="../BENCHMARKS/#the-release-gates">release gates</a>, starts on a pull request and on a push to <code>main</code> that change its program or its bars.</td>
 </tr>
 <tr>
 <td>A pull request that changes <code>src/smoke</code>, <code>META-INF/native-image</code>, <code>Kern.java</code>, <code>Kernels.java</code>, <code>NKernels.java</code> or <code>native-image.yml</code></td>
