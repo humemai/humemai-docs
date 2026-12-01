@@ -687,6 +687,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#creating-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating nodes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-refused" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -867,6 +878,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#creating-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating nodes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-refused" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -982,7 +1004,7 @@
 <div class="hm-banner">
 <p><strong>Not released.</strong> There is no package to install yet, and the API will change.</p>
 </div>
-<p>HumemDB compiles Cypher to SQL and runs it on SQLite, over the tables of the <a href="../mapping/">mapping</a>. Today that is <strong>reads, search, and schema commands</strong>. It follows openCypher and Neo4j's meaning: where SQLite would answer differently, a statement either follows Cypher or is refused.</p>
+<p>HumemDB compiles Cypher to SQL and runs it on SQLite, over the tables of the <a href="../mapping/">mapping</a>. Today that is <strong>reads, search, schema commands, and <code>CREATE</code> of nodes</strong>. It follows openCypher and Neo4j's meaning: where SQLite would answer differently, a statement either follows Cypher or is refused.</p>
 <p>The list of every feature, with its id, is the <a href="https://github.com/humemai/humemdb/blob/main/docs/research/cypher-support-matrix.csv">support matrix</a>. The matrix also lists what is planned, so check a feature here first. How the answers are compared with Neo4j's is described in the <a href="https://github.com/humemai/humemdb/blob/main/crates/humemdb-conformance/README.md">conformance tests</a>.</p>
 <h2 id="what-works">What works<a class="headerlink" href="#what-works" title="Permanent link">&para;</a></h2>
 <table>
@@ -1058,72 +1080,138 @@
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[{'name': 'Alan'}, {'name': 'Grace'}]
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>[{'name': 'Ada', 'friends': 1}, {'name': 'Alan', 'friends': 0}, {'name': 'Grace', 'friends': 1}]
 </code></pre></div>
+<h2 id="creating-nodes">Creating nodes<a class="headerlink" href="#creating-nodes" title="Permanent link">&para;</a></h2>
+<p><code>CREATE</code> of nodes is the one Cypher write that is built. It comes after any reading clauses, may create several nodes, and may end with a <code>RETURN</code>, which shows the tables after the writes. Each node is one row of its table, once for every row that the reading part gives. The statement is one transaction, or a part of the open <a href="../transactions/">block</a>: it leaves the graph that Neo4j would, or it fails and changes nothing.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">memory</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE memory(id INTEGER PRIMARY KEY, body TEXT NOT NULL, kind TEXT DEFAULT 'note')"</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">result</span> <span class="o">=</span> <span class="n">memory</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="s2">"UNWIND $bodies AS body CREATE (m:memory {body: body}) RETURN m.id AS id, m.kind AS kind"</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">bodies</span><span class="o">=</span><span class="p">[</span><span class="s2">"Likes tea"</span><span class="p">,</span> <span class="s2">"Lives in Delft"</span><span class="p">],</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">notices</span><span class="p">)</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>[{'id': 1, 'kind': 'note'}, {'id': 2, 'kind': 'note'}]
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>["the column kind of the table memory takes its default 'note', a property that Neo4j would not set"]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What happens otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The labels are exactly the labels of one node table</td>
+<td>refused, with the labels to write or the SQL that creates the table</td>
+</tr>
+<tr>
+<td>Each property is a property of that table's mapping</td>
+<td>refused, with the <code>ALTER TABLE ... ADD COLUMN</code> to run</td>
+</tr>
+<tr>
+<td>Each value has the declared type of its property, and the statement fixes that type</td>
+<td>refused: for example, write <code>toFloat($x)</code> for an integer in a float property, and pass each value as its own parameter, since a key of a map (<code>row.id</code>) has no fixed type</td>
+</tr>
+<tr>
+<td>A property without a declared type takes integers, floats, strings, and bytes</td>
+<td>refused, since a boolean or a list would read back as another type</td>
+</tr>
+<tr>
+<td>A list goes into a property declared as JSON: one simple type, no null</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>A date or a datetime goes into a column of its type, in the <a href="../dates/">stored form</a> (a datetime in UTC)</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>The key is given, or the table generates it (<code>INTEGER PRIMARY KEY</code> or a default)</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>A null property is not written, so the column's default applies</td>
+<td>the default is a property that Neo4j would not have, and a notice names it</td>
+</tr>
+<tr>
+<td>A table's <code>ON CONFLICT</code> clause does not apply: a write that breaks a constraint fails</td>
+<td><code>IntegrityError</code> in Python, <code>ConstraintValidationFailed</code> in Rust</td>
+</tr>
+<tr>
+<td>Every written row holds what was written, and no relationship</td>
+<td>a trigger or a column type that skips, changes, or adds to the row makes the statement fail with a refusal</td>
+</tr>
+</tbody>
+</table>
+<p>A table's own triggers run, and the notices name them: what they do to other rows is not part of the statement. In Rust, <code>Rows::counters</code> counts the nodes created and the properties set.</p>
+<p>Not built yet: creating relationships (so a node whose table requires one cannot be created), <code>SET</code>, <code>REMOVE</code>, <code>DELETE</code>, <code>MERGE</code>, <code>datetime()</code> and <code>timestamp()</code>, writing after another write and <code>WITH</code>, reading a node that the same statement creates, and returning a relationship after a write.</p>
 <h2 id="what-is-refused">What is refused<a class="headerlink" href="#what-is-refused" title="Permanent link">&para;</a></h2>
 <p>A feature that is not supported fails before anything runs, with <code>NotSupportedError</code> in Python and <code>Error::Refused</code> in Rust. The message holds the id of the feature in the support matrix and, where there is one, the fix.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (a:person)-[:knows*]-&gt;(b:person) RETURN b.name"</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (a:person)-[:knows*]-&gt;(b:person) RETURN b.name"</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>not supported yet (read.var_length.unbounded): give an upper bound, as in *1..5: a MATCH has at most 64 branches, one for each path length and each combination of relationship types, directions, and tables
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>not supported yet (read.var_length.unbounded): give an upper bound, as in *1..5: a MATCH has at most 64 branches, one for each path length and each combination of relationship types, directions, and tables
 </code></pre></div>
 <p>A variable-length path needs an upper bound. HumemDB expands the path into one branch for each length and each combination of relationship types, directions, and tables, and refuses a <code>MATCH</code> with more than 64 branches. So a directed bound of 10 runs here and a bound of 100 does not. SQLite also joins at most 64 tables in one <code>SELECT</code>, so a path of more than about 60 hops, or of more than 31 when no join to a node can be left out, is refused as <code>read.match.too_many_tables</code>. Without a direction the branches double with each hop, so <code>-[:knows*1..5]-</code> runs and <code>-[:knows*1..6]-</code> does not:</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">for</span> <span class="n">hops</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">query</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"MATCH (a:person </span><span class="se">{{</span><span class="s2">id: 1</span><span class="se">}}</span><span class="s2">)-[:knows*1..</span><span class="si">{</span><span class="n">hops</span><span class="si">}</span><span class="s2">]-&gt;(b:person) RETURN b.name"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">hops</span><span class="p">,</span> <span class="s2">"runs:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="n">query</span><span class="p">)),</span> <span class="s2">"rows"</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">hops</span><span class="p">,</span> <span class="s2">"refused:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">")"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"("</span><span class="p">)[</span><span class="mi">2</span><span class="p">])</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span> <span class="n">hops</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">query</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"MATCH (a:person </span><span class="se">{{</span><span class="s2">id: 1</span><span class="se">}}</span><span class="s2">)-[:knows*1..</span><span class="si">{</span><span class="n">hops</span><span class="si">}</span><span class="s2">]-&gt;(b:person) RETURN b.name"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">hops</span><span class="p">,</span> <span class="s2">"runs:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="n">query</span><span class="p">)),</span> <span class="s2">"rows"</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">hops</span><span class="p">,</span> <span class="s2">"refused:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">")"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"("</span><span class="p">)[</span><span class="mi">2</span><span class="p">])</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>10 runs: 2 rows
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>100 refused: read.var_length.too_many_branches
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>10 runs: 2 rows
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>100 refused: read.var_length.too_many_branches
 </code></pre></div>
 <p>Each of these statements is refused, with the id shown:</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span> <span class="n">query</span> <span class="ow">in</span> <span class="p">[</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="s2">"CREATE (p:person {name: 'Barbara'})"</span><span class="p">,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="s2">"MERGE (p:person </span><span class="si">{id: 9}</span><span class="s2">)"</span><span class="p">,</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="s2">"MATCH (p:person) SET p.name = 'x'"</span><span class="p">,</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="s2">"MATCH (p:person) REMOVE p.name"</span><span class="p">,</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="s2">"MATCH (p:person) DELETE p"</span><span class="p">,</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="s2">"MATCH (p:person) DETACH DELETE p"</span><span class="p">,</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="s2">"MATCH p = (a:person)-[:knows]-&gt;(b:person) RETURN p"</span><span class="p">,</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="s2">"RETURN [x IN [1, 2] | x * 2] AS doubled"</span><span class="p">,</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="s2">"RETURN any(x IN [1, 2] WHERE x = 1) AS found"</span><span class="p">,</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="s2">"RETURN reduce(s = 0, x IN [1, 2] | s + x) AS total"</span><span class="p">,</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="s2">"MATCH (p:person) WHERE EXISTS { (p)-[:knows]-&gt;() } RETURN p.name"</span><span class="p">,</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="s2">"MATCH (p:person) WHERE p.name =~ 'A.*' RETURN p.name"</span><span class="p">,</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="s2">"MATCH (p:person) RETURN p.name AS n UNION MATCH (p:person) RETURN p.name AS n"</span><span class="p">,</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>    <span class="s2">"RETURN date('2026-01-01') AS day"</span><span class="p">,</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    <span class="s2">"CALL db.labels()"</span><span class="p">,</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="s2">"SHOW INDEXES"</span><span class="p">,</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="p">]:</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>        <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>        <span class="nb">print</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">")"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"("</span><span class="p">)[</span><span class="mi">2</span><span class="p">],</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">query</span><span class="p">)</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not refused: </span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">for</span> <span class="n">query</span> <span class="ow">in</span> <span class="p">[</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="s2">"CREATE (p:person </span><span class="si">{id: 8}</span><span class="s2">)-[:knows]-&gt;(q:person </span><span class="si">{id: 9}</span><span class="s2">)"</span><span class="p">,</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="s2">"MERGE (p:person </span><span class="si">{id: 9}</span><span class="s2">)"</span><span class="p">,</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="s2">"MATCH (p:person) SET p.name = 'x'"</span><span class="p">,</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="s2">"MATCH (p:person) REMOVE p.name"</span><span class="p">,</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="s2">"MATCH (p:person) DELETE p"</span><span class="p">,</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="s2">"MATCH (p:person) DETACH DELETE p"</span><span class="p">,</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="s2">"MATCH p = (a:person)-[:knows]-&gt;(b:person) RETURN p"</span><span class="p">,</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="s2">"RETURN [x IN [1, 2] | x * 2] AS doubled"</span><span class="p">,</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="s2">"RETURN any(x IN [1, 2] WHERE x = 1) AS found"</span><span class="p">,</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    <span class="s2">"RETURN reduce(s = 0, x IN [1, 2] | s + x) AS total"</span><span class="p">,</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="s2">"MATCH (p:person) WHERE EXISTS { (p)-[:knows]-&gt;() } RETURN p.name"</span><span class="p">,</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="s2">"MATCH (p:person) WHERE p.name =~ 'A.*' RETURN p.name"</span><span class="p">,</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="s2">"MATCH (p:person) RETURN p.name AS n UNION MATCH (p:person) RETURN p.name AS n"</span><span class="p">,</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="s2">"RETURN date('2026-01-01') AS day"</span><span class="p">,</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="s2">"CALL db.labels()"</span><span class="p">,</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>    <span class="s2">"SHOW INDEXES"</span><span class="p">,</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="p">]:</span>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>        <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>        <span class="nb">print</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">")"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"("</span><span class="p">)[</span><span class="mi">2</span><span class="p">],</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">query</span><span class="p">)</span>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not refused: </span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>write.create.node | CREATE (p:person {name: 'Barbara'})
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>write.merge.node | MERGE (p:person {id: 9})
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>write.set.property | MATCH (p:person) SET p.name = 'x'
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>write.remove.property | MATCH (p:person) REMOVE p.name
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>write.delete | MATCH (p:person) DELETE p
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>write.detach_delete | MATCH (p:person) DETACH DELETE p
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>read.named_path | MATCH p = (a:person)-[:knows]-&gt;(b:person) RETURN p
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>read.list_comprehension | RETURN [x IN [1, 2] | x * 2] AS doubled
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>read.quantifier | RETURN any(x IN [1, 2] WHERE x = 1) AS found
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>read.reduce | RETURN reduce(s = 0, x IN [1, 2] | s + x) AS total
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>read.where.exists_subquery | MATCH (p:person) WHERE EXISTS { (p)-[:knows]-&gt;() } RETURN p.name
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>read.where.regex | MATCH (p:person) WHERE p.name =~ 'A.*' RETURN p.name
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>read.union | MATCH (p:person) RETURN p.name AS n UNION MATCH (p:person) RETURN p.name AS n
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>read.temporal | RETURN date('2026-01-01') AS day
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>read.call | CALL db.labels()
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>schema.show | SHOW INDEXES
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>write.create.rel | CREATE (p:person {id: 8})-[:knows]-&gt;(q:person {id: 9})
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>write.merge.node | MERGE (p:person {id: 9})
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>write.set.property | MATCH (p:person) SET p.name = 'x'
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>write.remove.property | MATCH (p:person) REMOVE p.name
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>write.delete | MATCH (p:person) DELETE p
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>write.detach_delete | MATCH (p:person) DETACH DELETE p
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>read.named_path | MATCH p = (a:person)-[:knows]-&gt;(b:person) RETURN p
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>read.list_comprehension | RETURN [x IN [1, 2] | x * 2] AS doubled
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>read.quantifier | RETURN any(x IN [1, 2] WHERE x = 1) AS found
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>read.reduce | RETURN reduce(s = 0, x IN [1, 2] | s + x) AS total
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>read.where.exists_subquery | MATCH (p:person) WHERE EXISTS { (p)-[:knows]-&gt;() } RETURN p.name
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>read.where.regex | MATCH (p:person) WHERE p.name =~ 'A.*' RETURN p.name
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>read.union | MATCH (p:person) RETURN p.name AS n UNION MATCH (p:person) RETURN p.name AS n
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>read.temporal | RETURN date('2026-01-01') AS day
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>read.call | CALL db.labels()
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>schema.show | SHOW INDEXES
 </code></pre></div>
 <p>Not supported today:</p>
 <ul>
-<li><strong>Writes</strong>: <code>CREATE</code>, <code>MERGE</code>, <code>SET</code>, <code>REMOVE</code>, <code>DELETE</code>, and <code>DETACH DELETE</code> of nodes and relationships. Write with SQL, in the <a href="../transactions/">same transaction</a> if you like.</li>
+<li><strong>Writes other than <a href="#creating-nodes"><code>CREATE</code> of nodes</a></strong>: <code>CREATE</code> of relationships, <code>MERGE</code>, <code>SET</code>, <code>REMOVE</code>, <code>DELETE</code>, and <code>DETACH DELETE</code>. Write with SQL, in the <a href="../transactions/">same transaction</a> if you like.</li>
 <li>Variable length without an upper bound, <code>shortestPath</code>, <code>allShortestPaths</code>, and named paths</li>
 <li>List and pattern comprehensions, <code>all</code>, <code>any</code>, <code>none</code>, <code>single</code>, and <code>reduce</code></li>
 <li><code>EXISTS { }</code> subqueries and regular expressions with <code>=~</code></li>
@@ -1134,58 +1222,58 @@
 <li><code>SHOW INDEXES</code> and <code>SHOW CONSTRAINTS</code></li>
 </ul>
 <p>A statement that is wrong, and not only unsupported, raises <code>ProgrammingError</code>, for example a syntax error or a missing parameter.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (p:person) WHERE p.id = $id RETURN p.name"</span><span class="p">)</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">ProgrammingError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (p:person) WHERE p.id = $id RETURN p.name"</span><span class="p">)</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">ProgrammingError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Neo.ClientError.Statement.ParameterMissing: expected parameter $id
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Neo.ClientError.Statement.ParameterMissing: expected parameter $id
 </code></pre></div>
 <h2 id="indexes-and-constraints">Indexes and constraints<a class="headerlink" href="#indexes-and-constraints" title="Permanent link">&para;</a></h2>
 <p><code>CREATE INDEX ... IF NOT EXISTS</code> and a uniqueness constraint on a property of a mapped label compile to SQLite indexes. <code>DROP INDEX</code> and <code>DROP CONSTRAINT</code> drop what HumemDB created. An index that you created in SQL is yours: drop it in SQL.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"CREATE INDEX person_name IF NOT EXISTS FOR (p:person) ON (p.name)"</span><span class="p">)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE INDEX mine ON person(name)"</span><span class="p">)</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"DROP INDEX mine"</span><span class="p">)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"DROP INDEX person_name"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"CREATE INDEX person_name IF NOT EXISTS FOR (p:person) ON (p.name)"</span><span class="p">)</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE INDEX mine ON person(name)"</span><span class="p">)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"DROP INDEX mine"</span><span class="p">)</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">NotSupportedError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"DROP INDEX person_name"</span><span class="p">)</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>not supported yet (schema.drop.user): HumemDB drops only the indexes and constraints that its own schema commands created (the record in humemdb_objects); this one is not in it, so drop it in SQL
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>not supported yet (schema.drop.user): HumemDB drops only the indexes and constraints that its own schema commands created (the record in humemdb_objects); this one is not in it, so drop it in SQL
 </code></pre></div>
 <h2 id="keyword-and-vector-search">Keyword and vector search<a class="headerlink" href="#keyword-and-vector-search" title="Permanent link">&para;</a></h2>
 <p>A full-text index is an FTS5 table, and a vector index is a <code>vec1</code> table. Both cover one node table with a single integer key, and triggers keep them in step with the table. The vectors are JSON text in a column. You search with the procedures named as in Neo4j.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="sd">    CREATE TABLE doc(id INTEGER PRIMARY KEY, title TEXT, embedding TEXT);</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="sd">    INSERT INTO doc VALUES</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="sd">        (1, 'red apple', '[1.0, 0.0, 0.0]'),</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="sd">        (2, 'green pear', '[0.0, 1.0, 0.0]');</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="sd">    """</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="p">)</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"CREATE FULLTEXT INDEX doc_title IF NOT EXISTS FOR (d:doc) ON EACH [d.title]"</span><span class="p">)</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="sd">    CREATE VECTOR INDEX doc_embedding IF NOT EXISTS FOR (d:doc) ON d.embedding</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="sd">    OPTIONS {indexConfig: {`vector.dimensions`: 3, `vector.similarity_function`: 'cosine'}}</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="sd">    """</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="p">)</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="n">words</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>    <span class="s2">"CALL db.index.fulltext.queryNodes('doc_title', 'apple') "</span>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>    <span class="s2">"YIELD node, score RETURN node.title AS title"</span>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="p">)</span>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="nb">print</span><span class="p">(</span><span class="n">words</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="n">near</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>    <span class="s2">"CALL db.index.vector.queryNodes('doc_embedding', 2, $vector) "</span>
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>    <span class="s2">"YIELD node, score RETURN node.title AS title"</span><span class="p">,</span>
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>    <span class="n">vector</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
-<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a><span class="p">)</span>
-<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a><span class="nb">print</span><span class="p">(</span><span class="n">near</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="sd">    CREATE TABLE doc(id INTEGER PRIMARY KEY, title TEXT, embedding TEXT);</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="sd">    INSERT INTO doc VALUES</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="sd">        (1, 'red apple', '[1.0, 0.0, 0.0]'),</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="sd">        (2, 'green pear', '[0.0, 1.0, 0.0]');</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="sd">    """</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="p">)</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"CREATE FULLTEXT INDEX doc_title IF NOT EXISTS FOR (d:doc) ON EACH [d.title]"</span><span class="p">)</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="sd">    CREATE VECTOR INDEX doc_embedding IF NOT EXISTS FOR (d:doc) ON d.embedding</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="sd">    OPTIONS {indexConfig: {`vector.dimensions`: 3, `vector.similarity_function`: 'cosine'}}</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="sd">    """</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="p">)</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="n">words</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>    <span class="s2">"CALL db.index.fulltext.queryNodes('doc_title', 'apple') "</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>    <span class="s2">"YIELD node, score RETURN node.title AS title"</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="p">)</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="nb">print</span><span class="p">(</span><span class="n">words</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="n">near</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>    <span class="s2">"CALL db.index.vector.queryNodes('doc_embedding', 2, $vector) "</span>
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>    <span class="s2">"YIELD node, score RETURN node.title AS title"</span><span class="p">,</span>
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>    <span class="n">vector</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a><span class="p">)</span>
+<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a><span class="nb">print</span><span class="p">(</span><span class="n">near</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>[{'title': 'red apple'}]
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>[{'title': 'green pear'}, {'title': 'red apple'}]
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>[{'title': 'red apple'}]
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>[{'title': 'green pear'}, {'title': 'red apple'}]
 </code></pre></div>
 <p>How search differs from Neo4j:</p>
 <ul>
@@ -1220,41 +1308,41 @@
 </tbody>
 </table>
 <p>Both distance functions take two blobs of the same length. Any other argument, null included, is an error, so leave out the rows that have no vector. The query reads every row of the table, so its time grows with the table.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">notes</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">notes</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="sd">    CREATE TABLE note(id TEXT PRIMARY KEY, body TEXT, embedding TEXT);</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="sd">    INSERT INTO note VALUES</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="sd">        ('n1', 'apple pie', '[1, 0, 0]'), ('n2', 'pear tart', '[0, 1, 0]'), ('n3', 'plum jam', NULL);</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="sd">    """</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="p">)</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="sd">    SELECT id, vec1_cos_distance(vec1_from_json(embedding), vec1_from_json(?)) AS distance</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="sd">    FROM note</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="sd">    WHERE embedding IS NOT NULL</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="sd">    ORDER BY distance</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="sd">    LIMIT 2</span>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="sd">    """</span><span class="p">,</span>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>    <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),),</span>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="k">for</span> <span class="n">note_id</span><span class="p">,</span> <span class="n">distance</span> <span class="ow">in</span> <span class="n">nearest</span><span class="p">:</span>
-<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">note_id</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="nb">print</span><span class="p">(</span><span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT vec1_l2_distance(vec1_from_json('[1, 0]'), vec1_from_json('[0, 1]'))"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a><span class="k">for</span> <span class="n">wrong</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"vec1_from_json(NULL), vec1_from_json('[1]')"</span><span class="p">,</span> <span class="s2">"vec1_from_json('[1, 0]'), vec1_from_json('[1]')"</span><span class="p">):</span>
-<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>        <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT vec1_cos_distance(</span><span class="si">{</span><span class="n">wrong</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">Error</span><span class="p">:</span>
-<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">notes</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="n">notes</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="sd">    CREATE TABLE note(id TEXT PRIMARY KEY, body TEXT, embedding TEXT);</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="sd">    INSERT INTO note VALUES</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="sd">        ('n1', 'apple pie', '[1, 0, 0]'), ('n2', 'pear tart', '[0, 1, 0]'), ('n3', 'plum jam', NULL);</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="sd">    """</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="p">)</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="sd">    SELECT id, vec1_cos_distance(vec1_from_json(embedding), vec1_from_json(?)) AS distance</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="sd">    FROM note</span>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="sd">    WHERE embedding IS NOT NULL</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="sd">    ORDER BY distance</span>
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="sd">    LIMIT 2</span>
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="sd">    """</span><span class="p">,</span>
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>    <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),),</span>
+<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="k">for</span> <span class="n">note_id</span><span class="p">,</span> <span class="n">distance</span> <span class="ow">in</span> <span class="n">nearest</span><span class="p">:</span>
+<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">note_id</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a><span class="nb">print</span><span class="p">(</span><span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT vec1_l2_distance(vec1_from_json('[1, 0]'), vec1_from_json('[0, 1]'))"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a><span class="k">for</span> <span class="n">wrong</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"vec1_from_json(NULL), vec1_from_json('[1]')"</span><span class="p">,</span> <span class="s2">"vec1_from_json('[1, 0]'), vec1_from_json('[1]')"</span><span class="p">):</span>
+<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a>        <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT vec1_cos_distance(</span><span class="si">{</span><span class="n">wrong</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">Error</span><span class="p">:</span>
+<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>n2 0.0061
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>n1 0.8896
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>2.0
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>error
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>error
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>n2 0.0061
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>n1 0.8896
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>2.0
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>error
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>error
 </code></pre></div>
 
 
