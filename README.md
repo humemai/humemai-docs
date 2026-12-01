@@ -6,11 +6,12 @@ Current doc sets, each with a card on the landing page:
 
 - `mmdbbench/`
 - `audit-ready-memory/`
-- `tiervec/`: experimental and unreleased. It has one version, `dev`, which follows `main` of [humemai/tiervec](https://github.com/humemai/tiervec); there is no `latest` until a release. Its pages are at `https://docs.humem.ai/tiervec/dev/<page>/`, and the card links https://docs.humem.ai/tiervec/dev/.
+- `humemdb/`: pre-alpha and unreleased. The version `dev` follows `main` of [humemai/humemdb](https://github.com/humemai/humemdb) and is the default; its pages are at `https://docs.humem.ai/humemdb/dev/<page>/`, and the card links https://docs.humem.ai/humemdb/dev/. The folders `0.1.0.dev0` to `0.1.0.dev4` (alias `latest`) are the docs of the earlier Python HumemDB, a different codebase, kept as published.
+- `tiervec/`: experimental. `latest` is the newest release and the default; `dev` follows `main` of [humemai/tiervec](https://github.com/humemai/tiervec) and has changes that are not released yet. Pages are at `https://docs.humem.ai/tiervec/latest/<page>/` or `.../dev/<page>/`, and the card links https://docs.humem.ai/tiervec/.
 
 External cards (no folder here): "ArcadeDB" links the engine manual, https://docs.arcadedb.com/arcadedb/, and "ArcadeDB in Python" links the Python package's docs, https://docs.arcadedb.com/arcadedb-python/. The two names match the two research pages and the two software pages on humem.ai.
 
-Unlisted (no card, files kept so existing links and the packages' own links keep working): `dbbench/`, the docs of MMDBBench under its old name (renamed 2026-11-07; its root `index.html` redirects to `/mmdbbench/`, the pages under `dbbench/latest/` stay as published), and `humemdb/`, a paused project, hidden from the landing page on 2026-10-19 as on humem.ai.
+Unlisted (no card, files kept so existing links and the package's own links keep working): `dbbench/`, the docs of MMDBBench under its old name (renamed 2026-11-07; its root `index.html` redirects to `/mmdbbench/`, the pages under `dbbench/latest/` stay as published).
 
 Retired and removed: `arcadedb/`, the docs of the old `arcadedb-embedded` package. Since 2026-10-29 every path under `docs.humem.ai/arcadedb` (root, `latest` and the version folders) answers with a 301 to https://docs.arcadedb.com/arcadedb-python/ through a Cloudflare Single Redirect rule on the humem.ai zone (302 for the first hours). The folder was deleted the same day because no path under it could be reached any more; it is in the git history before that commit.
 
