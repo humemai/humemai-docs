@@ -1248,6 +1248,18 @@
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[{'a': 'Ada', 'since': 2020, 'b': 'Grace', 'city': 'Delft'}]
 </code></pre></div>
+<p>A declared relationship is written as an inferred one is (<a href="../cypher/#creating-relationships">Cypher support</a>): a row of its table, or the column of its foreign key. A table of relationships needs a unique key, which HumemDB does not check for a declared one (see above), so that a new row can be told from another; a write without it is refused and names the <code>CREATE UNIQUE INDEX</code> to run. The counters of the result say what changed.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">graph</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'CREATE UNIQUE INDEX knows_key ON knows(src, dst)'</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">written</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="s2">"MATCH (a:Person {name: 'Grace'}), (b:Person {name: 'Ada'}) "</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="s2">"CREATE (a)-[:KNOWS </span><span class="si">{since: 2021}</span><span class="s2">]-&gt;(b)"</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="p">)</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">written</span><span class="o">.</span><span class="n">counters</span><span class="o">.</span><span class="n">relationships_created</span><span class="p">)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT * FROM knows ORDER BY src"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">())</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>1
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>[('p1', 'p2', 2020), ('p2', 'p1', 2021)]
+</code></pre></div>
 <p>Keep two things in mind:</p>
 <ul>
 <li>The declared mapping replaces the inferred one. A connection with a declared mapping has only the nodes and relationships you list.</li>

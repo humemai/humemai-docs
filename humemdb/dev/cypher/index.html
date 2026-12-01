@@ -1200,9 +1200,11 @@
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">notices</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">counters</span><span class="p">)</span>
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>[{'id': 1, 'kind': 'note'}, {'id': 2, 'kind': 'note'}]
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>["the column kind of the table memory takes its default 'note', a property that Neo4j would not set"]
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Counters(nodes_created=2, nodes_deleted=0, relationships_created=0, relationships_deleted=0, properties_set=2)
 </code></pre></div>
 <table>
 <thead>
@@ -1262,7 +1264,7 @@
 </tr>
 </tbody>
 </table>
-<p>A table's own triggers run, and the notices name them: what they do to other rows is not part of the statement. In Rust, <code>Rows::counters</code> counts the nodes created and the properties set.</p>
+<p>A table's own triggers run, and the notices name them: what they do to other rows is not part of the statement. <code>Result.counters</code> in Python and <code>Rows::counters</code> in Rust count what a write changed as Neo4j does: nodes and relationships created and deleted, and properties set. It is <code>None</code> for a statement that is not a write.</p>
 <p>Not built yet: writing after another write and <code>WITH</code>, and reading or changing what the same statement creates.</p>
 <h2 id="creating-relationships">Creating relationships<a class="headerlink" href="#creating-relationships" title="Permanent link">&para;</a></h2>
 <p>A <code>CREATE</code> pattern may hold relationships, each with one type and a direction, between nodes that the reading clauses bind and nodes that the statement creates. The type and the tables of the two nodes pick one relationship of the mapping. A relationship of an edge table is a new row. A relationship over a foreign key fills the column of the row at its start; where that row is a new node, the column goes into the node's insert, so a <code>NOT NULL</code> column works.</p>
