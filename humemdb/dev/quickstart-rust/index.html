@@ -863,7 +863,7 @@
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">    </span><span class="nb">Ok</span><span class="p">(())</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="p">}</span>
 </code></pre></div>
-<p><code>execute</code>, <code>execute_batch</code>, and <code>query</code> run SQL, and <code>cypher</code> runs a Cypher read, a <code>CREATE</code> of nodes, a <code>SET</code> or <code>REMOVE</code>, or a schema command. Outside a transaction, each call is its own transaction. The rows of both come back as <code>Rows</code>: the column names and a list of values.</p>
+<p><code>execute</code>, <code>execute_batch</code>, and <code>query</code> run SQL, and <code>cypher</code> runs a Cypher read, a <code>CREATE</code> of nodes, a <code>SET</code>, <code>REMOVE</code>, or <code>DELETE</code>, or a schema command. Outside a transaction, each call is its own transaction. The rows of both come back as <code>Rows</code>: the column names and a list of values.</p>
 <p>An error is a <code>humemdb::Error</code>. Its text names what is wrong, and a refusal names the fix:</p>
 <div class="language-rust highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">use</span><span class="w"> </span><span class="n">humemdb</span><span class="p">::{</span><span class="n">Database</span><span class="p">,</span><span class="w"> </span><span class="n">Error</span><span class="p">};</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
