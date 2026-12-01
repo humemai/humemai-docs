@@ -965,7 +965,7 @@
 </ul>
 <h2 id="cypher">Cypher<a class="headerlink" href="#cypher" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Reads, search, schema commands, and <a href="../cypher/#creating-nodes"><code>CREATE</code> of nodes</a>. <a href="../cypher/#what-is-refused">Every other write is refused</a>: write with SQL.</li>
+<li>Reads, search, schema commands, <a href="../cypher/#creating-nodes"><code>CREATE</code> of nodes</a>, <a href="../cypher/#set-and-remove"><code>SET</code>, and <code>REMOVE</code></a>. <a href="../cypher/#what-is-refused">Every other write is refused</a>: write with SQL.</li>
 <li>A variable-length pattern needs an upper bound.</li>
 <li>A statement is at most 65,536 bytes.</li>
 <li>A <code>MATCH</code> is expanded into one branch for each way it can match: each length of a variable-length path and each combination of relationship types, directions, and tables. More than 64 branches are refused, so <a href="../cypher/#what-is-refused">a large upper bound</a> is refused too. A path that needs more than SQLite's 64 joined tables is refused as well; 31 hops always fit.</li>
