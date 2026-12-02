@@ -1739,7 +1739,7 @@
 </div>
 <p>The order of work follows the bar of the next release. Each item is a GitHub issue with a problem statement and a statement of when it is done. The list has no dates of its own (see <a href="#milestones">Milestones</a>). What exists today is in <a href="../STATUS/">STATUS.md</a>, and the architecture is in <a href="../DESIGN/">DESIGN.md</a>.</p>
 <h2 id="the-next-release">The next release<a class="headerlink" href="#the-next-release" title="Permanent link">&para;</a></h2>
-<p>There is no further release until the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass. The next one is <code>0.2.0</code>. The pass bars are written on the issue before the runs they apply to, and the issue holds the plan and the order of the steps. Today the gates do not pass, and nothing is measured at 9.5 million vectors.</p>
+<p>There is no further release until the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass. The next one is <code>0.2.0</code>. The pass bars are written on the issue before the runs they apply to, and the issue holds the plan and the order of the steps. Today the gates do not pass, and nothing is measured at the gate sizes.</p>
 <table>
 <thead>
 <tr>
@@ -1750,7 +1750,7 @@
 <tbody>
 <tr>
 <td>Size</td>
-<td>9.5 million realistic vectors (9,533,846 rows, the size of Caselaw), at 768 and at 1,536 dimensions</td>
+<td>The published large sizes of two real data sets: the first 10,000,000 rows of Cohere Wikipedia at 768 dimensions and all 7,414,023 vectors of the Caselaw single-vector set at 1,536 dimensions, with the published ground truth</td>
 </tr>
 <tr>
 <td>Both shapes of memory</td>
@@ -1761,12 +1761,12 @@
 <td>A user chooses no algorithm, tier layout, or quantization for a number of vectors. The library picks segment size, storage, and codes from the number of vectors, the dimension, and the memory budget that the host gives it. Overrides are optional, and the gates run on the defaults</td>
 </tr>
 <tr>
-<td>Beyond 9.5 million</td>
-<td>A database host can have larger collections, but more than 9.5 million is not a goal of this release. The segment cap and the file format should not rule it out</td>
+<td>Beyond 10 million</td>
+<td>A database host can have larger collections, but more than 10 million is not a goal of this release. The segment cap and the file format should not rule it out</td>
 </tr>
 <tr>
 <td>A DiskANN-style build</td>
-<td>A fallback only: it is looked at again if search over capped segments misses the latency gate at 3 or 9.5 million vectors</td>
+<td>A fallback only: it is looked at again if search over capped segments misses the latency gate at 3 million or at the large gate size</td>
 </tr>
 </tbody>
 </table>
@@ -1782,7 +1782,7 @@
 <tbody>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/321">#321</a></td>
-<td>The gates themselves: the pass bars, written before the runs, and the steps from 1 million to 9.5 million</td>
+<td>The gates themselves: the pass bars, written before the runs, and the steps from 1 million to the large sizes</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/329">#329</a></td>
@@ -1845,7 +1845,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/19">#19</a></td>
 <td>Later: work that waits until the host contract holds</td>
-<td>Revisit the on-disk graph (a DiskANN-style build) if search over capped segments misses the latency gate at 3 or 9.5 million vectors, or when collections beyond 9.5 million become a goal. Revisit the other items when the 0.2.0 gates pass.</td>
+<td>Revisit the on-disk graph (a DiskANN-style build) if search over capped segments misses the latency gate at 3 million or at the large gate size, or when collections beyond 10 million become a goal. Revisit the other items when the 0.2.0 gates pass.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/67">#67</a></td>
@@ -1875,7 +1875,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/74">#74</a></td>
 <td>Product quantization: scope and a decision</td>
-<td>Revisit if SQ8 codes miss the memory gate at 9.5 million vectors, or when collections beyond 9.5 million become a goal.</td>
+<td>Revisit if SQ8 codes miss the memory gate at the large gate size, or when collections beyond 10 million become a goal.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/76">#76</a></td>
@@ -1905,7 +1905,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/121">#121</a></td>
 <td>Head-to-head: tiervec graph tier against jvector (FP32 and INT8) at 100k, 1M and 10M</td>
-<td>Revisit when the 0.2.0 gates pass. Its largest cell can then use the 9.5 million rows of the gates.</td>
+<td>Revisit when the 0.2.0 gates pass. Its largest cell can then use the 10 million rows of the 768 gate.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/159">#159</a></td>
@@ -1982,9 +1982,9 @@
 <li><a href="https://github.com/humemai/tiervec/issues/60">#60</a>: Scale target: one shared agent memory for a team (1M to 10M vectors, many concurrent writers and readers, crash safe) (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/164">#164</a>: Memory per vector: SQ8 codes on the heap with mapped fp32 vectors, then a decision on 1-bit codes with rerank (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/226">#226</a>: Unloading an idle tier takes about 26 ms, and an unchanged checkpoint costs as much (milestone: 0.2.0 release gates)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/321">#321</a>: Release gate: 9.5 million real vectors at 768 and at 1,536 dimensions must work on default settings (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/321">#321</a>: Release gate: the published large sizes of two real data sets (10 million at 768 and 7.4 million at 1,536 dimensions) must work on default settings (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/326">#326</a>: Mapped vectors: a search and a filtered scan read far more fp32 rows from disk than they need (milestone: 0.2.0 release gates)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/329">#329</a>: Release gates: one program that prints every gate of the 9.5 million vector plan, at 768 and 1,536 dimensions (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/329">#329</a>: Release gates: one program that prints every gate of the release plan, at 768 and 1,536 dimensions (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/331">#331</a>: Release gate: thousands of small memories on one machine (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/338">#338</a>: One data manifest for the gates: seeded random subset, nested sizes, exact answers, shared with MMDBBench (milestone: 0.2.0 release gates)</li>
 </ul>

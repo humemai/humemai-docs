@@ -1761,7 +1761,7 @@
 </div>
 <p>This page is the rule for version numbers and the steps of a release. The first release is <code>0.1.0</code>. Between releases the version on <code>main</code> is the next <code>-SNAPSHOT</code>.</p>
 <h2 id="when-a-release-is-cut">When a release is cut<a class="headerlink" href="#when-a-release-is-cut" title="Permanent link">&para;</a></h2>
-<p>The next release, <code>0.2.0</code>, is cut only when the release gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass: 9.5 million realistic vectors (9,533,846 rows) at 768 and at 1,536 dimensions, one large shared memory and thousands of small ones, on default settings. The pass bars are written on the issue before the runs they apply to. This holds for a patch release too: there is no further release before the gates pass. There is no date.</p>
+<p>The next release, <code>0.2.0</code>, is cut only when the release gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass: the published large sizes of two real data sets (10,000,000 rows of Cohere Wikipedia at 768 dimensions, all 7,414,023 vectors of the Caselaw single-vector set at 1,536 dimensions), one large shared memory and thousands of small ones, on default settings. The pass bars are written on the issue before the runs they apply to. This holds for a patch release too: there is no further release before the gates pass. There is no date.</p>
 <h2 id="version-numbers">Version numbers<a class="headerlink" href="#version-numbers" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A release version is <code>0.MINOR.PATCH</code> while the API is not stable. At 1.0 it becomes <code>MAJOR.MINOR.PATCH</code>.</li>
