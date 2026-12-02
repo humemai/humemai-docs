@@ -737,6 +737,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-date-in-the-statement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A date in the statement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#comparing-datetimes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -882,6 +893,17 @@
     <span class="md-ellipsis">
       
         The first comparison is refused
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-date-in-the-statement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A date in the statement
       
     </span>
   </a>
@@ -1093,6 +1115,13 @@
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>[('2026-01-01T09:30:00+00:00',), ('2026-03-01T10:00:00+00:00',)]
 </code></pre></div>
 <p>The index uses plain SQL, so other SQLite programs can keep writing the table. Each write checks the new value against the index's condition.</p>
+<h2 id="a-date-in-the-statement">A date in the statement<a class="headerlink" href="#a-date-in-the-statement" title="Permanent link">&para;</a></h2>
+<p><code>date('2026-01-31')</code>, <code>datetime('2026-01-31T09:30:00Z')</code>, and <code>localdatetime('2026-01-31T09:30:00')</code> with one string literal are the same value as the parameter of that type, so they compare, order, and write as a parameter does, and the first comparison of a column needs the same index. A <code>datetime</code> text without an offset is in UTC, as in Neo4j. A text that is no date is refused with the form to write, and so is <code>datetime($text)</code> (a parameter or a column): pass a <code>datetime.datetime</code> as the parameter instead.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (e:Event) WHERE e.at &gt;= datetime('2026-02-01T00:00:00Z') RETURN e.name AS name"</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"name"</span><span class="p">])</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>review
+</code></pre></div>
 <h2 id="comparing-datetimes">Comparing datetimes<a class="headerlink" href="#comparing-datetimes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>As in Neo4j, two datetimes are equal only when both the instant and the offset match, and the order is by instant, then offset. A parameter <code>2026-01-01T10:30:00+01:00</code> is not equal to a stored <code>2026-01-01T09:30:00+00:00</code>, and it comes after it.</li>
@@ -1105,7 +1134,7 @@
 <li><code>toString()</code> of a date or datetime is refused.</li>
 <li>A fraction of a second finer than a microsecond is refused.</li>
 <li>An offset is at most 18 hours.</li>
-<li>Cypher temporal functions are <a href="../cypher/#what-is-refused">not built</a>, except <code>datetime()</code> and <code>timestamp()</code> with no argument as a <a href="../cypher/#creating-nodes">written value</a>.</li>
+<li>Cypher temporal functions are <a href="../cypher/#what-is-refused">not built</a>, except <code>date('...')</code>, <code>datetime('...')</code>, and <code>localdatetime('...')</code> with one string literal <a href="#a-date-in-the-statement">as in a statement</a>, and <code>datetime()</code> and <code>timestamp()</code> with no argument as a <a href="../cypher/#creating-nodes">written value</a>.</li>
 </ul>
 
 

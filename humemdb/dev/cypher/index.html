@@ -1378,7 +1378,7 @@
 </tr>
 <tr>
 <td><code>datetime()</code> and <code>timestamp()</code> with no argument, as a value of <code>CREATE</code>, <code>MERGE</code>, and <code>SET</code>: the statement reads the clock once, so every row gets the same value. <code>datetime()</code> goes into a column declared <code>datetime</code> in the stored form, <code>timestamp()</code> (milliseconds since 1970) into an integer column</td>
-<td>refused (<code>read.temporal</code>) anywhere else (in a <code>WHERE</code> or a <code>RETURN</code>, with an argument, and <code>date()</code>, <code>localdatetime()</code>, <code>datetime.realtime()</code>), and in a column of another type, with the fix: declare the column</td>
+<td>refused (<code>read.temporal</code>) anywhere else (in a <code>WHERE</code> or a <code>RETURN</code>, with an argument that is not one string literal, and <code>date()</code>, <code>localdatetime()</code>, <code>datetime.realtime()</code>), and in a column of another type, with the fix: declare the column</td>
 </tr>
 <tr>
 <td>The key is given, or the table generates it (<code>INTEGER PRIMARY KEY</code> or a default)</td>
@@ -1819,7 +1819,7 @@
 <a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>    <span class="s2">"MATCH (p:person) WHERE EXISTS { (p)-[:knows]-&gt;() } RETURN p.name"</span><span class="p">,</span>
 <a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>    <span class="s2">"MATCH (p:person) WHERE p.name =~ 'A.*' RETURN p.name"</span><span class="p">,</span>
 <a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>    <span class="s2">"MATCH (p:person) RETURN p.name AS n UNION MATCH (p:person) RETURN p.name AS n"</span><span class="p">,</span>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>    <span class="s2">"RETURN date('2026-01-01') AS day"</span><span class="p">,</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>    <span class="s2">"RETURN date() AS day"</span><span class="p">,</span>
 <a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>    <span class="s2">"CALL db.labels()"</span><span class="p">,</span>
 <a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>    <span class="s2">"SHOW INDEXES"</span><span class="p">,</span>
 <a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="p">]:</span>
@@ -1839,7 +1839,7 @@
 <a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>read.where.exists_subquery | MATCH (p:person) WHERE EXISTS { (p)-[:knows]-&gt;() } RETURN p.name
 <a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>read.where.regex | MATCH (p:person) WHERE p.name =~ 'A.*' RETURN p.name
 <a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>read.union | MATCH (p:person) RETURN p.name AS n UNION MATCH (p:person) RETURN p.name AS n
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>read.temporal | RETURN date('2026-01-01') AS day
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>read.temporal | RETURN date() AS day
 <a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>read.call | CALL db.labels()
 <a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>schema.show | SHOW INDEXES
 </code></pre></div>
@@ -1850,7 +1850,7 @@
 <li>List and pattern comprehensions, <code>all</code>, <code>any</code>, <code>none</code>, <code>single</code>, and <code>reduce</code></li>
 <li><code>EXISTS { }</code> subqueries and regular expressions with <code>=~</code></li>
 <li><code>UNION</code> and <code>UNION ALL</code></li>
-<li>Temporal functions such as <code>date()</code></li>
+<li>Temporal functions other than <code>date('2026-01-31')</code>, <code>datetime('2026-01-31T09:30:00Z')</code>, and <code>localdatetime('2026-01-31T09:30:00')</code> with one string <a href="../dates/#a-date-in-the-statement">as a value</a>, such as <code>date()</code> and <code>duration()</code></li>
 <li>Point values</li>
 <li><code>CALL</code> of any procedure other than the two search procedures below</li>
 <li><code>SHOW INDEXES</code> and <code>SHOW CONSTRAINTS</code></li>
