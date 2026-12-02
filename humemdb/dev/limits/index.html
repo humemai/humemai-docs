@@ -981,7 +981,7 @@
 <h2 id="values">Values<a class="headerlink" href="#values" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Integers are 64-bit, as SQLite stores them.</li>
-<li>SQLite does not check what a column holds.</li>
+<li>SQLite does not check what a column holds. For a column of numbers that holds text, <code>&lt;</code> and the other orderings give null, <code>ORDER BY</code>, <code>min()</code>, and <code>max()</code> sort the text first, and <code>sum()</code> and <code>avg()</code> raise, as Neo4j does (<a href="../mapping/#a-column-of-numbers-that-holds-text">the table</a>); other mismatches of a stored value and its declared type are not checked.</li>
 <li>A <code>NaN</code> parameter, and a list or dict parameter that holds <code>NaN</code> or an infinity, are refused, since they would arrive as null.</li>
 <li>A result that is <code>NaN</code>, such as <code>0.0 / 0.0</code>, <code>Infinity - Infinity</code>, or the sum of both infinities, is refused, since SQLite stores <code>NaN</code> as null. So is an <code>avg()</code> that is not finite, and a division by a literal zero that Neo4j answers with an infinity or <code>NaN</code>. Test the operands first, as in <code>CASE WHEN d = 0 THEN null ELSE x / d END</code>. An infinite result stays one, in a list or a map too.</li>
 <li>Dates and datetimes follow <a href="../dates/">one stored form</a>, with at most microseconds.</li>
