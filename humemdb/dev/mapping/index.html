@@ -692,6 +692,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#a-list-column" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A list column
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -928,6 +939,17 @@
     <span class="md-ellipsis">
       
         A column of numbers that holds text
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-list-column" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A list column
       
     </span>
   </a>
@@ -1212,6 +1234,8 @@
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>DataError
 </code></pre></div>
 <p>The price is the index: an ordering comparison on a column of numbers is wrapped in a test of the stored type, and <code>ORDER BY</code> has a sort key that tells text from numbers first, so SQLite no longer uses an index of that column for them (it sorts, or scans). Equality, <code>IN</code>, and <code>+</code> are not changed. This is not timed yet.</p>
+<h3 id="a-list-column">A list column<a class="headerlink" href="#a-list-column" title="Permanent link">&para;</a></h3>
+<p>A column declared <code>list</code> or <code>json</code> holds a list of numbers, strings, or booleans as JSON text, and a Cypher property of it is the list itself. Write or pass the list (<code>embedding: [0.0, 0.6, 0.8, 0.0]</code>, or a parameter whose value is that list, in JSON too), not the text of one: the text is a string in Cypher, and a write of it is refused with this fix.</p>
 <h2 id="collations">Collations<a class="headerlink" href="#collations" title="Permanent link">&para;</a></h2>
 <p>Cypher compares strings exactly, as Neo4j does, whatever collation a column declares. A column declared <code>COLLATE NOCASE</code>, <code>RTRIM</code>, or one of your own is compared with <code>COLLATE BINARY</code> in <code>WHERE</code>, <code>IN</code>, <code>ORDER BY</code>, <code>DISTINCT</code>, grouping, and <code>min()</code> and <code>max()</code>. SQL on the same file still follows the column's collation.</p>
 <table>
