@@ -748,6 +748,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#days-between-two-dates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Days between two dates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#comparing-datetimes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -904,6 +915,17 @@
     <span class="md-ellipsis">
       
         A date in the statement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#days-between-two-dates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Days between two dates
       
     </span>
   </a>
@@ -1122,6 +1144,16 @@
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>review
 </code></pre></div>
+<h2 id="days-between-two-dates">Days between two dates<a class="headerlink" href="#days-between-two-dates" title="Permanent link">&para;</a></h2>
+<p><code>duration.inDays(date(a), date(b)).days</code> is the number of whole days from <code>a</code> to <code>b</code>, negative when <code>b</code> is earlier. Each argument is <code>date(x)</code> of a date, a datetime, or a local datetime (a mapped column, or a literal), or <code>date('2026-01-31')</code>. The date of a datetime is the date in its own offset, and mapped datetime columns hold UTC. A datetime parameter, or a literal with an offset other than zero, is refused with the fix. No other form of a duration is built: <code>.months</code>, <code>duration.between()</code>, and <code>duration({days: 3})</code> are refused.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="s2">"MATCH (e:Event) RETURN e.name AS name, duration.inDays(date(e.at), date('2026-03-31')).days AS days ORDER BY e.at"</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="p">):</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"days"</span><span class="p">])</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>kickoff 89
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>review 30
+</code></pre></div>
 <h2 id="comparing-datetimes">Comparing datetimes<a class="headerlink" href="#comparing-datetimes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>As in Neo4j, two datetimes are equal only when both the instant and the offset match, and the order is by instant, then offset. A parameter <code>2026-01-01T10:30:00+01:00</code> is not equal to a stored <code>2026-01-01T09:30:00+00:00</code>, and it comes after it.</li>
@@ -1134,7 +1166,7 @@
 <li><code>toString()</code> of a date or datetime is refused.</li>
 <li>A fraction of a second finer than a microsecond is refused.</li>
 <li>An offset is at most 18 hours.</li>
-<li>Cypher temporal functions are <a href="../cypher/#what-is-refused">not built</a>, except <code>date('...')</code>, <code>datetime('...')</code>, and <code>localdatetime('...')</code> with one string literal <a href="#a-date-in-the-statement">as in a statement</a>, and <code>datetime()</code> and <code>timestamp()</code> with no argument as a <a href="../cypher/#creating-nodes">written value</a>.</li>
+<li>Cypher temporal functions are <a href="../cypher/#what-is-refused">not built</a>, except <code>date('...')</code>, <code>datetime('...')</code>, and <code>localdatetime('...')</code> with one string literal <a href="#a-date-in-the-statement">as in a statement</a>, <code>datetime()</code> and <code>timestamp()</code> with no argument as a <a href="../cypher/#creating-nodes">written value</a>, and <a href="#days-between-two-dates"><code>duration.inDays(date(a), date(b)).days</code></a>.</li>
 </ul>
 
 
