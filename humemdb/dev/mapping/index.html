@@ -1087,9 +1087,10 @@
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">notice</span><span class="p">)</span>
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>[]
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>the label Person is not in the mapping
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>the label Person is not in the mapping: labels are case-sensitive, did you mean person?
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>the property name of p is not in the mapping
 </code></pre></div>
+<p>Labels, relationship types, and property names are case-sensitive. When the mapping has a label that differs from the missing one only in case, the notice names it.</p>
 <h2 id="value-types">Value types<a class="headerlink" href="#value-types" title="Permanent link">&para;</a></h2>
 <p>The type of a property comes from the declared type of its column, by SQLite's affinity rules, not from the values stored in it.</p>
 <table>
