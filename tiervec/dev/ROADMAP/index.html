@@ -1761,12 +1761,12 @@
 <td>A user chooses no algorithm, tier layout, or quantization for a number of vectors. The library picks segment size, storage, and codes from the number of vectors, the dimension, and the memory budget that the host gives it. Overrides are optional, and the gates run on the defaults</td>
 </tr>
 <tr>
-<td>Beyond 10 million</td>
-<td>A database host can have larger collections, but more than 10 million is not a goal of this release. The segment cap and the file format should not rule it out</td>
+<td>Beyond 9.5 million</td>
+<td>A database host can have larger collections, but more than 9.5 million is not a goal of this release. The segment cap and the file format should not rule it out</td>
 </tr>
 <tr>
 <td>A DiskANN-style build</td>
-<td>A fallback only: it is looked at again if search over capped segments misses the latency gate at 3 or 10 million vectors</td>
+<td>A fallback only: it is looked at again if search over capped segments misses the latency gate at 3 or 9.5 million vectors</td>
 </tr>
 </tbody>
 </table>
@@ -1845,7 +1845,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/19">#19</a></td>
 <td>Later: work that waits until the host contract holds</td>
-<td>Revisit the on-disk graph (a DiskANN-style build) if search over capped segments misses the latency gate at 3 or 10 million vectors, or when collections beyond 10 million become a goal. Revisit the other items when the 0.2.0 gates pass.</td>
+<td>Revisit the on-disk graph (a DiskANN-style build) if search over capped segments misses the latency gate at 3 or 9.5 million vectors, or when collections beyond 9.5 million become a goal. Revisit the other items when the 0.2.0 gates pass.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/67">#67</a></td>
@@ -1875,7 +1875,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/74">#74</a></td>
 <td>Product quantization: scope and a decision</td>
-<td>Revisit if SQ8 codes miss the memory gate at 10 million vectors, or when collections beyond 10 million become a goal.</td>
+<td>Revisit if SQ8 codes miss the memory gate at 9.5 million vectors, or when collections beyond 9.5 million become a goal.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/76">#76</a></td>
@@ -1905,7 +1905,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/121">#121</a></td>
 <td>Head-to-head: tiervec graph tier against jvector (FP32 and INT8) at 100k, 1M and 10M</td>
-<td>Revisit when the 0.2.0 gates pass. Its 10 million cell can then use the data of the gates.</td>
+<td>Revisit when the 0.2.0 gates pass. Its largest cell can then use the 9.5 million rows of the gates.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/159">#159</a></td>

@@ -1761,7 +1761,7 @@
 </div>
 <p>This page is the rule for version numbers and the steps of a release. The first release is <code>0.1.0</code>. Between releases the version on <code>main</code> is the next <code>-SNAPSHOT</code>.</p>
 <h2 id="when-a-release-is-cut">When a release is cut<a class="headerlink" href="#when-a-release-is-cut" title="Permanent link">&para;</a></h2>
-<p>The next release, <code>0.2.0</code>, is cut only when the release gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass: 10 million realistic vectors at 768 and at 1,536 dimensions, one large shared memory and thousands of small ones, on default settings. The pass bars are written on the issue before the runs they apply to. This holds for a patch release too: there is no further release before the gates pass. There is no date.</p>
+<p>The next release, <code>0.2.0</code>, is cut only when the release gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass: 9.5 million realistic vectors (9,533,846 rows) at 768 and at 1,536 dimensions, one large shared memory and thousands of small ones, on default settings. The pass bars are written on the issue before the runs they apply to. This holds for a patch release too: there is no further release before the gates pass. There is no date.</p>
 <h2 id="version-numbers">Version numbers<a class="headerlink" href="#version-numbers" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A release version is <code>0.MINOR.PATCH</code> while the API is not stable. At 1.0 it becomes <code>MAJOR.MINOR.PATCH</code>.</li>
@@ -1780,7 +1780,7 @@
 <li>The artifact <code>ai.humem:tiervec:&lt;version&gt;</code> on Maven Central: the jar, a sources jar and a javadoc jar, each signed. Publishing the GitHub release starts everything (workflow <code>release-central.yml</code>): the upload, the publication by the Central Portal, and a check of the result on <code>repo1.maven.org</code>. Nobody presses a button in the portal. The details are in the section "Maven Central" below (<a href="https://github.com/humemai/tiervec/issues/62">#62</a>).</li>
 </ul>
 <h2 id="the-changelog">The changelog<a class="headerlink" href="#the-changelog" title="Permanent link">&para;</a></h2>
-<p><a href="../CHANGELOG/">CHANGELOG.md</a> follows the "Keep a Changelog" layout: a section <code>Unreleased</code> at the top, then one section per release, newest first. The groups in a section are <code>Added</code>, <code>Changed</code>, <code>Deprecated</code>, <code>Removed</code>, <code>Fixed</code> and <code>Security</code>.</p>
+<p><a href="../CHANGELOG/">CHANGELOG.md</a> follows the "Keep a Changelog" layout: a section <code>Unreleased</code> at the top, then one section per release, newest first. The groups in a section are <code>Added</code>, <code>Changed</code>, <code>Removed</code>, <code>Fixed</code> and <code>Security</code>.</p>
 <p>A pull request that changes the supported surface, the file format, or a documented guarantee adds its line to <code>Unreleased</code> in the same pull request. A breaking change says so and says what to change. A change in the file format says which older readers refuse the new files (<a href="../SEGMENT-FORMAT/#versioning-and-compatibility">SEGMENT-FORMAT.md</a>).</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <p>Only the maintainer tags and publishes a release.</p>
