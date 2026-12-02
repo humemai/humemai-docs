@@ -1739,7 +1739,7 @@
 </div>
 <p>The order of work follows the bar of the next release. Each item is a GitHub issue with a problem statement and a statement of when it is done. The list has no dates of its own (see <a href="#milestones">Milestones</a>). What exists today is in <a href="../STATUS/">STATUS.md</a>, and the architecture is in <a href="../DESIGN/">DESIGN.md</a>.</p>
 <h2 id="the-next-release">The next release<a class="headerlink" href="#the-next-release" title="Permanent link">&para;</a></h2>
-<p>There is no further release until the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass. The next one is <code>0.2.0</code>. The pass bars are written on the issue before the runs they apply to, and the issue holds the plan and the order of the steps. Today the gates do not pass, and nothing is measured at 10 million vectors.</p>
+<p>There is no further release until the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass. The next one is <code>0.2.0</code>. The pass bars are written on the issue before the runs they apply to, and the issue holds the plan and the order of the steps. Today the gates do not pass, and nothing is measured at 9.5 million vectors.</p>
 <table>
 <thead>
 <tr>
@@ -1750,7 +1750,7 @@
 <tbody>
 <tr>
 <td>Size</td>
-<td>10 million realistic vectors, at 768 and at 1,536 dimensions</td>
+<td>9.5 million realistic vectors (9,533,846 rows, the size of Caselaw), at 768 and at 1,536 dimensions</td>
 </tr>
 <tr>
 <td>Both shapes of memory</td>
@@ -1782,7 +1782,15 @@
 <tbody>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/321">#321</a></td>
-<td>The gates themselves: the pass bars, written before the runs, and the steps from 1 million to 10 million</td>
+<td>The gates themselves: the pass bars, written before the runs, and the steps from 1 million to 9.5 million</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/329">#329</a></td>
+<td>One program that prints every gate of the plan, so a run reports all of them in one table</td>
+</tr>
+<tr>
+<td><a href="https://github.com/humemai/tiervec/issues/338">#338</a></td>
+<td>One data manifest for the gates: a seeded random subset, nested sizes, and exact answers, shared with MMDBBench</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/331">#331</a></td>
@@ -1973,9 +1981,11 @@
 <li><a href="https://github.com/humemai/tiervec/issues/60">#60</a>: Scale target: one shared agent memory for a team (1M to 10M vectors, many concurrent writers and readers, crash safe) (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/164">#164</a>: Memory per vector: SQ8 codes on the heap with mapped fp32 vectors, then a decision on 1-bit codes with rerank (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/226">#226</a>: Unloading an idle tier takes about 26 ms, and an unchanged checkpoint costs as much (milestone: 0.2.0 release gates)</li>
-<li><a href="https://github.com/humemai/tiervec/issues/321">#321</a>: Release gate: 10 million real vectors at 768 and 1,536 dimensions must work on default settings (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/321">#321</a>: Release gate: 9.5 million real vectors at 768 and at 1,536 dimensions must work on default settings (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/326">#326</a>: Mapped vectors: a search and a filtered scan read far more fp32 rows from disk than they need (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/329">#329</a>: Release gates: one program that prints every gate of the 10 million vector plan (milestone: 0.2.0 release gates)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/331">#331</a>: Release gate: thousands of small memories on one machine (proposed bars) (milestone: 0.2.0 release gates)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/338">#338</a>: One data manifest for the gates: seeded random subset, nested sizes, exact answers, shared with MMDBBench (milestone: 0.2.0 release gates)</li>
 </ul>
 <h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>
 <p>Tracked, not scheduled.</p>
