@@ -717,6 +717,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="SET and REMOVE">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#create-then-with-match-and-more-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CREATE, then WITH, MATCH, and more writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1012,6 +1029,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="SET and REMOVE">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#create-then-with-match-and-more-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CREATE, then WITH, MATCH, and more writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1517,6 +1551,11 @@
 </tbody>
 </table>
 <p><code>SET n:Label</code> and <code>REMOVE n:Label</code> are refused, since the label is the table.</p>
+<h3 id="create-then-with-match-and-more-writes">CREATE, then WITH, MATCH, and more writes<a class="headerlink" href="#create-then-with-match-and-more-writes" title="Permanent link">&para;</a></h3>
+<p>A <code>CREATE</code> that opens the statement may be followed by <code>WITH</code> of the nodes it made, a <code>MATCH</code>, and more writes. The <code>CREATE</code> runs once, and the <code>MATCH</code> that follows sees the new nodes, as in Neo4j. A common form adds a node and links it to nodes that exist:</p>
+<div class="language-text highlight"><pre><span></span><code>CREATE (p:Episode {id: $id, content: $content}) WITH p MATCH (e:Entity) WHERE e.name IN $names CREATE (p)-[:MENTIONS]-&gt;(e)
+</code></pre></div>
+<p>HumemDB runs it as two steps of one transaction, and finds each node again by its key. So each key column of a node that the <code>WITH</code> passes on must be written in the <code>CREATE</code> by a literal or a parameter (not generated, not read from a variable), and the <code>WITH</code> may pass on only those nodes, with no <code>WHERE</code>, <code>ORDER BY</code>, <code>DISTINCT</code>, or <code>LIMIT</code>. Anything else is refused with that fix: send the statements one after the other in a <a href="../transactions/">block</a>.</p>
 <h2 id="delete-and-detach-delete">DELETE and DETACH DELETE<a class="headerlink" href="#delete-and-detach-delete" title="Permanent link">&para;</a></h2>
 <p><code>DELETE</code> removes the nodes and relationships that the reading clauses bind, and <code>DETACH DELETE</code> also removes every relationship of a node it deletes. A relationship of an edge table is a row, which is deleted. A relationship over a foreign key is a column, which becomes null. The <code>DELETE</code> clauses end the writes of a statement.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
