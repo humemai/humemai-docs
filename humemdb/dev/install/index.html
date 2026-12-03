@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for HumemDB, an embedded database for agent memory with SQL and Cypher over one SQLite file (pre-release)">
+        <meta name="description" content="Documentation for HumemDB, an embedded database for agent memory with SQL and Cypher over one SQLite file (early release)">
       
       
         <meta name="author" content="HumemAI">
@@ -914,9 +914,9 @@
 
 <h1 id="build-from-source">Build from source<a class="headerlink" href="#build-from-source" title="Permanent link">&para;</a></h1>
 <div class="hm-banner">
-<p><strong>Pre-release.</strong> <code>0.2.0.dev0</code> is on PyPI (<code>uv add humemdb</code>), and the API will change.</p>
+<p><strong>Early release.</strong> <code>0.2.0</code> is on PyPI (<code>uv add humemdb</code>), and the API will change.</p>
 </div>
-<p>The first release, <code>0.2.0.dev0</code> (<a href="https://github.com/humemai/humemdb/issues/285">#285</a>), is on PyPI. The Python binding installs with <code>uv add humemdb</code>: <code>0.2.0.dev0</code> is a pre-release, and uv takes a pre-release when no other version is left, which holds here since the older versions are yanked. <code>uv add --prerelease allow humemdb</code> does the same, and it is the form that keeps taking the newest dev version once <code>0.2.0</code> exists beside it. This was run in a clean <code>uv init</code> project, with no compiler, on all six wheel targets (manylinux x86-64 and aarch64, musllinux, macOS arm64 and x86-64, Windows): the quickstart example and the snippets of these pages passed on each. <a href="https://github.com/humemai/humemdb/blob/main/.github/workflows/install-from-index.yml">A workflow</a> repeats it every week. The old <code>0.0.0</code> and <code>0.1.0.dev0</code> to <code>0.1.0.dev4</code> on PyPI are an earlier, different package and are yanked.</p>
+<p>The first release, <code>0.2.0</code> (<a href="https://github.com/humemai/humemdb/issues/285">#285</a>, <a href="https://github.com/humemai/humemdb/issues/226">#226</a>), is on PyPI. The Python binding installs with <code>uv add humemdb</code>. The development version <code>0.2.0.dev0</code> that came before it is also on PyPI; uv takes <code>0.2.0</code> over it, and the older versions are yanked. This was run in a clean <code>uv init</code> project, with no compiler, on all six wheel targets (manylinux x86-64 and aarch64, musllinux, macOS arm64 and x86-64, Windows): the quickstart example and the snippets of these pages passed on each. <a href="https://github.com/humemai/humemdb/blob/main/.github/workflows/install-from-index.yml">A workflow</a> repeats it every week. The old <code>0.0.0</code> and <code>0.1.0.dev0</code> to <code>0.1.0.dev4</code> on PyPI are an earlier, different package and are yanked.</p>
 <p>To build it from source instead, you need:</p>
 <ul>
 <li>Git</li>
@@ -948,7 +948,7 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">humemdb</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>0.2.0.dev0
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>0.2.0
 </code></pre></div>
 <h2 id="rust">Rust<a class="headerlink" href="#rust" title="Permanent link">&para;</a></h2>
 <p>In a Rust project, depend on the repository with Git.</p>

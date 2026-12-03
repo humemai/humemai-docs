@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for HumemDB, an embedded database for agent memory with SQL and Cypher over one SQLite file (pre-release)">
+        <meta name="description" content="Documentation for HumemDB, an embedded database for agent memory with SQL and Cypher over one SQLite file (early release)">
       
       
         <meta name="author" content="HumemAI">
@@ -825,7 +825,7 @@
 
 <h1 id="quickstart-in-rust">Quickstart in Rust<a class="headerlink" href="#quickstart-in-rust" title="Permanent link">&para;</a></h1>
 <div class="hm-banner">
-<p><strong>Pre-release.</strong> <code>0.2.0.dev0</code> is on PyPI (<code>uv add humemdb</code>), and the API will change.</p>
+<p><strong>Early release.</strong> <code>0.2.0</code> is on PyPI (<code>uv add humemdb</code>), and the API will change.</p>
 </div>
 <p><a href="../install/#rust">Add HumemDB to a project</a>, put this in <code>src/main.rs</code>, and run <code>cargo run</code>.</p>
 <p>A <code>Database</code> is one file, or one database in memory. It is cheap to clone and can be shared between threads. <code>transaction</code> runs a closure in one transaction that SQL and Cypher share: it commits when the closure returns <code>Ok</code>, and rolls back when it returns <code>Err</code> or panics.</p>
