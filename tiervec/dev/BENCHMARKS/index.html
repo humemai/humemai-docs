@@ -3260,6 +3260,10 @@
 <td>Published answers of the first <code>--n</code> rows (big-ann-benchmarks format: queries x <code>k</code> ids as <code>uint32</code>, best first, then as many <code>float32</code> scores; 5,000 queries at 768 dimensions, 89,812 at 1,536, <code>k</code> 100). The run computes its own too and stops when the two disagree. Without it the computed answers are used</td>
 </tr>
 <tr>
+<td><code>--only-run</code></td>
+<td><code>0</code> (default) runs every run of the gates file, one after the other. <code>N</code> runs the Nth alone, in <code>--dir/run-N</code>, so that a long gate is one job per run and a failure costs one run. The result says <code>of=&lt;runs&gt; first=N runs=1</code>, its bars stay the posted ones when no <code>--gates</code> is given, and its verdict is the verdict of that run. A release needs the posted bars to pass in every run: one result per <code>N</code> from 1 to <code>runs</code>, all with the same gates file checksum</td>
+</tr>
+<tr>
 <td><code>--metric</code></td>
 <td><code>dot</code> (default), <code>cosine</code>, or <code>l2</code></td>
 </tr>
