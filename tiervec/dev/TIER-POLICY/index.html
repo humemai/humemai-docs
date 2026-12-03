@@ -2273,7 +2273,7 @@
 </tbody>
 </table>
 <h3 id="merged-segment">Merged segment<a class="headerlink" href="#merged-segment" title="Permanent link">&para;</a></h3>
-<p>A merge rebuilds one graph from the valid rows of its inputs (<code>mergeMode</code> <code>REBUILD</code>), when there are more than <code>maxSegments</code> (8) segments, taking the <code>mergeFan</code> (4) smallest, or when a segment is <code>deadFraction</code> (0.3) hidden, at most <code>mergeRatePerSec</code> (50,000) inserts per second (<a href="../DESIGN/#merge">DESIGN.md</a>). <code>INSERT</code>, off by default, copies the graph of the largest input and inserts the rest. It does about half the merge work of a rebuild, but its graph gets denser over the merges and self searches at <code>ef</code> 10 lose more rows, most of which <code>ef</code> 100 finds (<a href="https://github.com/humemai/tiervec/blob/main/results/283/README.md">results/283</a>, 1,000,000 generated and 100,000 DBpedia rows, 20% churn, 10 merges).</p>
+<p>A merge rebuilds one graph from the valid rows of its inputs (<code>mergeMode</code> <code>REBUILD</code>), when there are more than <code>maxSegments</code> (2) segments, taking the <code>mergeFan</code> (2) smallest, or when the segments other than the largest hold more than <code>mergeTriggerRatio</code> (0.10) times its live rows (then all of them are merged into one), or when a segment is <code>deadFraction</code> (0.3) hidden, at most <code>mergeRatePerSec</code> (50,000) inserts per second (<a href="../DESIGN/#merge">DESIGN.md</a>). <code>INSERT</code>, off by default, copies the graph of the largest input and inserts the rest. It does about half the merge work of a rebuild, but its graph gets denser over the merges and self searches at <code>ef</code> 10 lose more rows, most of which <code>ef</code> 100 finds (<a href="https://github.com/humemai/tiervec/blob/main/results/283/README.md">results/283</a>, 1,000,000 generated and 100,000 DBpedia rows, 20% churn, 10 merges).</p>
 <table>
 <thead>
 <tr>
@@ -2821,7 +2821,7 @@
 <tr>
 <td><code>graph.efSearch</code>, <code>splitBeam</code> (exist)</td>
 <td>Search</td>
-<td>100, false</td>
+<td>100, true</td>
 <td>No</td>
 <td>9</td>
 </tr>
@@ -2842,7 +2842,7 @@
 <tr>
 <td><code>maxSegments</code>, <code>mergeFan</code>, <code>mergeTriggerRatio</code>, <code>deadFraction</code>, <code>mergeRatePerSec</code> (exist)</td>
 <td>Merged</td>
-<td>8, 4, 0.0, 0.3, 50000</td>
+<td>2, 2, 0.10, 0.3, 50000</td>
 <td>No</td>
 <td>9</td>
 </tr>

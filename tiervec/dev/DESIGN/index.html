@@ -2181,12 +2181,12 @@
 </tr>
 <tr>
 <td><code>maxSegments</code></td>
-<td>8</td>
+<td>2</td>
 <td>Merge when the segment count exceeds this.</td>
 </tr>
 <tr>
 <td><code>mergeFan</code></td>
-<td>4</td>
+<td>2</td>
 <td>How many of the smallest segments one merge takes.</td>
 </tr>
 <tr>
@@ -2226,12 +2226,12 @@
 </tr>
 <tr>
 <td><code>splitBeam</code></td>
-<td>false</td>
+<td>true</td>
 <td>When true and more than one segment is searched, segment <code>s</code> gets the beam <code>max(k, ceil(ef * rows(s) / rows of all searched segments))</code> instead of the full <code>ef</code>.</td>
 </tr>
 <tr>
 <td><code>mergeTriggerRatio</code></td>
-<td>0.0</td>
+<td>0.10</td>
 <td>Size-ratio merge trigger, off at 0. See below.</td>
 </tr>
 <tr>
