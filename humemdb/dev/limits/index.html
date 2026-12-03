@@ -989,7 +989,7 @@
 <ul>
 <li>Reads, search, schema commands, <code>CREATE</code> of <a href="../cypher/#creating-nodes">nodes</a> and <a href="../cypher/#creating-relationships">relationships</a>, <a href="../cypher/#merge-of-a-node"><code>MERGE</code> of a node</a> and <a href="../cypher/#merge-of-a-relationship">of a relationship</a>, <a href="../cypher/#set-and-remove"><code>SET</code>, <code>REMOVE</code></a>, <a href="../cypher/#delete-and-detach-delete"><code>DELETE</code>, and <code>DETACH DELETE</code></a>. <a href="../cypher/#what-is-refused">Every other write is refused</a>: write with SQL.</li>
 <li>A variable-length pattern needs an upper bound.</li>
-<li>A statement is at most 65,536 bytes.</li>
+<li>A statement is at most 65,536 bytes, 128 clauses, and 64 relationship patterns (hops). A longer chain costs the compiler more than its length: 300 hops took 0.9 s and 290 MB, and 3,000 hops about 13 GB. The error names the limit (<code>Limits::max_hops</code>, <code>Limits::max_clauses</code>, <code>Limits::max_bytes</code>) and asks for several statements.</li>
 <li>A <code>MATCH</code> is expanded into one branch for each way it can match: each length of a variable-length path and each combination of relationship types, directions, and tables. More than 64 branches are refused, so <a href="../cypher/#what-is-refused">a large upper bound</a> is refused too. A path that needs more than SQLite's 64 joined tables is refused as well; 31 hops always fit.</li>
 <li>Point values are not supported.</li>
 </ul>
