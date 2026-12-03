@@ -916,7 +916,8 @@
 <div class="hm-banner">
 <p><strong>Not released.</strong> There is no package to install yet, and the API will change.</p>
 </div>
-<p>There is no package to install yet, so you build HumemDB on your machine. You need:</p>
+<p>The first release, <code>0.2.0.dev0</code>, is prepared and not published yet (<a href="https://github.com/humemai/humemdb/issues/285">#285</a>), so today you build HumemDB on your machine. From the release on, the Python binding installs from PyPI with <code>uv add --prerelease allow humemdb</code>: <code>0.2.0.dev0</code> is a pre-release, which uv installs only when asked, and the same command installs <code>0.2.0</code> and later when they exist. Once a version without <code>dev</code> is the newest, <code>uv add humemdb</code> is enough.</p>
+<p>To build it you need:</p>
 <ul>
 <li>Git</li>
 <li>Rust, installed with <a href="https://rustup.rs">rustup</a>. HumemDB needs Rust 1.94 or later, and inside the repository rustup picks the release pinned in <code>rust-toolchain.toml</code>.</li>
@@ -942,13 +943,19 @@
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>3.54.1
 </code></pre></div>
-<p>The last line is the version of the SQLite that HumemDB bundles and always runs.</p>
+<p>The last line is the version of the SQLite that HumemDB bundles and always runs. The version of HumemDB itself is <code>humemdb.__version__</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">humemdb</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>0.2.0.dev0
+</code></pre></div>
 <h2 id="rust">Rust<a class="headerlink" href="#rust" title="Permanent link">&para;</a></h2>
 <p>In a Rust project, depend on the repository with Git.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>cargo<span class="w"> </span>new<span class="w"> </span>myapp-rs
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">cd</span><span class="w"> </span>myapp-rs
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>cargo<span class="w"> </span>add<span class="w"> </span>humemdb<span class="w"> </span>--git<span class="w"> </span>https://github.com/humemai/humemdb
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>cargo<span class="w"> </span>build
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>cargo<span class="w"> </span>new<span class="w"> </span>myapp-rs
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">cd</span><span class="w"> </span>myapp-rs
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>cargo<span class="w"> </span>add<span class="w"> </span>humemdb<span class="w"> </span>--git<span class="w"> </span>https://github.com/humemai/humemdb
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>cargo<span class="w"> </span>build
 </code></pre></div>
 <p>Continue with the <a href="../quickstart-python/">quickstart in Python</a> or the <a href="../quickstart-rust/">quickstart in Rust</a>.</p>
 
