@@ -787,6 +787,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-a-query-sees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a query sees
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#durability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Durability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#page-checksums" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -932,6 +954,28 @@
     <span class="md-ellipsis">
       
         Other SQLite programs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-query-sees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a query sees
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#durability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Durability
       
     </span>
   </a>
@@ -1100,31 +1144,49 @@
 </div>
 <p>A HumemDB file is a normal SQLite file, so other programs can read it. A connection waits up to 5 seconds for a lock that another connection holds, then fails. A SQLite tool without <code>vec1</code> can be expected to read the ordinary tables but not a vector table (inferred, not tested).</p>
 <p>A program that only reads the file needs nothing else: the <a href="#page-checksums">page checksums</a> below sit in bytes that every SQLite reads past. A program that writes the file breaks them, unless it keeps them too, and HumemDB then refuses the file as damaged. Write it from HumemDB, or <a href="#a-program-that-wrote-without-them">repair the checksums</a> after the other program has written.</p>
-<h2 id="page-checksums">Page checksums<a class="headerlink" href="#page-checksums" title="Permanent link">&para;</a></h2>
-<p>SQLite keeps no checksum of a page of its database file, so a flipped bit in a value is read back as the flipped value, and <code>PRAGMA integrity_check</code> does not notice. In a test of 300 random one-bit flips in a HumemDB file, 18 gave a wrong answer with a clean <code>integrity_check</code>. So a file that HumemDB creates keeps an 8-byte checksum at the end of each page, with SQLite's own checksum VFS (<code>cksumvfs</code>, built into HumemDB), and every page read from the file is verified. A page that fails is never an answer: the call raises an error that says what to do (<code>DatabaseError</code> in Python, <code>Error::Corrupt</code> in Rust). The same 300 flips are all refused now.</p>
+<h2 id="what-a-query-sees">What a query sees<a class="headerlink" href="#what-a-query-sees" title="Permanent link">&para;</a></h2>
+<p>Every query reads one committed state of the database, which includes every write that had returned before the query started; inside a write transaction, SQL and Cypher also see that transaction's own writes. No query sees part of a transaction, and a query that cannot meet this returns an error and never older data.</p>
+<p><code>crates/humemdb/tests/consistency.rs</code> holds it to this: threads that move money between accounts while readers add up the balances (the sum never changes), a write that has returned and is read at once from the same and from another handle, a delete that stays deleted, a batch that fails halfway and leaves nothing, and a copy of the file taken after a commit.</p>
+<p>A text of several SQL statements, <code>executescript</code> in Python and <code>execute_batch</code> in Rust, is one transaction when it runs outside a block, so that a failure leaves none of the statements before it, where SQLite alone would have committed each as it ran. A statement of the text that controls transactions (<code>BEGIN</code>, <code>COMMIT</code>, <code>SAVEPOINT</code>) or that SQLite refuses inside one (<code>VACUUM</code>, <code>PRAGMA</code>, <code>ATTACH</code>) ends that transaction: the statements before it commit, and the rest runs as SQLite runs it. Inside a block the text runs in the block.</p>
+<h2 id="durability">Durability<a class="headerlink" href="#durability" title="Permanent link">&para;</a></h2>
+<p>A file is strict by default: a commit returns after its write-ahead log is on the device (<code>synchronous=FULL</code>, and <code>fullfsync=ON</code> on macOS), so a power cut or an operating system crash loses no commit that was acknowledged, as far as the device honours the sync. <code>durability="relaxed"</code> (<code>Options::with_durability(Durability::Relaxed)</code> in Rust) is <code>synchronous=NORMAL</code>: the log is synced at a checkpoint, a power cut may lose the newest commits and never corrupts the file, and a commit took 0.011 ms against 0.2 to 0.3 ms on a runner disk (<a href="https://github.com/humemai/humemdb/issues/17">#17</a>). In both, a crash of the process loses nothing, and readers see the same rows. The class is a setting of the handle, not of the file, and a database in memory has none.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">checked</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">checked</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE fact(id INTEGER PRIMARY KEY, text TEXT)"</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">with</span> <span class="n">checked</span><span class="o">.</span><span class="n">transaction</span><span class="p">():</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">checked</span><span class="o">.</span><span class="n">executemany</span><span class="p">(</span><span class="s2">"INSERT INTO fact VALUES (?, ?)"</span><span class="p">,</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="s2">"x"</span> <span class="o">*</span> <span class="mi">60</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">400</span><span class="p">)])</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">checked</span><span class="o">.</span><span class="n">checksums</span><span class="p">,</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span><span class="o">.</span><span class="n">checksums</span><span class="p">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">checked</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"PRAGMA wal_checkpoint(TRUNCATE)"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">checked</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">data</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">data</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">4096</span> <span class="o">+</span> <span class="mi">700</span><span class="p">]</span> <span class="o">^=</span> <span class="mh">0x01</span>  <span class="c1"># one bit, in the data of one page</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">open</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">damaged</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">)</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="n">damaged</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT sum(length(text)) FROM fact"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="n">damaged</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"PRAGMA integrity_check"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">DatabaseError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="nb">print</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)[:</span><span class="mi">61</span><span class="p">])</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">conn</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"durable.db"</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"PRAGMA synchronous"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">())</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"durable.db"</span><span class="p">,</span> <span class="n">durability</span><span class="o">=</span><span class="s2">"relaxed"</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">relaxed</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"PRAGMA synchronous"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">())</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>True False
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>damaged file: a page of the database file failed its checksum
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(2,)
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>(1,)
+</code></pre></div>
+<h2 id="page-checksums">Page checksums<a class="headerlink" href="#page-checksums" title="Permanent link">&para;</a></h2>
+<p>SQLite keeps no checksum of a page of its database file, so a flipped bit in a value is read back as the flipped value, and <code>PRAGMA integrity_check</code> does not notice. In a test of 300 random one-bit flips in a HumemDB file, 18 gave a wrong answer with a clean <code>integrity_check</code>. So a file that HumemDB creates keeps an 8-byte checksum at the end of each page, with SQLite's own checksum VFS (<code>cksumvfs</code>, built into HumemDB), and every page read from the file is verified. A page that fails is never an answer: the call raises an error that says what to do (<code>DatabaseError</code> in Python, <code>Error::Corrupt</code> in Rust). The same 300 flips are all refused now.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">checked</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">checked</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE fact(id INTEGER PRIMARY KEY, text TEXT)"</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">with</span> <span class="n">checked</span><span class="o">.</span><span class="n">transaction</span><span class="p">():</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">checked</span><span class="o">.</span><span class="n">executemany</span><span class="p">(</span><span class="s2">"INSERT INTO fact VALUES (?, ?)"</span><span class="p">,</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="s2">"x"</span> <span class="o">*</span> <span class="mi">60</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">400</span><span class="p">)])</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">checked</span><span class="o">.</span><span class="n">checksums</span><span class="p">,</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span><span class="o">.</span><span class="n">checksums</span><span class="p">)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">checked</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"PRAGMA wal_checkpoint(TRUNCATE)"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">checked</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">data</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">data</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">4096</span> <span class="o">+</span> <span class="mi">700</span><span class="p">]</span> <span class="o">^=</span> <span class="mh">0x01</span>  <span class="c1"># one bit, in the data of one page</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="nb">open</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">damaged</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"checked.db"</span><span class="p">)</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="n">damaged</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT sum(length(text)) FROM fact"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    <span class="n">damaged</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"PRAGMA integrity_check"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">DatabaseError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>    <span class="nb">print</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)[:</span><span class="mi">61</span><span class="p">])</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>True False
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>damaged file: a page of the database file failed its checksum
 </code></pre></div>
 <p>What it costs, counted as user instructions per call on one core, against the same build without it: within 1 percent for a trivial call and for a key lookup whose pages are in the cache, 1.0 percent for a write transaction, 3.6 percent for a scan of a million rows, and about 4,150 instructions for each 4 KB page that is read from the file. The last is 31 percent of a key lookup in a table of 1,000,000 rows that reads a page of the file each time (SQLite's default cache is 2 MB); a database in memory has no file and pays nothing. The checksum takes 8 bytes of each page, so a file is 0.03 percent larger.</p>
 <ul>

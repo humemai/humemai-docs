@@ -587,6 +587,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#from-a-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a shell
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -910,6 +921,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#from-a-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a shell
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1069,6 +1091,20 @@
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(1,)
 </code></pre></div>
 <p>A cursor and a Cypher result are also Arrow streams (the Arrow PyCapsule interface), so libraries such as pyarrow and Polars can read them. Neither is a dependency of HumemDB.</p>
+<h2 id="from-a-shell">From a shell<a class="headerlink" href="#from-a-shell" title="Permanent link">&para;</a></h2>
+<p><code>humemdb</code> is also a command, and <code>python -m humemdb</code> the same, for a shell that has no Python session of its own, such as an agent's. It runs one statement on a file and prints each row as one JSON object on a line. <code>--cypher</code> says the statement is Cypher, <code>--param</code> gives a parameter (<code>NAME=VALUE</code> for <code>$NAME</code> in Cypher, the values in order for the <code>?</code> marks of SQL; a value is JSON when it parses and text otherwise), <code>-</code> reads the statement from standard input, and an error goes to standard error with exit status 1.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">run</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"humemdb"</span><span class="p">,</span> <span class="s2">"memory.db"</span><span class="p">,</span> <span class="s2">"SELECT count(*) AS n FROM knows"</span><span class="p">],</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="p">)</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>{"n": 1}
+</code></pre></div>
 
 
 
