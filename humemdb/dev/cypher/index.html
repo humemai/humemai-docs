@@ -815,6 +815,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#a-filter-inside-a-vector-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A filter inside a vector search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#similarity-of-two-vectors-in-a-query" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1126,6 +1137,17 @@
   
     <nav class="md-nav" aria-label="Keyword and vector search">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-filter-inside-a-vector-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A filter inside a vector search
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#similarity-of-two-vectors-in-a-query" class="md-nav__link">
@@ -1909,6 +1931,52 @@
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>[{'title': 'red apple'}]
 <a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>[{'title': 'green pear'}, {'title': 'red apple'}]
 </code></pre></div>
+<h3 id="a-filter-inside-a-vector-search">A filter inside a vector search<a class="headerlink" href="#a-filter-inside-a-vector-search" title="Permanent link">&para;</a></h3>
+<p>A search that filters after it ranks loses most of its hits when the filter is selective: <code>db.index.vector.queryNodes</code> returns the <code>k</code> nearest rows of the whole table, and a <code>WHERE</code> after <code>YIELD</code> then drops those of other owners. Neo4j's <code>SEARCH</code> subclause (Cypher 25) puts the filter inside the search, so the <code>k</code> hits are the nearest of the rows that pass it:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="sd">    CREATE TABLE memory(id INTEGER PRIMARY KEY, owner TEXT, note TEXT, embedding TEXT);</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="sd">    INSERT INTO memory VALUES</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="sd">        (1, 'ada', 'likes tea', '[1.0, 0.0]'),</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="sd">        (2, 'ada', 'likes trains', '[0.9, 0.1]'),</span>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="sd">        (3, 'bob', 'likes tea', '[0.99, 0.01]'),</span>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="sd">        (4, 'bob', 'likes jazz', '[0.0, 1.0]');</span>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="sd">    """</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="p">)</span>
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="sd">    CREATE VECTOR INDEX memory_embedding IF NOT EXISTS FOR (m:memory) ON m.embedding</span>
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="sd">    OPTIONS {indexConfig: {`vector.dimensions`: 2, `vector.similarity_function`: 'cosine'}}</span>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="sd">    """</span>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="p">)</span>
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>
+<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a><span class="n">inside</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>    <span class="s2">"MATCH (m:memory) "</span>
+<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>    <span class="s2">"SEARCH m IN (VECTOR INDEX memory_embedding FOR $vector WHERE m.owner = $owner LIMIT 2) "</span>
+<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a>    <span class="s2">"SCORE AS score RETURN m.note AS note ORDER BY score DESC"</span><span class="p">,</span>
+<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>    <span class="n">vector</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a>    <span class="n">owner</span><span class="o">=</span><span class="s2">"bob"</span><span class="p">,</span>
+<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a><span class="p">)</span>
+<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a><span class="nb">print</span><span class="p">(</span><span class="n">inside</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a>
+<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a><span class="n">after</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a>    <span class="s2">"CALL db.index.vector.queryNodes('memory_embedding', 2, $vector) "</span>
+<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a>    <span class="s2">"YIELD node, score WHERE node.owner = $owner RETURN node.note AS note"</span><span class="p">,</span>
+<a id="__codelineno-28-30" name="__codelineno-28-30" href="#__codelineno-28-30"></a>    <span class="n">vector</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<a id="__codelineno-28-31" name="__codelineno-28-31" href="#__codelineno-28-31"></a>    <span class="n">owner</span><span class="o">=</span><span class="s2">"bob"</span><span class="p">,</span>
+<a id="__codelineno-28-32" name="__codelineno-28-32" href="#__codelineno-28-32"></a><span class="p">)</span>
+<a id="__codelineno-28-33" name="__codelineno-28-33" href="#__codelineno-28-33"></a><span class="nb">print</span><span class="p">(</span><span class="n">after</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>[{'note': 'likes tea'}, {'note': 'likes jazz'}]
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>[{'note': 'likes tea'}]
+</code></pre></div>
+<p>The form is <code>MATCH (n:Label) SEARCH n IN (VECTOR INDEX name FOR $vector [WHERE filter] LIMIT k) [SCORE AS s]</code>, then a <code>WHERE</code> that filters the hits, as in Neo4j, and <code>n</code> and <code>s</code> are variables of the rest of the statement. The score is the one of <code>queryNodes</code>.</p>
+<ul>
+<li>The <code>MATCH</code> is one node pattern with one label and no properties, for the table that the index covers. A <code>SEARCH</code> after <code>OPTIONAL MATCH</code> or a longer pattern, <code>SKIP</code> inside it, a name that is not a literal, and the <code>FULLTEXT INDEX</code> form are refused with their fix.</li>
+<li>The filter reads the searched node, parameters, and literals. Neo4j takes equality, ranges, and <code>IN</code> joined by <code>AND</code> on the properties that the index declares with <code>WITH [...]</code>; here any condition on a property of the node passes, since SQL selects the rows, and no declaration is needed.</li>
+<li>When fewer than <code>k</code> rows pass the filter, you get those rows.</li>
+<li>The rows come from one of two plans that return the same rows in the same order, picked when the statement runs by how many rows the filter selects. Up to 1,000 rows, the search ranks only those, looking each up in the <code>vec1</code> table by its key. With more, it asks the <code>vec1</code> table for every vector, nearest first, and keeps the first <code>k</code> that pass. The limit is <code>search_scan_up_to</code> of the options of the database (<code>Options::with_search_scan_up_to</code> in Rust). <code>explain</code> names the plan and the count. The vector note has the numbers that make about a thousand the crossover; the time of the two plans on this index is not measured yet.</li>
+</ul>
 <p>How search differs from Neo4j:</p>
 <ul>
 <li>The full-text query uses FTS5's query syntax, not Lucene's, and <code>field:value</code> is not understood.</li>
@@ -1919,15 +1987,15 @@
 </ul>
 <h3 id="similarity-of-two-vectors-in-a-query">Similarity of two vectors in a query<a class="headerlink" href="#similarity-of-two-vectors-in-a-query" title="Permanent link">&para;</a></h3>
 <p><code>vector.similarity.cosine(a, b)</code> and <code>vector.similarity.euclidean(a, b)</code> are the functions of Neo4j. They give the score that a vector index gives (<code>(1 + cos) / 2</code> for cosine, <code>1 / (1 + d^2)</code> for euclidean, where <code>d</code> is the distance), so a statement can order or filter by the similarity of a column, a parameter, or a list, with or without an index. Each argument is a list of numbers: a list literal, a parameter, or a property that holds a JSON array (a text column that holds one, or a column that the mapping declares as <code>json</code>). The example is the table of <a href="#keyword-and-vector-search">the search above</a>:</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">ranked</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>    <span class="s2">"MATCH (d:doc) RETURN d.title AS title, "</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>    <span class="s2">"round(vector.similarity.cosine(d.embedding, $vector) * 1000) AS score "</span>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>    <span class="s2">"ORDER BY vector.similarity.cosine(d.embedding, $vector) DESC"</span><span class="p">,</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>    <span class="n">vector</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="p">)</span>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">ranked</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">ranked</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>    <span class="s2">"MATCH (d:doc) RETURN d.title AS title, "</span>
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>    <span class="s2">"round(vector.similarity.cosine(d.embedding, $vector) * 1000) AS score "</span>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>    <span class="s2">"ORDER BY vector.similarity.cosine(d.embedding, $vector) DESC"</span><span class="p">,</span>
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>    <span class="n">vector</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="p">)</span>
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">ranked</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>[{'title': 'green pear', 'score': 997.0}, {'title': 'red apple', 'score': 555.0}]
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>[{'title': 'green pear', 'score': 997.0}, {'title': 'red apple', 'score': 555.0}]
 </code></pre></div>
 <table>
 <thead>
@@ -1962,23 +2030,23 @@
 <p>The numbers are read as 32-bit floats, as <code>vec1</code> stores them and as Neo4j does, so a result agrees with Neo4j to about 7 digits. A filter in the <code>MATCH</code> applies before the ranking, so the function ranks exactly the rows that the filter selects (<code>MATCH (m:memory {user_id: 'u1'}) RETURN m.id ORDER BY vector.similarity.cosine(m.embedding, $q) DESC LIMIT 2</code> gives the two best of one user's rows). <code>db.index.vector.queryNodes</code> ranks first and filters after, which gives fewer rows when the filter is selective. The function reads every row it is asked about, so its time grows with the rows that the filter selects: to find the nearest rows of a large table, use <code>db.index.vector.queryNodes</code>, which uses the index. Other <code>vector.*</code> functions are refused.</p>
 <h3 id="text-keys">Text keys<a class="headerlink" href="#text-keys" title="Permanent link">&para;</a></h3>
 <p>An FTS5 table and a <code>vec1</code> table find a row by an integer. When the key of the node table is an integer, that integer is used. For any other key, such as a text id, the command makes one more table in your file, the key table <code>humemdb_key_&lt;index name&gt;</code>, with a <code>rid INTEGER PRIMARY KEY AUTOINCREMENT</code> and the node key, unique. The search table holds <code>rid</code>, and a search maps it back to the key. The FTS5 table of a text key keeps its own copy of the text. Each index has its own key table. HumemDB makes a key table only when you run <code>CREATE FULLTEXT INDEX</code> or <code>CREATE VECTOR INDEX</code>, writes it to <code>humemdb_objects</code>, and <code>DROP INDEX</code> removes it.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="sd">    CREATE TABLE note(id TEXT PRIMARY KEY, body TEXT);</span>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="sd">    INSERT INTO note VALUES ('n1', 'red apple'), ('n2', 'green pear');</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="sd">    """</span>
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="p">)</span>
-<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"CREATE FULLTEXT INDEX note_body IF NOT EXISTS FOR (n:note) ON EACH [n.body]"</span><span class="p">)</span>
-<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT OR REPLACE INTO note VALUES ('n1', 'ripe plum')"</span><span class="p">)</span>
-<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a><span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"apple"</span><span class="p">,</span> <span class="s2">"plum"</span><span class="p">):</span>
-<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>    <span class="n">found</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>        <span class="s2">"CALL db.index.fulltext.queryNodes('note_body', $word) YIELD node RETURN node.id AS id"</span><span class="p">,</span>
-<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>        <span class="n">word</span><span class="o">=</span><span class="n">word</span><span class="p">,</span>
-<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>    <span class="p">)</span>
-<a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">found</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="sd">    CREATE TABLE note(id TEXT PRIMARY KEY, body TEXT);</span>
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="sd">    INSERT INTO note VALUES ('n1', 'red apple'), ('n2', 'green pear');</span>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="sd">    """</span>
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="p">)</span>
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"CREATE FULLTEXT INDEX note_body IF NOT EXISTS FOR (n:note) ON EACH [n.body]"</span><span class="p">)</span>
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT OR REPLACE INTO note VALUES ('n1', 'ripe plum')"</span><span class="p">)</span>
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"apple"</span><span class="p">,</span> <span class="s2">"plum"</span><span class="p">):</span>
+<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>    <span class="n">found</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a>        <span class="s2">"CALL db.index.fulltext.queryNodes('note_body', $word) YIELD node RETURN node.id AS id"</span><span class="p">,</span>
+<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a>        <span class="n">word</span><span class="o">=</span><span class="n">word</span><span class="p">,</span>
+<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a>    <span class="p">)</span>
+<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">found</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>apple []
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>plum [{'id': 'n1'}]
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>apple []
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>plum [{'id': 'n1'}]
 </code></pre></div>
 <ul>
 <li>A row whose key is <code>NULL</code> (SQLite allows it in a text key) is not searched.</li>
@@ -2024,41 +2092,41 @@
 </tbody>
 </table>
 <p>Both distance functions take two blobs of the same length. Any other argument, null included, is an error, so leave out the rows that have no vector. The query reads every row of the table, so its time grows with the table.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="n">notes</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="n">notes</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="sd">    CREATE TABLE note(id TEXT PRIMARY KEY, body TEXT, embedding TEXT);</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="sd">    INSERT INTO note VALUES</span>
-<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="sd">        ('n1', 'apple pie', '[1, 0, 0]'), ('n2', 'pear tart', '[0, 1, 0]'), ('n3', 'plum jam', NULL);</span>
-<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a><span class="sd">    """</span>
-<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a><span class="p">)</span>
-<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
-<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a><span class="sd">    SELECT id, vec1_cos_distance(vec1_from_json(embedding), vec1_from_json(?)) AS distance</span>
-<a id="__codelineno-32-15" name="__codelineno-32-15" href="#__codelineno-32-15"></a><span class="sd">    FROM note</span>
-<a id="__codelineno-32-16" name="__codelineno-32-16" href="#__codelineno-32-16"></a><span class="sd">    WHERE embedding IS NOT NULL</span>
-<a id="__codelineno-32-17" name="__codelineno-32-17" href="#__codelineno-32-17"></a><span class="sd">    ORDER BY distance</span>
-<a id="__codelineno-32-18" name="__codelineno-32-18" href="#__codelineno-32-18"></a><span class="sd">    LIMIT 2</span>
-<a id="__codelineno-32-19" name="__codelineno-32-19" href="#__codelineno-32-19"></a><span class="sd">    """</span><span class="p">,</span>
-<a id="__codelineno-32-20" name="__codelineno-32-20" href="#__codelineno-32-20"></a>    <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),),</span>
-<a id="__codelineno-32-21" name="__codelineno-32-21" href="#__codelineno-32-21"></a><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-<a id="__codelineno-32-22" name="__codelineno-32-22" href="#__codelineno-32-22"></a><span class="k">for</span> <span class="n">note_id</span><span class="p">,</span> <span class="n">distance</span> <span class="ow">in</span> <span class="n">nearest</span><span class="p">:</span>
-<a id="__codelineno-32-23" name="__codelineno-32-23" href="#__codelineno-32-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">note_id</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-32-24" name="__codelineno-32-24" href="#__codelineno-32-24"></a><span class="nb">print</span><span class="p">(</span><span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT vec1_l2_distance(vec1_from_json('[1, 0]'), vec1_from_json('[0, 1]'))"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-32-25" name="__codelineno-32-25" href="#__codelineno-32-25"></a><span class="k">for</span> <span class="n">wrong</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"vec1_from_json(NULL), vec1_from_json('[1]')"</span><span class="p">,</span> <span class="s2">"vec1_from_json('[1, 0]'), vec1_from_json('[1]')"</span><span class="p">):</span>
-<a id="__codelineno-32-26" name="__codelineno-32-26" href="#__codelineno-32-26"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-32-27" name="__codelineno-32-27" href="#__codelineno-32-27"></a>        <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT vec1_cos_distance(</span><span class="si">{</span><span class="n">wrong</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-<a id="__codelineno-32-28" name="__codelineno-32-28" href="#__codelineno-32-28"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">Error</span><span class="p">:</span>
-<a id="__codelineno-32-29" name="__codelineno-32-29" href="#__codelineno-32-29"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="n">notes</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="n">notes</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="sd">    CREATE TABLE note(id TEXT PRIMARY KEY, body TEXT, embedding TEXT);</span>
+<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="sd">    INSERT INTO note VALUES</span>
+<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a><span class="sd">        ('n1', 'apple pie', '[1, 0, 0]'), ('n2', 'pear tart', '[0, 1, 0]'), ('n3', 'plum jam', NULL);</span>
+<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="sd">    """</span>
+<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="p">)</span>
+<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a><span class="sd">    SELECT id, vec1_cos_distance(vec1_from_json(embedding), vec1_from_json(?)) AS distance</span>
+<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a><span class="sd">    FROM note</span>
+<a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a><span class="sd">    WHERE embedding IS NOT NULL</span>
+<a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a><span class="sd">    ORDER BY distance</span>
+<a id="__codelineno-34-18" name="__codelineno-34-18" href="#__codelineno-34-18"></a><span class="sd">    LIMIT 2</span>
+<a id="__codelineno-34-19" name="__codelineno-34-19" href="#__codelineno-34-19"></a><span class="sd">    """</span><span class="p">,</span>
+<a id="__codelineno-34-20" name="__codelineno-34-20" href="#__codelineno-34-20"></a>    <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),),</span>
+<a id="__codelineno-34-21" name="__codelineno-34-21" href="#__codelineno-34-21"></a><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-34-22" name="__codelineno-34-22" href="#__codelineno-34-22"></a><span class="k">for</span> <span class="n">note_id</span><span class="p">,</span> <span class="n">distance</span> <span class="ow">in</span> <span class="n">nearest</span><span class="p">:</span>
+<a id="__codelineno-34-23" name="__codelineno-34-23" href="#__codelineno-34-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">note_id</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<a id="__codelineno-34-24" name="__codelineno-34-24" href="#__codelineno-34-24"></a><span class="nb">print</span><span class="p">(</span><span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT vec1_l2_distance(vec1_from_json('[1, 0]'), vec1_from_json('[0, 1]'))"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-34-25" name="__codelineno-34-25" href="#__codelineno-34-25"></a><span class="k">for</span> <span class="n">wrong</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"vec1_from_json(NULL), vec1_from_json('[1]')"</span><span class="p">,</span> <span class="s2">"vec1_from_json('[1, 0]'), vec1_from_json('[1]')"</span><span class="p">):</span>
+<a id="__codelineno-34-26" name="__codelineno-34-26" href="#__codelineno-34-26"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-34-27" name="__codelineno-34-27" href="#__codelineno-34-27"></a>        <span class="n">notes</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT vec1_cos_distance(</span><span class="si">{</span><span class="n">wrong</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-34-28" name="__codelineno-34-28" href="#__codelineno-34-28"></a>    <span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">Error</span><span class="p">:</span>
+<a id="__codelineno-34-29" name="__codelineno-34-29" href="#__codelineno-34-29"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>n2 0.0061
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>n1 0.8896
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>2.0
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>error
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>error
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>n2 0.0061
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>n1 0.8896
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>2.0
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>error
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>error
 </code></pre></div>
 
 
