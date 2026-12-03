@@ -917,8 +917,8 @@
 <h2 id="status">Status<a class="headerlink" href="#status" title="Permanent link">&para;</a></h2>
 <p>HumemDB is pre-alpha and not released. The only way to get it today is to <a href="install/">build it from source</a>.</p>
 <div class="admonition warning">
-<p class="admonition-title">The <code>humemdb</code> package on PyPI is something else</p>
-<p>The versions of <code>humemdb</code> on PyPI (0.1.0.dev4 and older) are the earlier Python HumemDB, not the database these pages describe. The version selector of this site lists the documentation of those versions too.</p>
+<p class="admonition-title">The <code>humemdb</code> package on PyPI is something else, for now</p>
+<p>The versions of <code>humemdb</code> on PyPI (0.0.0 and 0.1.0.dev0 to 0.1.0.dev4) are an earlier, pure Python HumemDB from the same project, not the database these pages describe, and all of them are yanked: <code>uv add humemdb</code> finds no version today. The first release of this database is planned as <code>0.2.0.dev0</code> and installs with <code>uv add --prerelease allow humemdb</code> (<a href="https://github.com/humemai/humemdb/issues/285">#285</a>). The version selector of this site lists the documentation of the old versions too.</p>
 </div>
 <h2 id="what-works-today">What works today<a class="headerlink" href="#what-works-today" title="Permanent link">&para;</a></h2>
 <table>
@@ -946,7 +946,7 @@
 <td>works</td>
 </tr>
 <tr>
-<td>Keyword search (FTS5) and vector search (<code>vec1</code>), through procedures named as in Neo4j</td>
+<td>Keyword search (FTS5) and vector search (<code>vec1</code>), through procedures named as in Neo4j, and Neo4j's <code>SEARCH ... WHERE ... LIMIT k</code> for <a href="cypher/#a-filter-inside-a-vector-search">a vector search with a filter inside it</a></td>
 <td>works</td>
 </tr>
 <tr>

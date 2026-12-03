@@ -1302,6 +1302,14 @@
 <td><code>count</code>, <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>, <code>collect</code></td>
 </tr>
 <tr>
+<td>Search</td>
+<td><code>CALL db.index.fulltext.queryNodes</code> and <code>CALL db.index.vector.queryNodes</code>, and <code>MATCH (n:Label) SEARCH n IN (VECTOR INDEX name FOR $vector WHERE filter LIMIT k) SCORE AS s</code>, whose <code>k</code> hits are the nearest of the rows that pass the filter (<a href="#a-filter-inside-a-vector-search">how</a>)</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>a column of numbers that holds text gives Neo4j's answer for orderings, <code>ORDER BY</code>, <code>min</code>, <code>max</code>, <code>sum</code>, and <code>avg</code> (<a href="../mapping/#a-column-of-numbers-that-holds-text">the table</a>); a list or a datetime passed as text is refused with the form to write instead (<a href="../mapping/#a-list-column">a list column</a>, <a href="../dates/">dates</a>)</td>
+</tr>
+<tr>
 <td>Functions</td>
 <td><code>coalesce</code>, <code>toInteger</code>, <code>toFloat</code>, <code>toString</code>, <code>size</code>, <code>head</code>, <code>abs</code>, <code>floor</code>, <code>round</code>, <code>substring</code>, <code>toUpper</code>, <code>toLower</code>, <code>trim</code>, <code>replace</code>, <code>split</code>, <code>id</code>, <code>elementId</code>, <code>labels</code>, <code>type</code>, <code>keys</code>, <code>properties</code>, <code>startNode</code>, <code>endNode</code></td>
 </tr>
