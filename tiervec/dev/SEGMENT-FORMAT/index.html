@@ -2489,10 +2489,11 @@
 <tr>
 <td></td>
 <td><code>4 * n * dim</code></td>
-<td>the vector of each row (f32), as the host passed it, not normalized</td>
+<td>the vector of each row (f32), as the tail held it: the tail holds each vector once, so under <code>COSINE</code> it is the normalized vector. A file of minor 0 holds the vector as the host passed it, and <code>open</code> normalizes it</td>
 </tr>
 </tbody>
 </table>
+<p>The minor version is 1 since the tail holds each vector once. A file of minor 0 is read as before: its vectors are as the host passed them, and <code>open</code> normalizes them under <code>COSINE</code>.</p>
 <p>The file ends with the last vector, so its length is <code>40 + n * (16 + 4 * dim)</code>. It has no checksum of its own after the rows: the manifest holds the CRC32C of every byte after the header. (A CRC32C over bytes followed by their own CRC32C is the same constant for any bytes, so a manifest checksum over such a file would not tie the manifest to its content.)</p>
 <p>A tail row is the only visible copy of its id. Every copy of that id in a segment is older and marked in the tombstone file: that covers a replace of a sealed id, and an id that was deleted and added again. A deleted id has no tail row. A reader refuses (<code>CorruptException</code>, section <code>TAIL</code>) a file of another length, header, or row checksum than the manifest says, an id twice, versions that do not increase from at least 1 to at most the version counter, an id of which a segment shows a copy or holds a newer one, and inside an epoch an id above the high-water id.</p>
 <p>Every <code>checkpoint</code> that publishes a generation (see <a href="#a-checkpoint-with-nothing-to-record">A checkpoint with nothing to record</a>) writes the whole tail again, <code>40 + n * (16 + 4 * dim)</code> bytes and one file flush, and writers wait while it does; searches do not. At dimension 768 that is 6.2 MB for 2,000 rows (the default seal threshold) and 24.7 MB for 8,000 rows (the default back pressure limit, which one batch can exceed). <code>open</code> reads the file and puts the rows into the flat tail, on the heap also with <code>MAPPED</code> storage, and builds no graph. The time of either is not measured yet.</p>
