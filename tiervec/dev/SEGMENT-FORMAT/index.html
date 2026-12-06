@@ -2705,7 +2705,7 @@
 <tbody>
 <tr>
 <td>fp32 vectors of a segment</td>
-<td>a heap array of <code>4 * n * dim</code> bytes</td>
+<td>heap arrays of at most 256 KiB each, <code>4 * n * dim</code> bytes in all (never one array that G1 treats as humongous, <a href="https://github.com/humemai/tiervec/issues/367">#367</a>); the file is one section</td>
 <td>the mapped file</td>
 </tr>
 <tr>
