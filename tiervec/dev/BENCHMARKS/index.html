@@ -1182,6 +1182,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-small-memory-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The small-memory gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-ci-smoke" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2004,6 +2015,17 @@
     <span class="md-ellipsis">
       
         The release gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-small-memory-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The small-memory gates
       
     </span>
   </a>
@@ -3295,6 +3317,109 @@
 <li>The exact answers of a filter are those of a hash of the id (as in <code>Bench</code>), uniform and independent of the vector. A filter that goes with the vectors is not measured.</li>
 </ul>
 <p>Recall counts a hit when its score is no worse than the score of the last exact answer (within <code>1e-4 * (1 + abs(score))</code>, the tolerance of the check of the scores), not when its id is in the list: the published 768 answers swap near-tied neighbours between sizes, and a vector that comes back under another id ties with its old row. The workflow <code>scale-gates.yml</code> runs every gate at 12,000 generated rows of 768 and 1,536 dimensions (and once at 768 with no row after the loaded ones) with loose bars, checks that <code>verify</code> sees a lost id, a deleted id that came back, and a wrong vector, and checks the refusals of <code>gate</code>. It measures nothing.</p>
+<h2 id="the-small-memory-gates">The small-memory gates<a class="headerlink" href="#the-small-memory-gates" title="Permanent link">&para;</a></h2>
+<p><code>SmallMemoryGate</code> runs the gates of <a href="https://github.com/humemai/tiervec/issues/331">issue #331</a>: thousands of small collections on one machine, one <code>TieredIndex</code> per collection, one <code>HostEnv</code> for all, the library's defaults, and no call of <code>sealNow</code>. The pass values are in <a href="https://github.com/humemai/tiervec/blob/main/results/331/bars.properties"><code>results/331/bars.properties</code></a>, the bars of the issue as confirmed on 2026-12-02. A change to a bar is posted on the issue before the run it applies to, and is made in that file with it.</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>javac -d target/bench/classes --add-modules jdk.incubator.vector $(find src/main/java src/bench/java -name '*.java')
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>java -Xmx11g --add-modules jdk.incubator.vector -cp target/bench/classes ai.humem.tiervec.SmallMemoryGate gate \
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  --dim 768 --scale 1 --dir /path/to/empty --drop-cache "sudo sh -c 'sync; echo 3 &gt; /proc/sys/vm/drop_caches'"
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--dim</code></td>
+<td>768 or 1,536 (any dimension works)</td>
+</tr>
+<tr>
+<td><code>--scale</code></td>
+<td>The mix of the issue in steps of 100 collections: 80 of 20 rows, 15 of 200, 4 of 2,000, and 1 of 20,000. <code>1</code> is the 1,000-collection rehearsal, <code>10</code> the 10,000 of the gate</td>
+</tr>
+<tr>
+<td><code>--smoke</code></td>
+<td>8 collections of 20 rows, 2 of 200, and 1 of 2,000, for a check of the program</td>
+</tr>
+<tr>
+<td><code>--dir</code></td>
+<td>An empty directory for the collections and the results</td>
+</tr>
+<tr>
+<td><code>--drop-cache</code></td>
+<td>A shell command that drops the file cache. It runs once, before the cold opens of gate 6. Without it gate 6 prints its figures as <code>NOT-MEASURED</code></td>
+</tr>
+<tr>
+<td><code>--host-timer</code></td>
+<td><code>true</code> (default): the host has a timer. <code>false</code>: it has none, and the library asks for <code>maintain()</code> calls instead</td>
+</tr>
+<tr>
+<td><code>--report-only</code></td>
+<td>The exit code is 0 when every measured gate ran, whether or not a bar was met, so that a run that is expected to miss a bar is a result and not a failure</td>
+</tr>
+<tr>
+<td><code>--bars</code>, <code>--threads</code>, <code>--memory-budget-gb</code>, <code>--host-label</code></td>
+<td>The bars file (default: the posted one), the threads of the host's executor (4), the memory budget given to the library in GiB (48), and a label for the result</td>
+</tr>
+</tbody>
+</table>
+<p>What each gate measures here:</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Measured as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 closed</td>
+<td>The heap that one more closed collection leaves (the slope over the second half of the build, after a full collection), and the open file descriptors below the directory</td>
+</tr>
+<tr>
+<td>2 empty</td>
+<td>The heap of 1,000 open empty collections, divided by 1,000</td>
+</tr>
+<tr>
+<td>3 idle</td>
+<td>Per size, the heap that the collections of that size add when they are opened from their directories, divided by their number, against 1.25 x raw + 64 KiB (raw is rows x dimensions x 4 bytes)</td>
+</tr>
+<tr>
+<td>4 active</td>
+<td>The idle heap of the size plus what up to 5 collections of it add when they take writes (5 percent more rows and 3 searches), against 3 x raw + 256 KiB</td>
+</tr>
+<tr>
+<td>5 memory</td>
+<td>The heap of all collections open against 1.1 x the sum of <code>bytesHeld()</code> + 16 KiB per collection, and the peak of <code>RssAnon</code>, sampled every 200 ms, against 48 GiB</td>
+</tr>
+<tr>
+<td>6 cold open</td>
+<td>One cache drop, then in a seeded order <code>open</code> and the first search of every collection, p50 and p99 by size</td>
+</tr>
+<tr>
+<td>7 unload</td>
+<td><code>checkpoint</code> and <code>close</code> of a collection that was not changed since it was opened, and of one that got one more vector, p50 and p99 by size</td>
+</tr>
+<tr>
+<td>9 recall</td>
+<td>Mean recall@10 at the default <code>ef</code> against the exact answers, over up to 20 unwritten collections of each size, and the hits that belong to another collection</td>
+</tr>
+<tr>
+<td>10 threads, files</td>
+<td>The threads that opening all collections adds with the host's <code>HostEnv</code> (baseline taken after the host's own threads exist), and the descriptors per open collection</td>
+</tr>
+</tbody>
+</table>
+<p>Gate 8 (one hour of mixed load) and gate 11 (SIGKILLs across many collections) are not in the program yet. They print <code>NOT-RUN</code>, and the exit code is 3 when nothing else failed (1 when a bar was missed, 2 for a wrong option). The result is <code>result.txt</code> and <code>gates.tsv</code> (<code>gate</code>, <code>check</code>, <code>value</code>, <code>op</code>, <code>bar</code>, <code>status</code>) in <code>--dir</code>.</p>
+<p>What the program does not do yet, and what to read with its figures:</p>
+<ul>
+<li>The vectors are generated (clustered unit vectors, seeded), not real embeddings. The result lines say <code>data=generated</code>. Memory and latency depend on the rows and the dimension, not on the values; recall on clusters is easier than on real data.</li>
+<li>Each run is one run in one JVM, not three runs in fresh JVMs on the benchmark host's performance cores. A runner is a shared machine: its figures are a rehearsal.</li>
+<li>Heap is read after four calls of <code>System.gc()</code>; it is the live heap, not the footprint of the process.</li>
+</ul>
+<p>The workflow <code>small-memory-gates.yml</code> runs the self-check and a smoke on every pull request that changes the program, its bars, or the workflow (about 3 minutes), and the rehearsal at 768 and 1,536 dimensions when it is started by hand (<code>workflow_dispatch</code>, inputs <code>scale</code> and <code>dims</code>). The rehearsal ends green when every gate was measured; its figures are the artifact and the job summary.</p>
 <h2 id="the-ci-smoke">The CI smoke<a class="headerlink" href="#the-ci-smoke" title="Permanent link">&para;</a></h2>
 <p>The job <code>bench smoke (JDK 21)</code> and <code>(JDK 25)</code> compiles the harness with the library and runs it at n = 10,000 and dimension 768, with 100 queries, one extra beam width (32), shares 0.1 and 0.01, and 15 seconds of the concurrent phase. It is not a required check, and it runs beside the fast tests. On an ordinary pull request only the JDK 21 job runs, and a push to <code>main</code> runs both (<a href="https://github.com/humemai/tiervec/issues/285">issue #285</a>). It proves that the harness runs, that its answers agree with its own exact scan, and that the checks above hold on a small tier. It prints timings and has no speed bar: the runner is shared, so a timing is only a ratio inside one run.</p>
 <p>The recall floors of the smoke are 0.90 for the unfiltered and the walk cells and 0.99 for the cells that scan first. In the first runs (CI run 43133522549, JDK 21 and 25) recall was 1.0000 unfiltered, 0.997 to 1.0000 for the filtered walk and 1.0000 for every scan-first cell, and a run took 21 to 23 seconds (the job about 30 seconds). The floors leave room for a different structure of the segments from one run to the next, and they are far above what a broken index gives: a tier that returned only its tail would find at most the 20 percent of the data that the tail holds, and the scan-first path is exact apart from a swapped tie at the boundary of the top <code>k</code>. A control step of the job runs the harness with a floor that cannot be met (recall of at least 1.5) and requires exit code 1 and a <code>BENCH-FAILURE</code> line, so the failure path is not a path that never runs.</p>
