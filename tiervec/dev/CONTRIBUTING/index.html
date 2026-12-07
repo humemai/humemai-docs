@@ -1820,7 +1820,7 @@
 </tr>
 <tr>
 <td>By hand only (<code>workflow_dispatch</code>)</td>
-<td>The recall sweep over <code>ef</code> (<code>ef-sweep.yml</code>, issue <a href="https://github.com/humemai/tiervec/issues/372">#372</a>): the recall of the d768 gate at 100,000 rows with churn, at each <code>graph.efSearch</code> given, one job per seed (10 by default, about 15 minutes each, in parallel), and a table of the minimum, median, and maximum over the seeds. It changes no bar and no default: <code>gh workflow run ef-sweep.yml -f efs=100,120,150,200 -f seeds=10</code>.</td>
+<td>The recall sweep over <code>ef</code> (<code>ef-sweep.yml</code>, issue <a href="https://github.com/humemai/tiervec/issues/372">#372</a>): the recall of the d768 gate at 100,000 rows with churn, at each <code>graph.efSearch</code> given, one job per seed (10 by default, 2 to 4 minutes each, in parallel), and a table of the minimum, median, and maximum over the seeds. It changes no bar and no default: <code>gh workflow run ef-sweep.yml -f efs=100,120,150,200 -f seeds=10</code>.</td>
 </tr>
 </tbody>
 </table>
