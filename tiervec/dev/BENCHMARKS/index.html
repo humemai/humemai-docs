@@ -1179,6 +1179,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The release gates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-release-gates-on-github-runners" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The release gates on GitHub runners
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2018,6 +2035,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="The release gates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-release-gates-on-github-runners" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The release gates on GitHub runners
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3317,6 +3351,62 @@
 <li>The exact answers of a filter are those of a hash of the id (as in <code>Bench</code>), uniform and independent of the vector. A filter that goes with the vectors is not measured.</li>
 </ul>
 <p>Recall counts a hit when its score is no worse than the score of the last exact answer (within <code>1e-4 * (1 + abs(score))</code>, the tolerance of the check of the scores), not when its id is in the list: the published 768 answers swap near-tied neighbours between sizes, and a vector that comes back under another id ties with its old row. The workflow <code>scale-gates.yml</code> runs every gate at 12,000 generated rows of 768 and 1,536 dimensions (and once at 768 with no row after the loaded ones) with loose bars, checks that <code>verify</code> sees a lost id, a deleted id that came back, and a wrong vector, and checks the refusals of <code>gate</code>. It measures nothing.</p>
+<h3 id="the-release-gates-on-github-runners">The release gates on GitHub runners<a class="headerlink" href="#the-release-gates-on-github-runners" title="Permanent link">&para;</a></h3>
+<p>The workflow <code>release-gates-runner.yml</code> (issue <a href="https://github.com/humemai/tiervec/issues/369">#369</a>, plan in <a href="https://github.com/humemai/tiervec/issues/321#issuecomment-7469220744">#321</a>) runs the gates on a GitHub runner, on the published files of the manifest, at 100,000 rows or at 1,000,000 rows, at 768 and at 1,536 dimensions. <strong>GitHub runner, correctness only, no timing claims.</strong> Of the 45 checks that a run prints, 32 do not depend on timing and are judged; 13 do and are not judged and not shown. A run is one job per dimension and run (<code>--only-run N</code>), at most 6 at once, and the workflow takes one slot group for itself.</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Judged on the runner (32 checks)</th>
+<th>Not judged (13 checks)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ingest</td>
+<td></td>
+<td><code>settleHours</code></td>
+</tr>
+<tr>
+<td>recall</td>
+<td><code>afterLoad</code>, <code>afterChurn</code>, and their wrong hits</td>
+<td></td>
+</tr>
+<tr>
+<td>filtered</td>
+<td><code>recall@share</code>, <code>wrongHits@share</code> at 4 shares</td>
+<td><code>p99Ms@share</code></td>
+</tr>
+<tr>
+<td>latency</td>
+<td></td>
+<td><code>p50Ms</code>, <code>p99Ms</code></td>
+</tr>
+<tr>
+<td>writes</td>
+<td><code>wrongAnswers</code>, <code>failedSealsOrMerges</code></td>
+<td><code>p99OverIdleP99</code>, <code>maxAddMs</code>, the three pace shares</td>
+</tr>
+<tr>
+<td>restart</td>
+<td><code>rebuilt</code>, <code>changedAnswers</code>, <code>residentShareBeforeOpen</code></td>
+<td><code>openPlusFirstSearchSeconds</code></td>
+</tr>
+<tr>
+<td>crash</td>
+<td>all 10 checks</td>
+<td></td>
+</tr>
+<tr>
+<td>memory</td>
+<td><code>bytesHeldOverExpected</code>, <code>outOfMemory</code>, <code>peakAnonGiB</code>, <code>peakAnonReopenGiB</code>, <code>inputCachedShare</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>.github/scripts/runner-gates.sh</code> holds the two lists. <code>bars</code> writes the gates file of the run from the posted one: it loosens only the keys that a timing check reads, shortens the write phase (600 seconds at 50 adds a second by default; the data file of exactly 1,000,000 rows has 50,000 new vectors after the churn) and sets the largest peak to the memory of the runner, and it fails when the posted file lacks a key. Every correctness bar stays the posted one. <code>verdict</code> reads <code>gates.tsv</code> and <code>result.txt</code>, prints the correctness checks only, and fails when one is not <code>PASS</code>, when the count is not 32, when a check is in neither list (a new check of the program must be put in one), when a timing check failed although its bar was loosened, or when the result does not say <code>host=github-runner</code> and <code>bars=custom</code>. The log of a job shows no line with a timing figure, and the files of the program are kept only for a failed run, for 7 days, under the name <code>raw-do-not-quote</code>.</p>
+<p>The runner is a shared machine of 4 vCPU and 16 GB, so the budget that a run gives the library is not the posted one: 10 GiB at 768 dimensions (the posted 48 GiB cannot be given), and at 1,536 dimensions 4.8 GiB, the budget of the plan scaled to 1,000,000 rows, so that the library takes the layout of the large size at that size (SQ8 codes in memory, fp32 vectors mapped from disk). The same 4.8 GiB is given at 100,000 rows: a budget scaled to the rows (0.48 GiB) is too small for the library to merge two segments of 100,000 rows, and the load never settled in the first run of the workflow (the <code>LAYOUT</code> line of a job says which layout the library chose). At 100,000 rows and 1,536 dimensions the library then keeps fp32 on the heap (as it does at 1,000,000 rows with the default 48 GiB), and the check <code>bytesHeldOverExpected</code>, which is written for the layout of the large size, is shown there as not judged (31 checks judged); it is judged at 1,000,000 rows. The JVM maximum heap is the budget, and the whole job runs in a control group with a memory limit of the budget plus 3 GiB and no swap. The data is downloaded from the host of the manifest and checked (size, sha256, md5) before the run; the same base prefix of 1,000,000 rows serves both sizes, with the published answers of the size. A run that finds less free disk than it needs stops with a message before it downloads.</p>
+<p>What a run shows: a wrong answer, a lost or resurrected row, a rebuild or changed answers after a restart, a recall below its bar, a memory limit that the layout does not keep, a kill that the library does not survive. The recall is not the same number twice (merges run in the background and the segment layout varies), so a runner verdict is one pass or fail, not a figure to compare to the mini's. The verdict of the release is still the three runs on the mini with the posted bars, and the sizes of 3,000,000 rows and above stay there.</p>
 <h2 id="the-small-memory-gates">The small-memory gates<a class="headerlink" href="#the-small-memory-gates" title="Permanent link">&para;</a></h2>
 <p><code>SmallMemoryGate</code> runs the gates of <a href="https://github.com/humemai/tiervec/issues/331">issue #331</a>: thousands of small collections on one machine, one <code>TieredIndex</code> per collection, one <code>HostEnv</code> for all, the library's defaults, and no call of <code>sealNow</code>. The pass values are in <a href="https://github.com/humemai/tiervec/blob/main/results/331/bars.properties"><code>results/331/bars.properties</code></a>, the bars of the issue as confirmed on 2026-12-02. A change to a bar is posted on the issue before the run it applies to, and is made in that file with it.</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>javac -d target/bench/classes --add-modules jdk.incubator.vector $(find src/main/java src/bench/java -name '*.java')
