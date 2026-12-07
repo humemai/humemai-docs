@@ -1818,6 +1818,10 @@
 <td>Every day at 04:31 UTC, every Sunday at 05:17 UTC (at 1,000,000 rows instead), and a push to <code>main</code> that changes <code>src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
 <td>The release gates on runners at 100,000 rows, 768 and 1,536 dimensions (<code>release-gates-runner.yml</code>): the 32 checks of the gates that do not depend on timing, on the published data. Not required, and never on the pull request check list. A red run on <code>main</code> or on the schedule opens the issue "Release gates on runners failed (100k)", which a person closes.</td>
 </tr>
+<tr>
+<td>By hand only (<code>workflow_dispatch</code>)</td>
+<td>The recall sweep over <code>ef</code> (<code>ef-sweep.yml</code>, issue <a href="https://github.com/humemai/tiervec/issues/372">#372</a>): the recall of the d768 gate at 100,000 rows with churn, at each <code>graph.efSearch</code> given, one job per seed (10 by default, about 15 minutes each, in parallel), and a table of the minimum, median, and maximum over the seeds. It changes no bar and no default: <code>gh workflow run ef-sweep.yml -f efs=100,120,150,200 -f seeds=10</code>.</td>
+</tr>
 </tbody>
 </table>
 <p>The organization can run a limited number of jobs at once, so a job runs only when it can say something new (<a href="https://github.com/humemai/tiervec/issues/205">#205</a>). On a pull request the job <code>changed files</code> of <code>ci.yml</code> decides:</p>
