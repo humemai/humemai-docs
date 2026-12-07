@@ -1807,6 +1807,10 @@
 <td>The same, and the job <code>age seal work (JDK 21)</code> (about 1 minute; not required): the graph rows that a tier builds per row written for a slow writer, against the same tier without the seal by age (<a href="https://github.com/humemai/tiervec/issues/297">issue #297</a>).</td>
 </tr>
 <tr>
+<td>A pull request or a push to <code>main</code> that changes <code>research/</code>, <code>results/106</code>, <code>results/321</code>, <code>results/331</code> or <code>research-check.yml</code></td>
+<td>The same, and the job <code>research records</code> of <code>research-check.yml</code> (under a minute, not required): the scripts of <code>research/</code> parse and pass pyflakes, the JSON files parse, the tables that <code>read_results.py</code> prints for <a href="https://github.com/humemai/tiervec/issues/106">#106</a> are the published ones, and every gate run folder has its files (<code>uv run --no-project python -I research/check.py</code> does the same by hand, <a href="https://github.com/humemai/tiervec/issues/390">#390</a>).</td>
+</tr>
+<tr>
 <td>A pull request from a <code>release/</code> branch</td>
 <td>The same with all fast tests, the benchmark smoke on JDK 25 too, and the fast tests on arm64 Linux and arm64 macOS.</td>
 </tr>
