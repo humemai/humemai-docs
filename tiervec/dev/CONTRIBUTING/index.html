@@ -1815,8 +1815,8 @@
 <td>The slow tests, on the head of <code>main</code>.</td>
 </tr>
 <tr>
-<td>Every day at 04:31 UTC, and a push to <code>main</code> that changes <code>src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
-<td>The release gates on runners at 100,000 rows, 768 and 1,536 dimensions (<code>release-gates-runner.yml</code>): the 32 checks of the gates that do not depend on timing, on the published data. By hand also at 1,000,000 rows. Not required, and never on the pull request check list. A red run on <code>main</code> or on the schedule opens the issue "Release gates on runners failed (100k)", which a person closes.</td>
+<td>Every day at 04:31 UTC, every Sunday at 05:17 UTC (at 1,000,000 rows instead), and a push to <code>main</code> that changes <code>src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
+<td>The release gates on runners at 100,000 rows, 768 and 1,536 dimensions (<code>release-gates-runner.yml</code>): the 32 checks of the gates that do not depend on timing, on the published data. Not required, and never on the pull request check list. A red run on <code>main</code> or on the schedule opens the issue "Release gates on runners failed (100k)", which a person closes.</td>
 </tr>
 </tbody>
 </table>
