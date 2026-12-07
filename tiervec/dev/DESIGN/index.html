@@ -2228,7 +2228,7 @@
 <tr>
 <td><code>splitBeam</code></td>
 <td>true</td>
-<td>When true and more than one segment is searched, segment <code>s</code> gets the beam <code>max(k, ceil(ef * rows(s) / rows of all searched segments))</code> instead of the full <code>ef</code>.</td>
+<td>When true and more than one segment is searched, segment <code>s</code> gets the beam <code>max(k, ceil(ef * rows(s) / rows of all searched segments))</code> instead of the full <code>ef</code>. A segment that walks on SQ8 codes always gets the full <code>ef</code>: its candidates go to one shared rescoring list of <code>ef</code> in fp32, so the beam costs code distances only, and a split beam lost recall (1,536 dimensions, 1,000,000 rows in 6 segments: 0.92 with the split, <a href="https://github.com/humemai/tiervec/issues/321">#321</a>).</td>
 </tr>
 <tr>
 <td><code>mergeTriggerRatio</code></td>
