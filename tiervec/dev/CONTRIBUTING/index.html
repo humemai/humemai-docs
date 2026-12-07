@@ -1799,6 +1799,10 @@
 <td>The same, and the job <code>small-memory gates smoke (JDK 21)</code> (about 3 minutes; not required). The rehearsal at 768 and 1,536 dimensions starts by hand only.</td>
 </tr>
 <tr>
+<td>A pull request or a push to <code>main</code> that changes <code>src/main</code>, <code>MemoryPerRow.java</code>, <code>results/memory-per-row/bars.properties</code> or <code>memory-per-row.yml</code></td>
+<td>The same, and the job <code>bytes per row (JDK 21)</code> of <code>memory-per-row.yml</code> (about 3 minutes; not required): the bytes per row of the live graph and the tier at 20, 200, and 2,000 rows, with 1,024 and with 64 slots in a chunk. The heap at 100,000 rows with <code>vectorStorage</code> AUTO starts by hand only.</td>
+</tr>
+<tr>
 <td>A pull request from a <code>release/</code> branch</td>
 <td>The same with all fast tests, the benchmark smoke on JDK 25 too, and the fast tests on arm64 Linux and arm64 macOS.</td>
 </tr>
