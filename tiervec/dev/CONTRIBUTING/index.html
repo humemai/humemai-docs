@@ -1834,6 +1834,10 @@
 <td>By hand only (<code>workflow_dispatch</code>)</td>
 <td>The recall sweep over <code>ef</code> (<code>ef-sweep.yml</code>, issue <a href="https://github.com/humemai/tiervec/issues/372">#372</a>): the recall of the d768 gate at 100,000 rows with churn, at each <code>graph.efSearch</code> given, one job per seed (10 by default, 2 to 4 minutes each, in parallel), and a table of the minimum, median, and maximum over the seeds. It changes no bar and no default: <code>gh workflow run ef-sweep.yml -f efs=100,120,150,200 -f seeds=10</code>.</td>
 </tr>
+<tr>
+<td>By hand only (<code>workflow_dispatch</code>)</td>
+<td>The recall studies of the quantized codes (<code>quant-recall.yml</code>, issues <a href="https://github.com/humemai/tiervec/issues/73">#73</a> and <a href="https://github.com/humemai/tiervec/issues/72">#72</a>), at most 3 jobs at once, and a table from the result lines. <code>study=binary</code>: the recall@10 of <code>FlatIndex</code> with <code>Quant.BINARY</code> over <code>rerankFactor</code> on sift128 (up to 1,000,000 rows), dbpedia768, and dbpedia1536, one job per data set. <code>study=sq8</code>: one sealed graph of 100,000 rows, fp32 and with SQ8 codes, recall at <code>ef</code> 20 to 400 and the heap after the build, one job per data set and seed. Nothing is timed, and no bar or default changes: <code>gh workflow run quant-recall.yml -f study=binary</code>, <code>gh workflow run quant-recall.yml -f study=sq8 -f seeds=1,2,3</code>.</td>
+</tr>
 </tbody>
 </table>
 <p>The organization can run a limited number of jobs at once, so a job runs only when it can say something new (<a href="https://github.com/humemai/tiervec/issues/205">#205</a>). On a pull request the job <code>changed files</code> of <code>ci.yml</code> decides:</p>

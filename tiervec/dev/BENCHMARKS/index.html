@@ -1221,6 +1221,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#recall-of-the-quantized-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recall of the quantized codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#graph-rows-built-by-the-seal-by-age" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2093,6 +2104,17 @@
     <span class="md-ellipsis">
       
         Memory per row
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recall-of-the-quantized-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recall of the quantized codes
       
     </span>
   </a>
@@ -3583,6 +3605,30 @@
 </table>
 <p>The two budgets of the AUTO openings are computed from <code>Layout.tierBytes</code>, the arithmetic that the library's own choice rests on (<code>TieredIndex.wantsCompact</code>), and not from a number in the program. A change of that arithmetic changes the budgets and the job still asks whether the library took the layout that the arithmetic gives. <code>bytesHeld</code> is a count of arrays, so it does not move between runs or JDKs; the heap is a measurement, and a chunk of 1,024 slots at 768 dimensions is a humongous object of G1 that takes whole regions, so the job fixes the region size (<code>-XX:G1HeapRegionSize=1m</code>) in the first job.</p>
 <p>When <code>CHUNK_SHIFT</code> in <code>GraphIndex.java</code> changes, the bars file changes in the same pull request. What the job does not say: how long a write or a search takes with chunks of 64 slots (the timed half of <a href="https://github.com/humemai/tiervec/issues/181">issue #181</a> stays open), the first read of a file from disk, and resident memory (<code>VmRSS</code>), which the program does not read.</p>
+<h2 id="recall-of-the-quantized-codes">Recall of the quantized codes<a class="headerlink" href="#recall-of-the-quantized-codes" title="Permanent link">&para;</a></h2>
+<p>The program <code>QuantRecall</code> (<code>src/bench/java/ai/humem/tiervec/QuantRecall.java</code>) measures recall and bytes of the codes on real embedding sets that <code>scripts/prep_real_dataset.py</code> or <code>scripts/prep_ann_hdf5.py</code> wrote (<a href="https://github.com/humemai/tiervec/issues/73">issue #73</a> and <a href="https://github.com/humemai/tiervec/issues/72">issue #72</a>). It reads no clock, so a shared runner changes none of its figures. A hit counts when its id is among the exact top 10 or when its exact score is at least the 10th exact score minus a rounding tolerance (relative 1e-6).</p>
+<table>
+<thead>
+<tr>
+<th>Study</th>
+<th>What it does</th>
+<th>What fails it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--study binary</code></td>
+<td>a <code>FlatIndex</code> with <code>Quant.BINARY</code> at each <code>--rows</code> and each <code>--rerank</code> factor (the default calibration, the first 512 rows) against an exact scan of the same rows; the mean and the lowest recall over the queries, and the bytes held with and without the codes</td>
+<td>the exact index (<code>Quant.NONE</code>) differing from the scan of the program, or a cell where <code>rerankFactor * k</code> reaches the rows and is not exact</td>
+</tr>
+<tr>
+<td><code>--study sq8</code></td>
+<td>one sealed <code>GraphIndex</code> of <code>--rows</code> rows, built in one thread with <code>--seed</code>, <code>--arm fp32</code> or <code>--arm sq8</code>: recall at each <code>--efs</code> beam width, <code>bytesHeld</code> and the heap that stays used after full collections, with the builder and with the sealed graph only. Each arm runs in its own JVM</td>
+<td>a hit twice in an answer</td>
+</tr>
+</tbody>
+</table>
+<p>The workflow <code>quant-recall.yml</code> starts by hand only (<code>workflow_dispatch</code>, inputs <code>study</code> and <code>seeds</code>), runs at most 3 jobs at once, and prints the tables from the result lines with <code>.github/scripts/quant-recall-summary.py</code>. It changes no default and no bar. What it does not say: time of any kind (<code>sq8</code> against fp32 at matched recall is a timed question and stays with a quiet host), the native image, and rows that drift after the calibration of the binary codes.</p>
 <h2 id="graph-rows-built-by-the-seal-by-age">Graph rows built by the seal by age<a class="headerlink" href="#graph-rows-built-by-the-seal-by-age" title="Permanent link">&para;</a></h2>
 <p><code>AgeSealCheck work</code> (<code>src/bench/java/ai/humem/tiervec/AgeSealCheck.java</code>) counts the graph rows that a tier builds per row written, for a slow writer, on the library's own clock (<a href="https://github.com/humemai/tiervec/issues/297">issue #297</a>). Counts only. A tier with <code>smallLimit</code> 100, <code>tailLimit</code> 200, and <code>tailAgeMs</code> 20 gets 100 rows at once and then 500 rows one at a time, each followed by a pause longer than <code>tailAgeMs</code> and a call of <code>maintain()</code>, as a host's timer makes. A second tier gets the same rows with <code>tailAgeMs</code> 0 (no seal by age) and no pause. The program prints one <code>AGE-WORK</code> line for each, with <code>sealedVectors</code>, <code>mergedVectors</code>, and <code>rowsBuiltPerRowWritten</code> (their sum over the rows written), and checks them against <code>results/297/bars.properties</code>.</p>
 <table>
