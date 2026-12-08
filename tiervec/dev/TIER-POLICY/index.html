@@ -2147,7 +2147,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>Design proposal of 2026-11-30 for <a href="https://github.com/humemai/tiervec/issues/275">#275</a>, written against <code>main</code> at <code>a5a3757</code>. It says which search algorithm and which vector codes each tier of <code>TieredIndex</code> uses today and why, which methods from research and shipping software could serve each tier under heavy churn and small collections, how a host could configure them per tier, and which studies would decide each open default. <strong>It changes no code and no default, and it decides nothing.</strong> One default changed after it was written: since <a href="https://github.com/humemai/tiervec/issues/325">#325</a>, <code>vectorStorage</code> is <code>AUTO</code>, and the library picks fp32 on the heap or SQ8 codes with mapped fp32 for the sealed segments from the memory budget (<a href="../DESIGN/#memory-budget-and-layout">DESIGN.md</a>). What this page says about <code>HEAP</code> as the default and about codes being off describes the code before that.</p>
+<p>Design proposal of 2026-11-30 for <a href="https://github.com/humemai/tiervec/issues/275">#275</a>, written against <code>main</code> at <code>a5a3757</code>. It says which search algorithm and which vector codes each tier of <code>TieredIndex</code> uses today and why, which methods from research and shipping software could serve each tier under heavy churn and small collections, how a host could configure them per tier, and which studies would decide each open default. <strong>It changes no code and no default, and it decides nothing.</strong> One default changed after it was written: since <a href="https://github.com/humemai/tiervec/issues/325">#325</a>, <code>vectorStorage</code> is <code>AUTO</code>, and the library picks fp32 on the heap or SQ8 codes with mapped fp32 for the sealed segments from the memory budget (<a href="../DESIGN/#memory-budget-and-layout">DESIGN.md</a>). Checked against <code>main</code> at <code>0b07a883</code> on 2026-12-08: every default named on this page equals the code's <code>TieredIndex.Config.defaults()</code>, <code>GraphIndex.Params.defaults()</code> and <code>FilterPlan.DEFAULT_BELOW</code>, except the <code>vectorStorage</code> default, which is <code>AUTO</code>; the <code>HEAP</code> default and the "codes off" statements below describe the code before <a href="https://github.com/humemai/tiervec/issues/325">#325</a> and are marked where they occur.</p>
 <p>How to read it:</p>
 <ul>
 <li>A statement about tiervec comes from the code or from <a href="../DESIGN/">DESIGN.md</a>, and a figure from the linked screen, study, or issue. A statement about another system comes from the linked source; its numbers are the authors' own, not reproduced here.</li>
@@ -2327,7 +2327,7 @@
 </table>
 <p>A seal can now run beside a long merge (<a href="https://github.com/humemai/tiervec/issues/216">#216</a>), which the merge policy study of #4 did not have. <a href="https://github.com/humemai/tiervec/issues/161">S24</a> re-screens the arms of S2, S6, S9, and S17 on the real embeddings of S23; its rules are posted and it changes no default.</p>
 <h3 id="reopened-and-idle-tiers">Reopened and idle tiers<a class="headerlink" href="#reopened-and-idle-tiers" title="Permanent link">&para;</a></h3>
-<p><code>open</code> reads a checkpointed tier. With <code>vectorStorage</code> <code>HEAP</code> (default) the fp32 vectors are copied into the heap, and with <code>MAPPED</code> they stay in the mapped segment file, while the graph, the ids, and the SQ8 codes stay heap arrays (<a href="../SEGMENT-FORMAT/#mapped-vectors">SEGMENT-FORMAT.md</a>). With <code>MAPPED</code>, a tier with a directory also writes and maps each segment that it seals, merges, or rebuilds (<a href="https://github.com/humemai/tiervec/issues/327">#327</a>); a segment built without a directory stays on the heap until the next <code>open</code>.</p>
+<p><code>open</code> reads a checkpointed tier. With <code>vectorStorage</code> <code>HEAP</code> (the default before <a href="https://github.com/humemai/tiervec/issues/325">#325</a>; it is <code>AUTO</code> now, which chooses between this and <code>MAPPED</code> with SQ8 codes from the memory budget) the fp32 vectors are copied into the heap, and with <code>MAPPED</code> they stay in the mapped segment file, while the graph, the ids, and the SQ8 codes stay heap arrays (<a href="../SEGMENT-FORMAT/#mapped-vectors">SEGMENT-FORMAT.md</a>). With <code>MAPPED</code>, a tier with a directory also writes and maps each segment that it seals, merges, or rebuilds (<a href="https://github.com/humemai/tiervec/issues/327">#327</a>); a segment built without a directory stays on the heap until the next <code>open</code>.</p>
 <p>Evidence: a walk of fp32 vectors took 0.92 to 1.40 times as long on mapped rows (<a href="../BENCHMARKS/#the-cost-of-a-row-copy">BENCHMARKS.md</a>). At 100,000 rows of 768 dimensions, mapped vectors without codes held 266 to 271 bytes per live row and with SQ8 codes 1,178 to 1,184 (<a href="../SCREEN-IDEAS/#s14-results">S14</a>). A cold open plus the first search of an idle tier took 1.2 to 6.6 ms at p50 for 20 to 2,000 rows, and a <code>checkpoint</code> 26.1 to 26.6 ms, measured before an unchanged checkpoint stopped writing (<a href="../BENCHMARKS/#many-small-collections">BENCHMARKS.md</a>, <a href="https://github.com/humemai/tiervec/issues/226">#226</a>). Neither setting is recommended yet: resident memory and time are unmeasured (<a href="../SEGMENT-FORMAT/#sq8-codes-with-mapped-vectors-not-measured-yet">SEGMENT-FORMAT.md</a>).</p>
 <h3 id="filtered-search">Filtered search<a class="headerlink" href="#filtered-search" title="Permanent link">&para;</a></h3>
 <p>The tails are always scanned exactly. In a segment, a <code>SizedIdFilter</code> that allows at most <code>ef</code> ids is scanned exactly; otherwise the walk runs with a budget of <code>max(50 * ef, rows / 20)</code> visits, and a walk that its budget stops is replaced by an exact scan (<a href="../DESIGN/#graph-index">DESIGN.md</a>). With <code>filterScanBelow</code> above 0 (default 0.02 since <a href="https://github.com/humemai/tiervec/pull/272">#272</a>; 0 is off), a walk that has asked the filter more than 5 times <code>ef</code> and has not ended takes a sample of 256 rows, and a sampled share at or below the threshold is scanned exactly (walk first, since <a href="https://github.com/humemai/tiervec/issues/298">#298</a>). A segment with hidden rows takes this path even without a filter.</p>
@@ -2856,7 +2856,7 @@
 <tr>
 <td><code>vectorStorage</code> (exists; new value <code>MAPPED_WRITTEN</code>)</td>
 <td>Reopened</td>
-<td><code>HEAP</code></td>
+<td><code>AUTO</code> since #325 (<code>HEAP</code> before)</td>
 <td>No</td>
 <td>7</td>
 </tr>
@@ -2916,7 +2916,7 @@
 <td>S24: reuse arms on real data</td>
 <td><code>mergeMode</code>, <code>alpha</code></td>
 <td>Screen</td>
-<td>Registered (<a href="https://github.com/humemai/tiervec/issues/161">#161</a>)</td>
+<td>Registered (<a href="https://github.com/humemai/tiervec/issues/161">#161</a>, open)</td>
 </tr>
 <tr>
 <td>5</td>
@@ -2951,7 +2951,7 @@
 <td>Merge policy with seals beside merges</td>
 <td><code>maxSegments</code>, <code>mergeFan</code>, ratio, <code>splitBeam</code></td>
 <td>Timed, long</td>
-<td>After 4 and 5</td>
+<td>Ran: the default 2, 2, 0.10 with <code>splitBeam</code> true was chosen in <a href="https://github.com/humemai/tiervec/pull/353">#353</a> (closes <a href="https://github.com/humemai/tiervec/issues/4">#4</a>)</td>
 </tr>
 <tr>
 <td>10</td>
