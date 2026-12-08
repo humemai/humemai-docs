@@ -2307,6 +2307,16 @@
 <td><a href="../SCREEN-IDEAS/#s4-results">S4</a></td>
 </tr>
 <tr>
+<td>The outside slot (8 draws), generated clusters</td>
+<td>No row unreached (6,836 to 8,523 without it), but 1.186 to 1.222 times the filtered distances (bar 1.1); in the library, not the default</td>
+<td><a href="../SCREEN-IDEAS/#s22-results">S22</a>, <a href="../DESIGN/#the-outside-slot">DESIGN.md</a></td>
+</tr>
+<tr>
+<td>The outside slot (8 draws), real embeddings</td>
+<td>All four bars held in 9 cells; the graph without it lost no row either</td>
+<td><a href="../SCREEN-IDEAS/#s23-results">S23</a></td>
+</tr>
+<tr>
 <td><code>graph.sq8</code> at 1M on sift128</td>
 <td>Same recall, slower query, more memory (one run)</td>
 <td><a href="https://github.com/humemai/tiervec/issues/72">#72</a></td>
@@ -2808,7 +2818,7 @@
 <ol>
 <li><strong>Today's behaviour is the default of every new key.</strong> <code>Config.defaults()</code> and <code>Config.fromMap</code> of an empty map give today's index, and so does a map that a 0.1.x host stored, which has none of the new keys. No existing key is renamed or given an alias, so <code>toMap()</code> stays one key per setting.</li>
 <li><strong>A key that changes segment data is protected by the file, not by the map.</strong> <code>fromStoredMap</code> reports an unknown key and ignores it, so that a downgrade opens (<a href="../DESIGN/#configuration-as-a-map">DESIGN.md</a>). That is right for policy and search keys. For a key such as <code>graph.bits</code>, the segment would hold a new section marked required, which an older reader refuses (<a href="../SEGMENT-FORMAT/#versioning-and-compatibility">SEGMENT-FORMAT.md</a>), so a downgrade fails at <code>open</code> and the host rebuilds from its rows, as with any file that a reader does not understand <em>(inference)</em>.</li>
-<li><strong>The fingerprint text grows only off the default.</strong> Today it is <code>tiervec-fingerprint=1;dim=...;metric=...;idBytes=8;graph.M=...;graph.efConstruction=...;graph.alpha=...;graph.sq8=...;layer0=csr</code>. A data key would append <code>;graph.bits=1</code> after <code>layer0=csr</code> only when it is not 0, so the text and the SHA-256 of every existing configuration stay the same. The manifest would record the same field, so that <code>open</code> compares it as it compares <code>graph.sq8</code>.</li>
+<li><strong>The fingerprint text grows only off the default.</strong> Today it is <code>tiervec-fingerprint=1;dim=...;metric=...;idBytes=8;graph.M=...;graph.efConstruction=...;graph.alpha=...;graph.sq8=...;layer0=csr</code>. A data key would append <code>;graph.bits=1</code> after <code>layer0=csr</code> only when it is not 0 (<code>graph.outsideDraws</code> is the first key that does it, but it comes before <code>layer0=csr</code>: <code>...;graph.sq8=...;graph.outsideDraws=8;layer0=csr</code>, and its segment files need no field because the entry is an ordinary neighbor), so the text and the SHA-256 of every existing configuration stay the same. The manifest would record the same field, so that <code>open</code> compares it as it compares <code>graph.sq8</code>.</li>
 <li><strong>Search-time keys stay reconfigurable, the rest refused,</strong> as <code>reconfigure</code> does today for <code>graph.efSearch</code> and <code>splitBeam</code>.</li>
 <li><strong>One set of build parameters per tier.</strong> Per-segment build parameters stay out of scope, as in <a href="https://github.com/humemai/tiervec/issues/4">#4</a>, so the fingerprint stays a property of the tier.</li>
 </ol>
@@ -2859,6 +2869,13 @@
 <td>16, 200, 1.0, false</td>
 <td>Yes, as today</td>
 <td>4, 7</td>
+</tr>
+<tr>
+<td><code>graph.outsideDraws</code> (exists since <a href="https://github.com/humemai/tiervec/issues/315">#315</a>)</td>
+<td>Sealed, merged</td>
+<td>0: no outside entry</td>
+<td>Only when not 0</td>
+<td>4</td>
 </tr>
 <tr>
 <td><code>graph.bits</code> (new)</td>
