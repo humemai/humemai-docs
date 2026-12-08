@@ -935,6 +935,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#as-built-in-phase-5b-second-part-the-memory-budget-445" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As built in phase 5b, second part: the memory budget (#445)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#memory-budget-what-it-counts-for-phase-5b" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1751,6 +1762,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#as-built-in-phase-5b-second-part-the-memory-budget-445" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As built in phase 5b, second part: the memory budget (#445)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#memory-budget-what-it-counts-for-phase-5b" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2022,6 +2044,8 @@
 <p><code>TieredIndex::merge_now</code> and <code>merge_if_due</code> take the work lock, pick under the write lock with the rules of <code>pickMerge</code> (<code>rust/src/tiered/merge.rs</code>: <code>pick</code> works on the row and hidden counts only, so it is tested without building a graph), and note which rows each input has hidden (<code>hidden_bits</code>). Off the write lock they read the rows that were visible then, sort them by version (a stable sort, so a tie keeps the order of the inputs, as <code>orderByVersion</code> does), and build with <code>build_segments</code>, which is the build of a seal, so a merge with one build thread writes the segment files of Java byte for byte (the case <code>replay-merge</code>). Under the write lock the inputs are replaced by the new segments at the end of the list, and every row that an input has hidden since the note is hidden in the new segment with the same mark (<code>carryOver</code>). A view that was taken before keeps its inputs; their files go with the cleanup of the next checkpoint. Two things turned out different from the plan above: the rows are copied into one list before the build (Java reads them through a source that holds the inputs), which costs one more copy of the vectors of the inputs; and the marks of a segment are an array of atomics without an order of hiding, so the carry-over walks the rows and compares with the note instead of reading a list of hidden rows from <code>seenDead</code> on.</p>
 <h3 id="as-built-in-phase-5b-first-part-mapped-vectors-444">As built in phase 5b, first part: mapped vectors (<a href="https://github.com/humemai/tiervec/issues/444">#444</a>)<a class="headerlink" href="#as-built-in-phase-5b-first-part-mapped-vectors-444" title="Permanent link">&para;</a></h3>
 <p><code>Segment</code> holds its fp32 vectors as <code>Vectors::Heap</code> or <code>Vectors::Mapped</code> (<code>rust/src/mapped.rs</code>, <code>memmap2</code>); <code>row_vector</code> returns a slice of either, so a distance on a mapped row copies nothing (Java copies the row into an array first). <code>Segment::load_mapped</code> checks every section, the vectors by reading the section once, and maps it only after the last check. With <code>vectorStorage MAPPED</code> a tier that has a directory (<code>open</code>, or a first <code>checkpoint</code>) writes each segment that <code>build_segments</code> makes to <code>seg-&lt;id&gt;.tvs</code> at once, flushes it, loads it mapped and holds a <code>PendingFile</code> (<code>rust/src/pending.rs</code>, the <code>PendingSegments</code> of Java) in its <code>SealedPart</code>. The id comes from <code>pending::reserve</code>: above the floor (<code>next_seg</code> of the manifest), above every file in the directory, above every id held. The cleanup of a checkpoint and of an <code>open</code> keeps a held id; the next <code>checkpoint</code> names the file without writing it (the entry is made from the info of the segment) and lets the id go; a segment that is dropped before that removes its file, and the field order of <code>SealedPart</code> drops the mapping before the file is removed (it matters on Windows). A checkpoint into another directory writes the mapped segments there from their image. Two things differ from the plan: Rust needs no copy of a mapped row, so there is no scratch array per thread; and <code>AUTO</code> is <code>HEAP</code> until the layout choice is built (the next part), where Java's <code>AUTO</code> already chooses.</p>
+<h3 id="as-built-in-phase-5b-second-part-the-memory-budget-445">As built in phase 5b, second part: the memory budget (<a href="https://github.com/humemai/tiervec/issues/445">#445</a>)<a class="headerlink" href="#as-built-in-phase-5b-second-part-the-memory-budget-445" title="Permanent link">&para;</a></h3>
+<p><code>TieredIndex::bytes_held</code> is the sum of the lengths of the arrays of the segments (<code>Segment::heap_bytes</code>: with the vectors on the heap it equals the sum of the lengths of the sections of the file, a unit test checks it on every golden segment; a mapped segment leaves its vectors out), 8 bytes of mark per row, and the slots of the active and the frozen tail. <code>estimate_build_bytes(rows, cfg)</code> is an upper bound of what a build adds while it runs: the rows that it reads (<code>4 * dim + 16</code> bytes each), the copy of the vectors in the builder, the arrays it makes, and the bytes of the file it writes. <code>build_segments</code> (the build of a seal and of a merge) refuses when <code>bytes_held + estimate</code> is above <code>set_memory_budget</code> (default no limit; it stands for <code>HostEnv.memoryBudgetBytes</code> until phase 6, where the smaller of the host's budget and this limit applies). <code>Error::BuildRefused</code> carries what was refused, the bytes needed and the room; <code>merge_now</code> returns it, <code>merge_if_due</code> returns <code>Ok(false)</code> (it waits), a refused seal keeps its frozen tail for the next call. Writes are never refused, as in Java. What is not built: the smallest layout (compact) that Java falls back on before it refuses, so Rust refuses where Java would compact (the compact layout is <a href="https://github.com/humemai/tiervec/issues/449">#449</a>); a refused background build has no worker yet.</p>
 <h3 id="memory-budget-what-it-counts-for-phase-5b">Memory budget (what it counts, for phase 5b)<a class="headerlink" href="#memory-budget-what-it-counts-for-phase-5b" title="Permanent link">&para;</a></h3>
 <p>In Java the budget is heap against native memory (#399): a heap-resident layout is held against the JVM heap, a mapped one against the page cache that the host's budget names. In Rust every array is native, so the budget counts <strong>resident bytes that the tier owns</strong>: the fp32 vectors, the SQ8 codes and the graph arrays of the segments that are loaded (not the pages of a mapped file that the tier did not touch), the rows of the active and the frozen tail, and, for a build that is about to start, the estimate of its arrays (graph, codes, a copy of the vectors that it reads). A build is refused with <code>BuildRefused</code> (the bytes that are needed and the room that there is) when the held bytes plus the estimate exceed the smaller of the host's budget and the configured limit; a refusal of a background build defers it, a forced one returns the error. Tests (5b): the held bytes never exceed the budget over a random list of operations with merges, a build whose estimate does not fit is refused with the numbers, and the held bytes that the tier reports equal the sum of the lengths of its arrays.</p>
 <h2 id="checkpoint-and-crash-recovery">Checkpoint and crash recovery<a class="headerlink" href="#checkpoint-and-crash-recovery" title="Permanent link">&para;</a></h2>
