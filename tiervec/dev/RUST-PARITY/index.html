@@ -1908,7 +1908,7 @@
 <td>Merge policy: <code>maxSegments</code>, <code>mergeFan</code>, <code>deadFraction</code>, <code>mergeTriggerRatio</code>, <code>mergeMode</code></td>
 <td>TieredIndex.java</td>
 <td>partial</td>
-<td><code>merge_now</code> (forced) and <code>merge_if_due</code>: the pick rules of Java (size-ratio trigger, count rule with <code>maxSegments</code> and <code>mergeFan</code>, dead rule, size limit <code>maxSegmentRows</code>), tested. <code>mergeMode INSERT</code> and the background worker are not built (#440)</td>
+<td><code>merge_now</code> (forced) and <code>merge_if_due</code>: the pick rules of Java (size-ratio trigger, count rule with <code>maxSegments</code> and <code>mergeFan</code>, dead rule, size limit <code>maxSegmentRows</code>), tested. <code>MergeWorker</code> (<code>spawn_merge_worker</code>) runs <code>merge_if_due</code> in the background. <code>mergeMode INSERT</code> is not built, and a tier that asks for it does not merge (#446)</td>
 </tr>
 <tr>
 <td>Merge</td>
@@ -1916,7 +1916,7 @@
 <td><code>mergeNow()</code>, <code>mergeRatePerSec</code>, <code>maxSegmentRows</code>, with the copy of the marks that were set meanwhile</td>
 <td>TieredIndex.java</td>
 <td>done</td>
-<td><code>TieredIndex::merge_now</code>: rebuild of the live rows in the order of their versions off the write lock, one swap, the marks that were set meanwhile carried over. <code>mergeRatePerSec</code> waits for the worker (#440)</td>
+<td><code>TieredIndex::merge_now</code>: rebuild of the live rows in the order of their versions off the write lock, one swap, the marks that were set meanwhile carried over. <code>mergeRatePerSec</code> caps the rows per second that the graph build of a merge inserts (a seal is not throttled), as Java does</td>
 </tr>
 <tr>
 <td>Compaction</td>
