@@ -720,22 +720,77 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-declared-mapping" class="md-nav__link">
+  <a href="#overriding-the-mapping-with-create-property-graph" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A declared mapping
+        Overriding the mapping with CREATE PROPERTY GRAPH
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="A declared mapping">
+    <nav class="md-nav" aria-label="Overriding the mapping with CREATE PROPERTY GRAPH">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#declared-relationships" class="md-nav__link">
+  <a href="#the-grammar" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Declared relationships
+        The grammar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-each-case-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each case needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-mapping-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the mapping back
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-duckpgq-does-not-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What DuckPGQ does not read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dates-lists-and-other-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dates, lists, and other types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-supported-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not supported yet
       
     </span>
   </a>
@@ -973,22 +1028,77 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-declared-mapping" class="md-nav__link">
+  <a href="#overriding-the-mapping-with-create-property-graph" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A declared mapping
+        Overriding the mapping with CREATE PROPERTY GRAPH
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="A declared mapping">
+    <nav class="md-nav" aria-label="Overriding the mapping with CREATE PROPERTY GRAPH">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#declared-relationships" class="md-nav__link">
+  <a href="#the-grammar" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Declared relationships
+        The grammar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-each-case-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each case needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-mapping-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the mapping back
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-duckpgq-does-not-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What DuckPGQ does not read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dates-lists-and-other-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dates, lists, and other types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-supported-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not supported yet
       
     </span>
   </a>
@@ -1264,115 +1374,219 @@
 <td>index <code>column COLLATE BINARY</code>, so <code>'Alice'</code> and <code>'alice'</code> are two values of a unique property</td>
 </tr>
 <tr>
-<td>A column of a view, in a declared mapping</td>
+<td>A column of a view, in a <code>CREATE PROPERTY GRAPH</code></td>
 <td>is compared exactly, also as the key of a relationship</td>
 </tr>
 </tbody>
 </table>
-<h2 id="a-declared-mapping">A declared mapping<a class="headerlink" href="#a-declared-mapping" title="Permanent link">&para;</a></h2>
-<p>In Python, you can pass <code>mapping=</code> to <code>connect()</code> to declare the graph instead of inferring it: node tables under <code>nodes</code>, relationships under <code>relationships</code>. Each property is a column of the same name, with one of the types <code>integer</code>, <code>float</code>, <code>string</code>, <code>boolean</code>, <code>bytes</code>, <code>any</code>, <code>json</code>, <code>date</code>, <code>datetime</code>, or <code>localdatetime</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">declared</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="s2">":memory:"</span><span class="p">,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">mapping</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>        <span class="s2">"nodes"</span><span class="p">:</span> <span class="p">[</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>            <span class="p">{</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>                <span class="s2">"table"</span><span class="p">:</span> <span class="s2">"event"</span><span class="p">,</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>                <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Event"</span><span class="p">],</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>                <span class="s2">"key"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>                <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"integer"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">},</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>            <span class="p">}</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        <span class="p">]</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="p">},</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="p">)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">declared</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE event(id INTEGER PRIMARY KEY, name TEXT)"</span><span class="p">)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">declared</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT INTO event(name) VALUES ('launch')"</span><span class="p">)</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">declared</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (e:Event) RETURN e.name AS name"</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<h2 id="overriding-the-mapping-with-create-property-graph">Overriding the mapping with <code>CREATE PROPERTY GRAPH</code><a class="headerlink" href="#overriding-the-mapping-with-create-property-graph" title="Permanent link">&para;</a></h2>
+<p>When inference gets a table wrong, say so in the standard SQL/PGQ statement <code>CREATE PROPERTY GRAPH</code>. HumemDB parses it (SQLite does not know it), checks it against your tables, and stores it in the file, so every connection to the file sees it. The tables the statement names are mapped as it says. Every other table keeps its inferred mapping, and a name that the statement leaves out of a table (a label, a property list) is the table's name and all its columns.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">declared</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">declared</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="sd">    CREATE TABLE event(id INTEGER PRIMARY KEY, name TEXT);</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="sd">    INSERT INTO event(name) VALUES ('launch');</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="sd">    CREATE PROPERTY GRAPH g VERTEX TABLES (event LABEL Event);</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="sd">    """</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="p">)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">declared</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (e:Event) RETURN e.name AS name"</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[{'name': 'launch'}]
 </code></pre></div>
-<h3 id="declared-relationships">Declared relationships<a class="headerlink" href="#declared-relationships" title="Permanent link">&para;</a></h3>
-<p>A relationship comes from one of two sources. Neither needs a foreign key in the database.</p>
+<p>The standard is what <a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/create-property-graph.html">Oracle 23ai</a> and <a href="https://cloud.google.com/spanner/docs/reference/standard-sql/graph-schema-statements">Spanner Graph</a> ship, so an agent that knows one of them can write it. The example below parses in DuckPGQ too, over the same tables, and gives the same answer there (<code>scripts/check-ddl-duckpgq.py</code> runs it on the pinned DuckDB and DuckPGQ). HumemDB also reads a few forms that DuckPGQ does not; <a href="#what-duckpgq-does-not-read">the table below</a> lists them.</p>
+<h3 id="the-grammar">The grammar<a class="headerlink" href="#the-grammar" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code>CREATE [OR REPLACE] PROPERTY GRAPH [IF NOT EXISTS] name
+  VERTEX TABLES ( table [AS alias] [KEY (column, ...)] [LABEL label] [properties], ... )
+  [EDGE TABLES ( table [AS alias] [KEY (column, ...)]
+                 SOURCE [KEY (column, ...) REFERENCES] vertex [(column, ...)]
+                 DESTINATION [KEY (column, ...) REFERENCES] vertex [(column, ...)]
+                 [LABEL type] [properties], ... )]
+
+properties = PROPERTIES ARE ALL COLUMNS [EXCEPT (column, ...)]
+           | PROPERTIES (column [AS name] | CAST(column AS type) AS name, ...)
+           | NO PROPERTIES
+
+DROP PROPERTY GRAPH [IF EXISTS] name
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Source</th>
-<th>Keys</th>
-<th>The relationship</th>
+<th>Part</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>a table of relationships</td>
-<td><code>type</code>, <code>table</code>, <code>key</code>, <code>from</code>, <code>to</code>, and optionally <code>properties</code></td>
-<td>one for each row of <code>table</code>, from the node that <code>from</code> finds to the node that <code>to</code> finds</td>
+<td><code>VERTEX TABLES</code> entry</td>
+<td>one node per row of the table. <code>LABEL</code> is the label (the table's name or alias when left out). Several <code>LABEL</code> clauses give the node several labels, and a label on several tables matches all of them.</td>
 </tr>
 <tr>
-<td>a foreign key of a node table</td>
-<td><code>type</code>, <code>table</code>, <code>to</code>, and optionally <code>properties</code></td>
-<td>from the node of a row of <code>table</code> to the node that <code>to</code> finds</td>
+<td><code>KEY</code></td>
+<td>the columns that identify a row. Left out, the table's primary key (or its first unique constraint) is used; a table with neither needs <code>KEY</code>, which also maps it.</td>
+</tr>
+<tr>
+<td><code>EDGE TABLES</code> entry</td>
+<td>one relationship per row of the table. <code>LABEL</code> is the relationship type. The relationship goes from <code>SOURCE</code> to <code>DESTINATION</code>.</td>
+</tr>
+<tr>
+<td><code>SOURCE</code> and <code>DESTINATION</code></td>
+<td><code>KEY (columns)</code> of the edge table <code>REFERENCES</code> a vertex table and its columns (its key when left out). Left out, the one foreign key of the edge table to that vertex table. A vertex table that appears here may also be a vertex table the statement does not list, if inference maps it.</td>
+</tr>
+<tr>
+<td>an edge table that is also a vertex table</td>
+<td>a foreign key of a node table, written with an alias: <code>person AS lives_in SOURCE KEY (id) REFERENCES person (id) DESTINATION KEY (town_id) REFERENCES town (id)</code>.</td>
+</tr>
+<tr>
+<td><code>PROPERTIES</code></td>
+<td>the columns that are properties, each under its own name or <code>AS name</code>. <code>CAST(column AS type) AS name</code> gives a column a property type that its SQL type cannot say: <code>DATE</code>, <code>TIMESTAMP</code> (a datetime without an offset), <code>TIMESTAMP WITH TIME ZONE</code> (a datetime in UTC), <code>JSON</code> (a list or a map), or <code>INTEGER</code>, <code>DOUBLE</code>, <code>VARCHAR</code>, <code>BOOLEAN</code>, <code>BLOB</code>.</td>
+</tr>
+<tr>
+<td><code>CREATE OR REPLACE</code>, <code>DROP</code></td>
+<td>replace or remove the graph. A database has one graph, since a Cypher statement names none. Dropping it returns to inference.</td>
 </tr>
 </tbody>
 </table>
-<p><code>from</code> and <code>to</code> each name a node table in <code>table</code> and, in <code>columns</code>, the columns of the relationship's <code>table</code> that hold the reference. They point to the node's key, or to the node columns listed in <code>referenced</code>. <code>key</code> lists the columns that tell the rows of a relationship table apart. HumemDB does not check that they are unique, and rows that share a key can give wrong results.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">graph</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="s2">":memory:"</span><span class="p">,</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">mapping</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>        <span class="s2">"nodes"</span><span class="p">:</span> <span class="p">[</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>            <span class="p">{</span><span class="s2">"table"</span><span class="p">:</span> <span class="s2">"person"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Person"</span><span class="p">],</span> <span class="s2">"key"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}},</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>            <span class="p">{</span><span class="s2">"table"</span><span class="p">:</span> <span class="s2">"town"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"City"</span><span class="p">],</span> <span class="s2">"key"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}},</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>        <span class="p">],</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>        <span class="s2">"relationships"</span><span class="p">:</span> <span class="p">[</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>            <span class="p">{</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>                <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"KNOWS"</span><span class="p">,</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>                <span class="s2">"table"</span><span class="p">:</span> <span class="s2">"knows"</span><span class="p">,</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>                <span class="s2">"key"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"src"</span><span class="p">,</span> <span class="s2">"dst"</span><span class="p">],</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>                <span class="s2">"from"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"table"</span><span class="p">:</span> <span class="s2">"person"</span><span class="p">,</span> <span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"src"</span><span class="p">]},</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>                <span class="s2">"to"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"table"</span><span class="p">:</span> <span class="s2">"person"</span><span class="p">,</span> <span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"dst"</span><span class="p">]},</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>                <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"since"</span><span class="p">:</span> <span class="s2">"integer"</span><span class="p">},</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>            <span class="p">},</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>            <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"LIVES_IN"</span><span class="p">,</span> <span class="s2">"table"</span><span class="p">:</span> <span class="s2">"person"</span><span class="p">,</span> <span class="s2">"to"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"table"</span><span class="p">:</span> <span class="s2">"town"</span><span class="p">,</span> <span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"town_id"</span><span class="p">]}},</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>        <span class="p">],</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    <span class="p">},</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="p">)</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="n">graph</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="sd">    CREATE TABLE town(id TEXT PRIMARY KEY, name TEXT);</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="sd">    CREATE TABLE person(id TEXT PRIMARY KEY, name TEXT, town_id TEXT);</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="sd">    CREATE TABLE knows(src TEXT, dst TEXT, since INTEGER);</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="sd">    INSERT INTO town VALUES ('t1', 'Delft');</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="sd">    INSERT INTO person VALUES ('p1', 'Ada', NULL), ('p2', 'Grace', 't1');</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="sd">    INSERT INTO knows VALUES ('p1', 'p2', 2020);</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="sd">    """</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="p">)</span>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="n">found</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a><span class="sd">    MATCH (a:Person)-[k:KNOWS]-&gt;(b:Person)-[:LIVES_IN]-&gt;(c:City)</span>
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a><span class="sd">    RETURN a.name AS a, k.since AS since, b.name AS b, c.name AS city</span>
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a><span class="sd">    """</span>
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a><span class="p">)</span>
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a><span class="nb">print</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<p><code>NODE TABLES</code> and <code>RELATIONSHIP TABLES</code> are accepted for <code>VERTEX TABLES</code> and <code>EDGE TABLES</code>, as the standard has them. A <code>PROPERTIES</code> clause may come before or after its <code>LABEL</code>: the standard and Oracle write <code>LABEL x PROPERTIES (...)</code>, and DuckPGQ writes <code>PROPERTIES (...) LABEL x</code>.</p>
+<p>The statement is checked when it runs. A table or column that does not exist, a vertex table without a key, an edge that ends at a table that is no vertex table, and a number of <code>KEY</code> columns that differs from the <code>REFERENCES</code> columns are each refused with the fix, and nothing is stored. The statement runs as one transaction with the statements around it in <code>executescript</code> and in a block.</p>
+<h3 id="what-each-case-needs">What each case needs<a class="headerlink" href="#what-each-case-needs" title="Permanent link">&para;</a></h3>
+<p><code>person.town_id</code> declares no foreign key, so inference finds no relationship to <code>town</code>, and <code>knows</code> has a key of its own and no foreign key, so inference maps it as a node. This statement maps both as relationships:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">graph</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">graph</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="sd">    CREATE TABLE person(id TEXT PRIMARY KEY, name TEXT, town_id TEXT);</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="sd">    CREATE TABLE town(id TEXT PRIMARY KEY, name TEXT);</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="sd">    CREATE TABLE knows(src TEXT, dst TEXT, since INTEGER, PRIMARY KEY (src, dst));</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="sd">    INSERT INTO town VALUES ('t1', 'Delft');</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="sd">    INSERT INTO person VALUES ('p1', 'Ada', NULL), ('p2', 'Grace', 't1');</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="sd">    INSERT INTO knows VALUES ('p1', 'p2', 2020);</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="sd">    CREATE PROPERTY GRAPH social</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="sd">      VERTEX TABLES (</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="sd">        person LABEL Person,</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="sd">        town LABEL City</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="sd">      )</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="sd">      EDGE TABLES (</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="sd">        knows</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="sd">          SOURCE KEY (src) REFERENCES person (id)</span>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="sd">          DESTINATION KEY (dst) REFERENCES person (id)</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="sd">          PROPERTIES (since) LABEL KNOWS,</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="sd">        person AS lives_in</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="sd">          SOURCE KEY (id) REFERENCES person (id)</span>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="sd">          DESTINATION KEY (town_id) REFERENCES town (id)</span>
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="sd">          NO PROPERTIES LABEL LIVES_IN</span>
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="sd">      );</span>
+<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="sd">    """</span>
+<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="p">)</span>
+<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="n">found</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="sd">    MATCH (a:Person)-[k:KNOWS]-&gt;(b:Person)-[:LIVES_IN]-&gt;(c:City)</span>
+<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="sd">    RETURN a.name AS a, k.since AS since, b.name AS b, c.name AS city</span>
+<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a><span class="sd">    """</span>
+<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a><span class="p">)</span>
+<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a><span class="nb">print</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>[{'a': 'Ada', 'since': 2020, 'b': 'Grace', 'city': 'Delft'}]
 </code></pre></div>
-<p>A declared relationship is written as an inferred one is (<a href="../cypher/#creating-relationships">Cypher support</a>): a row of its table, or the column of its foreign key. A table of relationships needs a unique key, which HumemDB does not check for a declared one (see above), so that a new row can be told from another; a write without it is refused and names the <code>CREATE UNIQUE INDEX</code> to run. The counters of the result say what changed.</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">graph</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'CREATE UNIQUE INDEX knows_key ON knows(src, dst)'</span><span class="p">)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">written</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="s2">"MATCH (a:Person {name: 'Grace'}), (b:Person {name: 'Ada'}) "</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="s2">"CREATE (a)-[:KNOWS </span><span class="si">{since: 2021}</span><span class="s2">]-&gt;(b)"</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="p">)</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">written</span><span class="o">.</span><span class="n">counters</span><span class="o">.</span><span class="n">relationships_created</span><span class="p">)</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT * FROM knows ORDER BY src"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">())</span>
+<p>A declared relationship is written as an inferred one is (<a href="../cypher/#creating-relationships">Cypher support</a>): a row of its table, or the column of its foreign key. A table of relationships needs a unique key, so that a new row can be told from another. Its primary key is one. For a table without a primary key, <code>KEY (columns)</code> names the columns, HumemDB does not check that they are unique, and a write is refused until you run the <code>CREATE UNIQUE INDEX</code> that its message names.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">written</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="s2">"MATCH (a:Person {name: 'Grace'}), (b:Person {name: 'Ada'}) "</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="s2">"CREATE (a)-[:KNOWS </span><span class="si">{since: 2021}</span><span class="s2">]-&gt;(b)"</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="p">)</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">written</span><span class="o">.</span><span class="n">counters</span><span class="o">.</span><span class="n">relationships_created</span><span class="p">)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT * FROM knows ORDER BY src"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">())</span>
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>1
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>[('p1', 'p2', 2020), ('p2', 'p1', 2021)]
 </code></pre></div>
+<h3 id="reading-the-mapping-back">Reading the mapping back<a class="headerlink" href="#reading-the-mapping-back" title="Permanent link">&para;</a></h3>
+<p><code>conn.property_graph()</code> returns the mapping now in force as one <code>CREATE PROPERTY GRAPH</code> statement: what inference made of the tables, with the stored graph on top. It is the statement to read before you write an override, and the one to run to pin what inference proposed. When no graph is stored, its name is <code>inferred</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">property_graph</span><span class="p">())</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>CREATE PROPERTY GRAPH social
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  VERTEX TABLES (
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    person LABEL Person,
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    town LABEL City
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  )
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  EDGE TABLES (
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    knows SOURCE KEY (src) REFERENCES person (id) DESTINATION KEY (dst) REFERENCES person (id) PROPERTIES (since) LABEL KNOWS,
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    person AS person_LIVES_IN SOURCE KEY (id) REFERENCES person (id) DESTINATION KEY (town_id) REFERENCES town (id) NO PROPERTIES LABEL LIVES_IN
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  );
+</code></pre></div>
+<h3 id="what-duckpgq-does-not-read">What DuckPGQ does not read<a class="headerlink" href="#what-duckpgq-does-not-read" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>HumemDB reads</th>
+<th>DuckPGQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KEY (columns)</code> on an element table</td>
+<td>not in its grammar: it takes the primary key. A table without one cannot be mapped there.</td>
+</tr>
+<tr>
+<td><code>LABEL x PROPERTIES (...)</code>, the standard's and Oracle's order</td>
+<td><code>PROPERTIES (...) LABEL x</code> only. HumemDB reads both.</td>
+</tr>
+<tr>
+<td><code>CAST(column AS type) AS name</code> in <code>PROPERTIES</code></td>
+<td>not in its grammar</td>
+</tr>
+<tr>
+<td>several <code>LABEL</code> clauses on one table</td>
+<td>one <code>LABEL</code></td>
+</tr>
+<tr>
+<td><code>REFERENCES vertex</code> with no columns, and <code>SOURCE vertex</code> with no <code>KEY</code></td>
+<td><code>REFERENCES vertex (columns)</code> is required</td>
+</tr>
+<tr>
+<td><code>NODE TABLES</code> and <code>RELATIONSHIP TABLES</code></td>
+<td><code>VERTEX TABLES</code> and <code>EDGE TABLES</code> only</td>
+</tr>
+</tbody>
+</table>
+<p><code>conn.property_graph()</code> writes <code>KEY</code> only where the table's own key is not the key, leaves <code>PROPERTIES</code> out when it would list every column, and writes <code>PROPERTIES (...)</code> before <code>LABEL</code>, so its text for tables with primary keys parses in DuckPGQ as it is.</p>
+<h3 id="dates-lists-and-other-types">Dates, lists, and other types<a class="headerlink" href="#dates-lists-and-other-types" title="Permanent link">&para;</a></h3>
+<p>The type of a property is the SQL type of its column, unless <code>CAST(column AS type) AS name</code> says another. Dates and datetimes are never inferred, so a date column is declared with <code>CAST</code>, and <a href="../dates/">Dates and datetimes</a> says what the column then holds.</p>
+<h3 id="not-supported-yet">Not supported yet<a class="headerlink" href="#not-supported-yet" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DYNAMIC LABEL (column)</code> and <code>DYNAMIC PROPERTIES (column)</code> of Spanner Graph</td>
+<td>the mapping has no label or property that comes from a column's value yet (<a href="https://github.com/humemai/humemdb/issues/444">#444</a>)</td>
+</tr>
+<tr>
+<td>several <code>LABEL</code> clauses with different <code>PROPERTIES</code> on one table</td>
+<td>a row has one set of properties whatever its labels</td>
+</tr>
+<tr>
+<td>several <code>LABEL</code> clauses on an edge table</td>
+<td>an edge has one type</td>
+</tr>
+<tr>
+<td>an expression other than <code>CAST(column AS type)</code> in <code>PROPERTIES</code>, a <code>WHERE</code> filter on an element, <code>ALTER PROPERTY GRAPH</code></td>
+<td>a view that computes the value, or <code>CREATE OR REPLACE</code>, does the same</td>
+</tr>
+<tr>
+<td>more than one graph in a database</td>
+<td>a Cypher statement names no graph</td>
+</tr>
+</tbody>
+</table>
 <p>Keep two things in mind:</p>
 <ul>
-<li>The declared mapping replaces the inferred one. A connection with a declared mapping has only the nodes and relationships you list.</li>
-<li>The mapping is not stored in the file. Pass it again each time you open the database.</li>
+<li>The stored graph is applied on top of the inferred mapping each time a statement compiles. A table or column that the graph names and that is later dropped makes a Cypher statement fail with the <code>DROP PROPERTY GRAPH</code> to run.</li>
+<li>The statement is kept in the table <code>humemdb_objects</code>, which HumemDB creates in your database, in a row of its own. A copy of the file carries the graph.</li>
 </ul>
-<p><code>connect()</code> checks that the declaration is complete and that each end names a node table of it. It does not look at the database, so the tables may be created afterwards. A table or column that is still missing makes the statement that reads it fail.</p>
-<p>The Rust API takes a mapping in <code>Options::with_mapping</code>; its types are in the <code>humemdb-cypher</code> crate.</p>
+<p>The Rust API takes the same statements through <code>Database::execute</code>, and reads the mapping back with <code>Database::property_graph</code>. <code>Options::with_mapping</code> takes a <code>Mapping</code> value built in code, which the test suites use; the types are in the <code>humemdb-cypher</code> crate.</p>
 
 
 
