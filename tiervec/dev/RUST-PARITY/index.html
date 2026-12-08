@@ -1916,7 +1916,7 @@
 <td><code>mergeNow()</code>, <code>mergeRatePerSec</code>, <code>maxSegmentRows</code>, with the copy of the marks that were set meanwhile</td>
 <td>TieredIndex.java</td>
 <td>done</td>
-<td><code>TieredIndex::merge_now</code>: rebuild of the live rows in the order of their versions off the write lock, one swap, the marks that were set meanwhile carried over. <code>mergeRatePerSec</code> caps the rows per second that the graph build of a merge inserts (a seal is not throttled), as Java does</td>
+<td><code>TieredIndex::merge_now</code>: rebuild of the live rows in the order of their versions off the write lock, one swap, the marks that were set meanwhile carried over. <code>mergeRatePerSec</code> caps the rows per second that the graph build of a merge inserts (a seal is not throttled), as Java does, and the last partial batch is paced too, so a merge of fewer than 32 rows is capped. Java paces only at every 128th insert of a build thread (<code>addRange</code>), so a small merge there is not capped: the same flaw, which Rust does not copy, because the cap is a promise of the setting (#455); only the timing differs, never the graph</td>
 </tr>
 <tr>
 <td>Compaction</td>
@@ -1932,7 +1932,7 @@
 <td><code>BuildRefusedException</code> when the budget is too small</td>
 <td>BuildRefusedException.java</td>
 <td>partial</td>
-<td><code>Error::BuildRefused</code> (the build, the bytes needed and the room): <code>seal_now</code> and <code>merge_now</code> are refused when <code>bytes_held</code> plus <code>estimate_build_bytes</code> is above <code>set_memory_budget</code>, <code>merge_if_due</code> waits. The smallest layout of Java is the compact layout, which is not built, so a build is refused where Java would compact (#449). Tests: <code>tests/budget.rs</code></td>
+<td><code>Error::BuildRefused</code> (the build, the bytes needed and the room): <code>seal_now</code> and <code>merge_now</code> are refused when <code>bytes_held</code> plus <code>estimate_build_bytes</code> is above <code>set_memory_budget</code>, <code>merge_if_due</code> waits. The check runs before any row is copied, as in Java (<code>doSeal</code>, <code>doMerge</code>), and a refused seal keeps its frozen tail. The estimate includes the header, the section padding and the footer of each segment file (<code>MAX_FILE_OVERHEAD</code>), so it is the upper bound that the design promises; Java has a fixed block (<code>buildBlockBytes</code>) of its own instead, and the two formulas differ by design (#455). The smallest layout of Java is the compact layout, which is not built, so a build is refused where Java would compact (#449). Tests: <code>tests/budget.rs</code></td>
 </tr>
 <tr>
 <td>Checkpoint and recovery</td>
