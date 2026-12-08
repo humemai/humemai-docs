@@ -1056,6 +1056,7 @@
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>('ok',)
 </code></pre></div>
 <p>Do this only when you know that the other program wrote the file. A file that was damaged by a disk gives the same error, and the three statements then write the damage into new checksums: restore a backup instead. To write a file with another program and keep the checksums, load SQLite's <code>cksumvfs</code> in that program.</p>
+<p>Litestream replicating a HumemDB file does no harm to it: the file keeps every commit. A file that <code>litestream restore</code> writes has pages without checksums, the first page too, and <code>Database::open</code> refuses it before the statements above can run (<a href="https://github.com/humemai/humemdb/issues/472">#472</a>); the data in it is whole, and a plain SQLite program reads it.</p>
 <h2 id="platforms">Platforms<a class="headerlink" href="#platforms" title="Permanent link">&para;</a></h2>
 <p>CI builds the Python wheel for Linux (manylinux_2_28 on x86-64 and arm64, and musllinux_1_2 on x86-64), macOS (arm64 and x86-64), and Windows x86-64. Those wheels are build results, not releases. The Python binding needs CPython 3.11 or later, and the Rust crates need Rust 1.94 or later.</p>
 
