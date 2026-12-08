@@ -2132,7 +2132,7 @@
 <tr>
 <td>Whole-system schedules</td>
 <td><code>shuttle</code></td>
-<td>Seal, merge, checkpoint and writers and searchers as tasks, thousands of random schedules, failing seeds replayed. <strong>As built in phase 2:</strong> writers, readers and a reconfigurer on a tier opened with a sealed segment. <strong>Phase 3:</strong> a sealer joins (two <code>seal_now</code> calls beside the writers), and the end state is sealed again and compared (merge and checkpoint join in phases 4 and 5)</td>
+<td>Seal, merge, checkpoint and writers and searchers as tasks, thousands of random schedules, failing seeds replayed. <strong>As built in phase 2:</strong> writers, readers and a reconfigurer on a tier opened with a sealed segment. <strong>Phase 3:</strong> a sealer joins (two <code>seal_now</code> calls beside the writers), and the end state is sealed again and compared (merge and checkpoint join in phases 4 and 5). <strong>Phase 5b (#447):</strong> the same schedule runs again with <code>vectorStorage MAPPED</code> in the directory of the tier, so the files of seals and merges are written, mapped and named by the checkpoints beside the writers and readers (the background worker is a std thread and is not part of a shuttle schedule; its <code>merge_if_due</code> is the merger task)</td>
 </tr>
 <tr>
 <td>Undefined behavior</td>
