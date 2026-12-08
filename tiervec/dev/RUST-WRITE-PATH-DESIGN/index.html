@@ -1,0 +1,2167 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+      
+      
+        <meta name="author" content="HumemAI">
+      
+      
+        <link rel="canonical" href="https://docs.humem.ai/tiervec/dev/RUST-WRITE-PATH-DESIGN/">
+      
+      
+        <link rel="prev" href="../RUST-PARITY/">
+      
+      
+        <link rel="next" href="../API/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../brand/export/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Rust write path design - tiervec</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Schibsted+Grotesk:300,300i,400,400i,700,700i%7CDM+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Schibsted Grotesk";--md-code-font:"DM Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../brand/css/mkdocs.css">
+    
+      <link rel="stylesheet" href="../stylesheets/tiervec.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#rust-build-design-of-the-write-path-its-tests-bindings-and-layout" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="tiervec" class="md-header__button md-logo" aria-label="tiervec" data-md-component="logo">
+      
+  <img src="../brand/logo/mark-white.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tiervec
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Rust write path design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/humemai/tiervec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    humemai/tiervec
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../STATUS/" class="md-tabs__link">
+          
+  
+  
+  Status
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../DESIGN/" class="md-tabs__link">
+          
+  
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../API/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../RELATED-WORK/" class="md-tabs__link">
+          
+  
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../RELEASING/" class="md-tabs__link">
+          
+  
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="tiervec" class="md-nav__button md-logo" aria-label="tiervec" data-md-component="logo">
+      
+  <img src="../brand/logo/mark-white.svg" alt="logo">
+
+    </a>
+    tiervec
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/humemai/tiervec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    humemai/tiervec
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Status
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STATUS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DESIGN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Id epoch and replay
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCADEDB-INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArcadeDB integration notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SEGMENT-FORMAT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Segment files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RUST-PARITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rust parity with Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rust write path design
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rust write path design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-survey-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the survey says
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concurrency-model-views-and-reclamation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency model: views and reclamation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#batch-and-apply-semantics-identical-to-java" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batch and apply semantics, identical to Java
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seal-merge-and-compaction-threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seal, merge and compaction threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checkpoint-and-crash-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checkpoint and crash recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bindings-and-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bindings and layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phases-and-the-first-coding-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phases and the first coding step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions-for-the-owner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions for the owner
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API and stability policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROVIDER-CONTRACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BENCHMARKS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELATED-WORK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RESEARCH-2026-11-30/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research of 2026-11-30
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CREDIBILITY-2026-11-30/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Credibility of that research
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TIER-POLICY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tier policy (proposal)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AGENT-MEMORY-BENCHMARK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent-memory benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SCREEN-IDEAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Screen ideas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EVIDENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELEASING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SUPPORT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../THIRD_PARTY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Third-party code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-survey-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the survey says
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concurrency-model-views-and-reclamation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency model: views and reclamation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#batch-and-apply-semantics-identical-to-java" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batch and apply semantics, identical to Java
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seal-merge-and-compaction-threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seal, merge and compaction threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checkpoint-and-crash-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checkpoint and crash recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bindings-and-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bindings and layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phases-and-the-first-coding-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phases and the first coding step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions-for-the-owner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions for the owner
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../DESIGN/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Design
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="rust-build-design-of-the-write-path-its-tests-bindings-and-layout">Rust build: design of the write path, its tests, bindings and layout<a class="headerlink" href="#rust-build-design-of-the-write-path-its-tests-bindings-and-layout" title="Permanent link">&para;</a></h1>
+<div class="hm-banner">
+<p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
+</div>
+<p>Design for <a href="https://github.com/humemai/tiervec/issues/71">#71</a>, written on 2026-12-08 before any write-path code. It follows the decision of that day: the Rust build aims at full parity with the Java build (<a href="../RUST-PARITY/">RUST-PARITY.md</a> lists what exists). Marks: <strong>(read)</strong> was read in the source of the project named, <strong>(claim)</strong> is the project's own statement, <strong>(inferred)</strong> is a conclusion drawn here. The figures of the sources are from 2026-12-08 (GitHub and crates.io APIs).</p>
+<h2 id="method">Method<a class="headerlink" href="#method" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Port from the specification, not line by line.</strong> The specification is <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>, <a href="../DESIGN/">DESIGN.md</a> and <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a>. The Java build is the reference that conformance and cross-implementation tests check against. Where Java and the specification disagree, the disagreement is an issue, and the specification is fixed first.</li>
+<li><strong>Never a third implementation.</strong> Other languages bind to the Rust core (see <a href="#bindings-and-layout">Bindings and layout</a>).</li>
+<li><strong>Java stays pure Java</strong>, for ArcadeDB and the native image. Java as a binding over Rust is not decided (see <a href="#questions-for-the-owner">Questions for the owner</a>).</li>
+</ol>
+<h2 id="what-the-survey-says">What the survey says<a class="headerlink" href="#what-the-survey-says" title="Permanent link">&para;</a></h2>
+<p>The write path of the Java build leans on the garbage collector in one place: a search reads one immutable view, and the collector frees it when the last search lets go (<a href="../DESIGN/#atomic-swap-of-the-segment-list">DESIGN.md</a>). Rust needs a reclamation rule, and its tests. The files on disk are the same in both builds, so their crash rules come from the format, not from Rust.</p>
+<p>Credibility is rated from the figures below: stars, downloads, first release, last push, authors. "One author" means one person wrote most of the commits.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it gives tiervec</th>
+<th>Credibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/vorner/arc-swap">arc-swap</a></td>
+<td>An atomic pointer to an <code>Arc</code>; a writer swaps, readers load, the old value is freed when the last <code>Arc</code> drops. Hybrid debt list instead of a lock (read, docs.rs internals page). Its CI runs Miri (read)</td>
+<td>High. 457M downloads, 2,340 dependents, since 2018, pushed 2026-11-09. One author</td>
+</tr>
+<tr>
+<td><a href="https://github.com/crossbeam-rs/crossbeam">crossbeam-epoch</a></td>
+<td>Epoch-based reclamation: pin, defer, free after every pinned thread moved on. CI runs Miri, sanitizers and a loom job (read)</td>
+<td>Top. 896M downloads, since 2017, pushed 2026-12-03, a team. Version 0.9.x, not 1.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lance-format/lance">lance</a></td>
+<td>Table versions as immutable manifests; one writer wins by put-if-not-exists; losing writers rebase, retry, or fail (read, lance.org format pages)</td>
+<td>High, young. 7.4k stars, 1,002 open issues, since 2022, three main authors, a company behind it. Crate at 15.0.0, so breaking changes are frequent. I found no fault-injection test in it (shallow search)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/quickwit-oss/tantivy">tantivy</a></td>
+<td>Immutable UUID-named segments, a small <code>meta.json</code> replaced atomically at commit, delete bitsets as separate immutable files, background merges by a <code>MergePolicy</code>, old files removed by a "living files" garbage collection (read, ARCHITECTURE.md and <code>segment_updater.rs</code>). A <code>failpoints</code> feature with the <code>fail</code> crate and its own test target (read)</td>
+<td>High. 16.6k stars, 24M downloads, since 2016, two main authors, Quickwit behind it. Version 0.x</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cberner/redb">redb</a></td>
+<td>Crash-safe commit design: write data with checksums, flip a primary slot, <code>fsync</code>; recovery picks the slot with the newer valid transaction; a page is reused only when no reader holds an older root (read, <code>docs/design.md</code>). It states its assumptions about the file system</td>
+<td>High. 18.7M downloads, 631 dependents, since 2018, pushed 2026-12-02. One author</td>
+</tr>
+<tr>
+<td><a href="https://github.com/fjall-rs/fjall">fjall</a></td>
+<td>A living LSM engine with sealed memtables, flush and compaction threads, and a promise of a stable disk format (claim)</td>
+<td>Medium-high. 2.5k stars, 2.5M downloads, since 2023, one author. Its testing is not described in what I read</td>
+</tr>
+<tr>
+<td><a href="https://github.com/spacejam/sled">sled</a></td>
+<td>Ideas only. README says beta and unstable, the last crate is <code>1.0.0-alpha.124</code> from 2024-10-11, last push 2026-04-04 (read)</td>
+<td>Popular (9.3k stars), not a dependency candidate</td>
+</tr>
+<tr>
+<td><a href="https://github.com/unum-cloud/USearch">usearch</a></td>
+<td>A baseline for search speed and for how one core serves many languages. No crash-recovery design (inferred from the files read)</td>
+<td>Medium-high. 4.4k stars, one author, a company (Unum). The C API header was rewritten in 2026-10 and has no stability policy that I found</td>
+</tr>
+<tr>
+<td><a href="https://github.com/jean-pierreBoth/hnswlib-rs">hnsw_rs</a></td>
+<td>Reference for a Rust HNSW with parallel insert and dump and reload; no crash safety or views (claim)</td>
+<td>Medium. 258 stars, one author, 1.6M downloads</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tokio-rs/loom">loom</a></td>
+<td>Exhaustive search of thread interleavings under the C11 memory model. It treats <code>SeqCst</code> weaker than the standard and cannot scale past a few threads and operations (read, README)</td>
+<td>Very high. 87M downloads, 779 dependents, Tokio project</td>
+</tr>
+<tr>
+<td><a href="https://github.com/awslabs/shuttle">shuttle</a></td>
+<td>Randomized scheduling with replay of a failing seed; it says that it is not sound (read, README), and scales to bigger tests than loom</td>
+<td>Medium-high. 1.1k stars, AWS maintainers, 131 dependents, version 0.9.x</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rust-lang/miri">Miri</a></td>
+<td>Detects undefined behavior and some data races in unsafe code; cannot call foreign functions, little file-system support with isolation on (read, README)</td>
+<td>Very high. Part of rust-lang</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tikv/fail-rs">fail</a></td>
+<td>Named failpoints compiled in behind a feature, global state, so a test binary of its own. Proven in tantivy (read)</td>
+<td>Medium-high. 26.6M downloads. Last crate release 0.5.1 is from 2022-10, the repository was pushed 2026-11</td>
+</tr>
+<tr>
+<td>RocksDB <code>FaultInjectionTestFS</code></td>
+<td>The design to copy for a fault-injecting file system: wraps a base file system, tracks what is synced, drops unsynced data or files, injects errors per operation by probability, freezes and restores state (read, <code>utilities/fault_injection_fs.h</code>)</td>
+<td>Very high (RocksDB). It is C++, so only the design carries over</td>
+</tr>
+<tr>
+<td>Rust crates for a simulated file system (<code>dev-chaos</code>, <code>fstool</code>, <code>obj-core</code>)</td>
+<td>Found by one web search, thin evidence</td>
+<td>Not vetted: no figures read. I do not depend on them. I found no widely used Rust equivalent of the RocksDB wrapper, so tiervec writes its own small one</td>
+</tr>
+</tbody>
+</table>
+<p>Not checked: how Lance removes old versions, and whether redb or fjall has a simulated file system. The ALICE paper (OSDI 2014) and the rule that follows from it (flush the file, rename it, flush the parent directory) are already how <a href="../SEGMENT-FORMAT/#publish">SEGMENT-FORMAT.md</a> publishes a generation.</p>
+<h2 id="concurrency-model-views-and-reclamation">Concurrency model: views and reclamation<a class="headerlink" href="#concurrency-model-views-and-reclamation" title="Permanent link">&para;</a></h2>
+<p><strong>Choice: <code>ArcSwap&lt;View&gt;</code> where <code>View</code> is an immutable value behind an <code>Arc</code>. Reclamation is the reference count of the <code>Arc</code>.</strong></p>
+<ul>
+<li>A <code>View</code> holds the list of <code>Arc&lt;Segment&gt;</code>, the active tail slice, the frozen tail, and the version, as the Java view does. A search loads the view once (<code>arc-swap</code> <code>Guard</code>, or <code>load_full</code> when it must outlive the call), and answers from it. A writer builds the next view and stores it with one swap. A seal or merge swaps in the same way.</li>
+<li>A segment is shared by <code>Arc</code> between views. A segment that no view holds is dropped by the last search that let go of it, and then its file may be removed (the file rule is under <a href="#checkpoint-and-crash-recovery">Checkpoint</a>).</li>
+<li>Why not epochs: epoch reclamation (<code>crossbeam-epoch</code>) fits a structure whose nodes are freed one by one. Here the unit is a whole view or segment, a few swaps per second, and a search holds a view for milliseconds. A reference count costs two atomic operations per search and no unsafe code, which Miri and loom can then check without our own protocol. (inferred) <code>arc-swap</code> removes the cost of the shared count on the load path with its debt list (read).</li>
+<li>The marks that Java changes in place (the version at which a row was hidden, one <code>long</code> per row) become <code>AtomicU64</code> per row, written with <code>Release</code> and read with <code>Acquire</code>, set once and never cleared, as in Java. A search at version <code>v</code> treats a row as hidden when its mark is not zero and at most <code>v</code>. Tail slot counts and versions follow the same rule: the view says how many slots it holds, rows beyond are invisible.</li>
+<li>One write lock (a <code>Mutex</code>) serializes writers, seals' freeze step, and the publish of a merge result, as in Java. The query path takes no lock.</li>
+<li><code>unsafe</code> is allowed only in the kernels and in mapped sections, behind small types with Miri tests. The view, the marks and the tail are safe Rust.</li>
+</ul>
+<p>Rejected: <code>RwLock&lt;Arc&lt;View&gt;&gt;</code> (a writer waits for readers, which breaks "a search never waits for a batch"), and a copy of the Java object graph with hazard pointers (more unsafe code for no gain here).</p>
+<h2 id="batch-and-apply-semantics-identical-to-java">Batch and apply semantics, identical to Java<a class="headerlink" href="#batch-and-apply-semantics-identical-to-java" title="Permanent link">&para;</a></h2>
+<p>The contract is <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a> items 6 and 7, and <a href="../DESIGN/#batches">DESIGN.md</a>. In Rust:</p>
+<ul>
+<li><code>apply(batch)</code> takes the write lock once, applies the adds, then the deletes, takes one version per row and per delete from one counter, and publishes one view with one swap. A search that started earlier answers from its view; one that starts later sees the adds and not the deleted ids.</li>
+<li>Applying the same batch again changes nothing visible (idempotent): a delete of an absent id is a no-op, and an add of an id with the same vector replaces it by an equal row.</li>
+<li><code>add</code> of a reused id replaces: it marks every visible copy hidden at the new version. <code>delete</code> returns whether an id was live.</li>
+<li>Duplicate ids resolve newest source first: active tail, frozen tail, segments.</li>
+<li>The tests below run the same operation lists against Java and Rust and compare the hits.</li>
+</ul>
+<h2 id="seal-merge-and-compaction-threads">Seal, merge and compaction threads<a class="headerlink" href="#seal-merge-and-compaction-threads" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The host owns threads (contract item 4). The Rust core takes a <code>HostEnv</code>-like trait (<code>spawn</code>, <code>permit</code>, <code>memory_budget</code>, <code>metrics</code>, <code>schedule</code>), and a standalone implementation with one worker thread and a few build threads, as Java has. No <code>tokio</code> dependency in the core.</li>
+<li>Seal: freeze the tail under the write lock, build the graph and write the segment off the lock, publish with one swap. Merge and compaction (layout change) work as in <a href="../DESIGN/#merge">DESIGN.md</a>: build off to the side, copy the marks set meanwhile at the swap, swap once. The work lock that keeps <code>checkpoint</code>, <code>sealNow</code>, <code>mergeNow</code> and a rebuild from overlapping is a second <code>Mutex</code>.</li>
+<li>Graph builds need not equal Java's graph bit for bit. They must write a valid segment with the same recall class; the cross tests check validity and answers, not graph identity. (inferred, an implementation detail.)</li>
+</ul>
+<h2 id="checkpoint-and-crash-recovery">Checkpoint and crash recovery<a class="headerlink" href="#checkpoint-and-crash-recovery" title="Permanent link">&para;</a></h2>
+<p>The files are the ones Java writes (<a href="../SEGMENT-FORMAT/#publish">SEGMENT-FORMAT.md</a>): segment files, the tail file, <code>manifest-&lt;generation&gt;.tvm</code>, the tombstone file, <code>LOCK</code>. The Rust publish follows the same eight steps in the same order: write and flush the files, write the manifest to a temporary name, flush, rename to <code>manifest-&lt;generation&gt;.tvm</code>, flush the directory, then delete the older generation. The rename is the only moment a generation becomes visible. This is the same pattern as tantivy's atomic <code>meta.json</code> and redb's commit order (read), and it needs no new format.</p>
+<ul>
+<li>All file operations go through one trait (<code>Fs</code>: create, write, <code>sync_file</code>, <code>rename</code>, <code>sync_dir</code>, <code>remove</code>, <code>read</code>, <code>map</code>). The production type uses <code>std::fs</code>; the test type is the fault-injecting one below. On Windows the directory flush is a no-op, as in Java.</li>
+<li>Files are removed only when no view holds their segment (the <code>Arc</code> drop above) and the manifest no longer names them, so a search never loses a file under it. This replaces Java's rule that a segment file lives until <code>close</code> (<a href="../DESIGN/#atomic-swap-of-the-segment-list">DESIGN.md</a>).</li>
+<li>Open is the existing <code>SealedIndex::open</code> with tail support: newest valid generation, fall back to an older one on a checksum failure, delete files the manifest does not name, reconcile with a record source as in <a href="../ID-EPOCH-AND-REPLAY/">ID-EPOCH-AND-REPLAY.md</a>.</li>
+<li>The directory lock is the existing <code>DirectoryLock</code>, taken inside <code>open</code> and held until close. It already excludes Java and Rust holders both ways (<code>tests/lock_interop.rs</code>).</li>
+</ul>
+<h2 id="test-plan">Test plan<a class="headerlink" href="#test-plan" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Tool</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>A plain <code>Vec</code>-based reference index in the tests (proptest, a dev dependency)</td>
+<td>Random operation lists (add, delete, apply, seal, merge, checkpoint, reopen) give the same answers as the model, at every version</td>
+</tr>
+<tr>
+<td>Interleavings of the publish core</td>
+<td><code>loom</code>, behind <code>cfg(loom)</code></td>
+<td>One writer swapping views, one or two readers, one reclaimer: no search sees a torn view, no use after free, a segment is dropped once. Small by design (few threads, few steps)</td>
+</tr>
+<tr>
+<td>Whole-system schedules</td>
+<td><code>shuttle</code></td>
+<td>Seal, merge, checkpoint and writers and searchers as tasks, thousands of random schedules, failing seeds replayed</td>
+</tr>
+<tr>
+<td>Undefined behavior</td>
+<td><code>cargo miri test</code> on the safe-core tests and the kernels</td>
+<td>Unsafe code and the atomics. Tests that map real files are skipped under Miri</td>
+</tr>
+<tr>
+<td>Crash safety</td>
+<td>A fault-injecting <code>Fs</code> in the style of RocksDB's (tracks synced versus unsynced data, drops unsynced bytes and files at a chosen point, injects an error at the n-th operation, truncates or tears the last write) plus <code>fail</code> failpoints at the named steps of the publish (<code>MANIFEST_RENAMED</code>, <code>DIR_SYNCED_AFTER_RENAME</code>, as <code>FaultHook</code> names them in Java)</td>
+<td>For every crash point: open returns generation N or N+1, never a mix, and every vector the host got an acknowledgement for after the last durable checkpoint is accounted for as the contract says. A process-kill test (the real page cache) runs in CI beside it, because an in-process simulation cannot evict cached pages</td>
+</tr>
+<tr>
+<td>Corruption</td>
+<td><code>cargo-fuzz</code> on segment, manifest and tail readers</td>
+<td>No panic, an error instead</td>
+</tr>
+<tr>
+<td>Conformance</td>
+<td><code>conformance/</code>: golden segment directories and operation lists with expected answers, checked in by Java and read by both builds</td>
+<td>Both builds give the same ids and score bits on the same directory</td>
+</tr>
+<tr>
+<td>Cross, Rust writes and Java reads</td>
+<td>Rust writes a directory (segments, tail, manifest, tombstones); Java opens it and searches</td>
+<td>Same hits as the Rust build, <code>CorruptStateException</code> never</td>
+</tr>
+<tr>
+<td>Cross, Java writes and Rust reads</td>
+<td>The existing <code>RustInterop</code> test, extended with tails</td>
+<td>Same hits</td>
+</tr>
+<tr>
+<td>Cross, mixed life</td>
+<td>A directory is written by one build, extended and checkpointed by the other, repeatedly</td>
+<td>Generations alternate cleanly; the lock refuses a second holder of either build</td>
+</tr>
+</tbody>
+</table>
+<p>CI runs loom and shuttle on the publish core on every pull request when the core changes, Miri on the safe-core tests, and the fuzz targets for a fixed time on a schedule (under the 10-minute limit for the pull-request tier).</p>
+<h2 id="bindings-and-layout">Bindings and layout<a class="headerlink" href="#bindings-and-layout" title="Permanent link">&para;</a></h2>
+<p>Other languages bind to the Rust core. Each of these projects was read for its structure; none is a model to copy whole.</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Structure (read)</th>
+<th>Credibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lance</td>
+<td><code>pylance</code> is a <code>cdylib</code> with PyO3 and <code>abi3-py310</code>, built by maturin; <code>lance-c</code> is a separate repo with hand-written headers under <code>include/lance/</code>, a C++20 wrapper, the Arrow C Data Interface, an ABI check with <code>abigail-tools</code>, and cbindgen switched off in its <code>build.rs</code>; Java is a JNI crate in the main repo</td>
+<td>Main project high. <code>lance-c</code> has 8 stars, is from 2026-03, version 0.2.1: its "stable ABI" is a claim without a record</td>
+</tr>
+<tr>
+<td>DuckDB</td>
+<td>One C header with <code>DUCKDB_API_VERSION_*</code> macros and an opt-in unstable surface (<code>DUCKDB_API_ALLOW_UNSTABLE</code>); <code>duckdb-rs</code> is a workspace of <code>libduckdb-sys</code> and a safe crate, all pinned to one version</td>
+<td>Engine top tier (43.9k stars, DuckDB Labs). <code>duckdb-rs</code> 998 stars, 7.1M downloads. The clearest ABI policy of the group</td>
+</tr>
+<tr>
+<td>usearch</td>
+<td>Hand-written C headers over a C++ core; Python, Node (<code>node-gyp-build</code>), Go (cgo), Java, Swift, C#, Rust each in a folder with its own release workflow</td>
+<td>Medium-high. No ABI policy found; the C header was rewritten in 2026-10</td>
+</tr>
+<tr>
+<td>tantivy-py</td>
+<td>A thin <code>cdylib</code> with PyO3 <code>abi3-py311</code>, built by maturin, in its own repo</td>
+<td>Medium. 437 stars, 12 open issues, mostly dependabot commits</td>
+</tr>
+<tr>
+<td>cbindgen</td>
+<td>Generates C and C++ headers from Rust <code>extern "C"</code> items</td>
+<td>High. 124M downloads, 488 dependents, Mozilla authors; version 0.29, last push 2026-08</td>
+</tr>
+<tr>
+<td>PyO3 and maturin</td>
+<td>Rust to Python, wheels for many Pythons with <code>abi3</code></td>
+<td>Very high. 329M downloads, 16.5k stars, three main authors; still 0.x, and every minor release changed the API</td>
+</tr>
+<tr>
+<td>napi-rs</td>
+<td>Rust to Node through Node-API, prebuilt binaries</td>
+<td>High. 70.8M downloads, 8.2k stars, one main author</td>
+</tr>
+</tbody>
+</table>
+<p>Decision: a <code>tiervec-c</code> crate exposes a small C ABI (opaque handles, <code>extern "C"</code>, error codes, no panics across the boundary), with its header generated by cbindgen and the generated header checked in and diffed in CI, so a change of the ABI shows in review. The header carries version macros and an opt-in unstable section as DuckDB's does. C, C++ and Go use that header. <code>tiervec-py</code> (PyO3 and maturin, <code>abi3</code>) and a Node package (napi-rs) are thin layers over the Rust core, not over the C ABI. Nothing is published until the owner says so.</p>
+<p>Target layout of the repository, reached in steps:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec/</code></td>
+<td>the format, contract and design pages (today <code>docs/SEGMENT-FORMAT.md</code>, <code>PROVIDER-CONTRACT.md</code>, <code>DESIGN.md</code>, <code>ID-EPOCH-AND-REPLAY.md</code>)</td>
+</tr>
+<tr>
+<td><code>conformance/</code></td>
+<td>golden segment directories and expected answers that every build must pass, as in <code>parquet-testing</code> and the Arrow integration tests</td>
+</tr>
+<tr>
+<td><code>java/</code></td>
+<td>the Maven project, moved from the root</td>
+</tr>
+<tr>
+<td><code>rust/</code></td>
+<td>a Cargo workspace: <code>tiervec</code> (core), <code>tiervec-c</code> (C ABI), later <code>tiervec-py</code></td>
+</tr>
+<tr>
+<td><code>bindings/</code></td>
+<td>later: Node and other packages</td>
+</tr>
+</tbody>
+</table>
+<p>The move of the Java build to <code>java/</code> is its own pull request (a hard cut: paths in docs, CI, <code>release-central.yml</code> and the README change with it), and it waits until no queued or running Tower job builds from root paths. The move of the specification pages to <code>spec/</code> is a second one.</p>
+<h2 id="phases-and-the-first-coding-step">Phases and the first coding step<a class="headerlink" href="#phases-and-the-first-coding-step" title="Permanent link">&para;</a></h2>
+<p>The phases are in <a href="../RUST-PARITY/#phases">RUST-PARITY.md</a>. The first coding step is <strong>phase 1, the conformance set</strong>: Java writes golden directories and expected answers from a fixed operation list; Rust reads them in a test that fails today where Rust lacks a capability (tail, deletes after reopen). It needs no design choice, it turns the specification into something both builds can fail, and every later phase uses it. Phase 2 starts with the model test and the <code>View</code> type under loom, before any seal code.</p>
+<h2 id="questions-for-the-owner">Questions for the owner<a class="headerlink" href="#questions-for-the-owner" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Java as a binding over the Rust core.</strong> Not decided; Java stays pure Java for ArcadeDB and the native image. Revisit after parity. What to measure: search latency and throughput through JNI or the Foreign Function and Memory API against pure Java on the same segments (small calls cost), the native-image build and its size, memory outside the heap that the host cannot account for, and the cost of keeping two build chains. The cross-implementation and conformance tests make either answer cheap to check later.</li>
+<li><strong>Names and publishing.</strong> Crate and package names (<code>tiervec</code>, <code>tiervec-c</code>, <code>tiervec-py</code>), and when anything is published to crates.io, PyPI or npm. Not needed before phase 7.</li>
+</ol>
+<p>Everything else here (the reference count over epochs, graph identity, the <code>Fs</code> trait, test tools) is an implementation choice and is decided in this design.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../RUST-PARITY/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Rust parity with Java">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Rust parity with Java
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../API/" class="md-footer__link md-footer__link--next" aria-label="Next: API and stability policy">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                API and stability policy
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 HumemAI
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/humemai/tiervec" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
