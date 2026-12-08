@@ -2096,7 +2096,7 @@
 </tr>
 </tbody>
 </table>
-<p>Not counted: bindings for other languages (a C interface, Python, Node), which the Java build does not have either. They are planned on top of the Rust core (<a href="../RUST-WRITE-PATH-DESIGN/#bindings-and-layout">design</a>).</p>
+<p>Not counted: bindings for other languages, which the Java build does not have either. They sit on top of the Rust core (<a href="../RUST-WRITE-PATH-DESIGN/#bindings-and-layout">design</a>). Built: the C interface, <code>rust/c</code> (<code>tiervec-c</code>, <a href="https://github.com/humemai/tiervec/blob/main/rust/README.md#the-c-interface">README</a>). Not built yet: Python and Node.</p>
 <h2 id="conformance-cases">Conformance cases<a class="headerlink" href="#conformance-cases" title="Permanent link">&para;</a></h2>
 <p>The conformance set (<a href="../CONFORMANCE/">CONFORMANCE.md</a>) is the test of this table. Each case names the row it is about. The Rust test runs every case and writes its outcome; a case that Rust does not pass yet is listed in <code>conformance/rust-expected-fail.tsv</code>, and the test fails when a listed case starts to pass, so the state of a row cannot lag behind the code. <code>scripts/parity.py</code> derives the state of every row that has cases (all pass: done; some pass: partial) and the counts at the top of this page. Rows without cases keep the state written in the table.</p>
 <!-- conformance-cases:start -->
