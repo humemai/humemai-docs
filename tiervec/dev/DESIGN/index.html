@@ -2049,6 +2049,43 @@
 </tbody>
 </table>
 <p>The default <code>rerankFactor</code> is 10. <code>BINARY</code> suits embeddings of 768 or more dimensions. On 128 dimensions, 100,000 rows need a <code>rerankFactor</code> of about 500 for recall 0.98, and at 1,000,000 rows no <code>rerankFactor</code> up to 1,000 reached 0.95 (0.9491 at 1,000). The fp32 vectors stay for the rerank, so the codes add 16 to 236 bytes per row. Not measured: rows that drift after the calibration, and the DBpedia sets at 1,000,000 rows.</p>
+<h4 id="sq8-codes-on-the-sealed-graph-recall-and-memory">SQ8 codes on the sealed graph: recall and memory<a class="headerlink" href="#sq8-codes-on-the-sealed-graph-recall-and-memory" title="Permanent link">&para;</a></h4>
+<p><code>graph.sq8</code> walks the graph on int8 codes and rescores its <code>ef</code> candidates in fp32. The recall and memory screen of <a href="https://github.com/humemai/tiervec/issues/72">#72</a> (<code>quant-recall.yml</code>, <code>gh workflow run quant-recall.yml -f study=sq8 -f seeds=1,2,3</code>; one sealed graph of 100,000 rows, <code>M</code> 16, <code>efConstruction</code> 200, seeds 1 to 3, 1,000 queries, <code>k</code> 10; nothing timed) found the median recall@10 of the <code>sq8</code> graph within 0.0007 of the fp32 graph at every beam width from 20 to 400, seed, and data set. With heap vectors the codes add to the fp32 vectors instead of replacing them, so the graph holds more:</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th style="text-align: right;">Dimensions</th>
+<th>Sealed graph <code>bytesHeld</code> per row, fp32 / sq8</th>
+<th>Heap per row, fp32 / sq8</th>
+<th style="text-align: right;">sq8 over fp32 (heap)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sift128</td>
+<td style="text-align: right;">128</td>
+<td>632 / 772</td>
+<td>734 / 910</td>
+<td style="text-align: right;">1.239</td>
+</tr>
+<tr>
+<td>dbpedia768</td>
+<td style="text-align: right;">768</td>
+<td>3,208 / 3,988</td>
+<td>3,357 / 4,200</td>
+<td style="text-align: right;">1.251</td>
+</tr>
+<tr>
+<td>dbpedia1536</td>
+<td style="text-align: right;">1536</td>
+<td>6,280 / 7,828</td>
+<td>6,530 / 8,119</td>
+<td style="text-align: right;">1.243</td>
+</tr>
+</tbody>
+</table>
+<p>Turn <code>graph.sq8</code> on for the memory saving only together with <code>vectorStorage</code> <code>MAPPED</code> (or <code>AUTO</code>, which chooses it when the rows do not fit the memory budget), where the fp32 vectors leave the heap. With heap vectors, <code>sq8</code> costs memory. Not measured here: speed, 1,000,000 rows, the native image, and the Vector API against the scalar path.</p>
 <h3 id="graph-index">Graph index<a class="headerlink" href="#graph-index" title="Permanent link">&para;</a></h3>
 <p>A multi-layer HNSW graph, with the alpha robust prune of DiskANN (Vamana) as a parameter (<code>alpha = 1</code> is the HNSW neighbor heuristic). Nodes live in fixed-size chunks and never move. Neighbor lists are copy-on-write arrays published with release and acquire <code>VarHandle</code> stores, so readers take no lock and always see a complete list. Writers take a striped monitor of the owning node, one at a time. With <code>alpha</code> above 1 the neighbor selection runs in two passes, as <code>occlude_list</code> of <a href="https://github.com/microsoft/DiskANN/blob/cpp_main/src/index.cpp">DiskANN's code</a> does: the first keeps what the rule keeps at <code>alpha</code> 1, and only the room that is left goes to candidates that pass at the configured <code>alpha</code> (<a href="../SCREEN-IDEAS/#why-alpha-12-failed">why</a>, <a href="../SCREEN-IDEAS/#s4-results">results</a>).</p>
 <ul>
