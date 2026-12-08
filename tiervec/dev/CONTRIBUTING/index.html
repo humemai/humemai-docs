@@ -1820,7 +1820,7 @@
 <h3 id="checks-that-must-pass">Checks that must pass<a class="headerlink" href="#checks-that-must-pass" title="Permanent link">&para;</a></h3>
 <p>Five checks are required before a merge:</p>
 <ul>
-<li><code>fast tests (JDK 21)</code></li>
+<li><code>fast tests (JDK 21)</code> (passes when its four parallel shards, <code>fast shard N (JDK 21)</code>, pass; the same for the other two)</li>
 <li><code>fast tests (JDK 25)</code></li>
 <li><code>fast tests (Windows x64, JDK 21)</code></li>
 <li><code>Ensure SHA pinned actions</code></li>
@@ -1883,7 +1883,7 @@
 <td>The slow tests, on the head of <code>main</code>.</td>
 </tr>
 <tr>
-<td>Every day at 04:31 UTC, every Sunday at 05:17 UTC (at 1,000,000 rows instead), and a push to <code>main</code> that changes <code>src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
+<td>Every day at 04:31 UTC (100,000 rows), every day at 05:17 UTC (1,000,000 rows), and a push to <code>main</code> that changes <code>src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
 <td>The release gates on runners at 100,000 rows, 768 and 1,536 dimensions (<code>release-gates-runner.yml</code>): the 32 checks of the gates that do not depend on timing, on the published data. Not required, and never on the pull request check list. A red run on <code>main</code> or on the schedule opens the issue "Release gates on runners failed (100k)", which a person closes.</td>
 </tr>
 <tr>
@@ -1892,7 +1892,7 @@
 </tr>
 <tr>
 <td>By hand only (<code>workflow_dispatch</code>)</td>
-<td>The recall studies of the quantized codes (<code>quant-recall.yml</code>, issues <a href="https://github.com/humemai/tiervec/issues/73">#73</a> and <a href="https://github.com/humemai/tiervec/issues/72">#72</a>), at most 3 jobs at once, and a table from the result lines. <code>study=binary</code>: the recall@10 of <code>FlatIndex</code> with <code>Quant.BINARY</code> over <code>rerankFactor</code> on sift128 (up to 1,000,000 rows), dbpedia768, and dbpedia1536, one job per data set. <code>study=sq8</code>: one sealed graph of 100,000 rows, fp32 and with SQ8 codes, recall at <code>ef</code> 20 to 400 and the heap after the build, one job per data set and seed. Nothing is timed, and no bar or default changes: <code>gh workflow run quant-recall.yml -f study=binary</code>, <code>gh workflow run quant-recall.yml -f study=sq8 -f seeds=1,2,3</code>.</td>
+<td>The recall studies of the quantized codes (<code>quant-recall.yml</code>, issues <a href="https://github.com/humemai/tiervec/issues/73">#73</a> and <a href="https://github.com/humemai/tiervec/issues/72">#72</a>), all jobs at once, and a table from the result lines. <code>study=binary</code>: the recall@10 of <code>FlatIndex</code> with <code>Quant.BINARY</code> over <code>rerankFactor</code> on sift128 (up to 1,000,000 rows), dbpedia768, and dbpedia1536, one job per data set. <code>study=sq8</code>: one sealed graph of 100,000 rows, fp32 and with SQ8 codes, recall at <code>ef</code> 20 to 400 and the heap after the build, one job per data set and seed. Nothing is timed, and no bar or default changes: <code>gh workflow run quant-recall.yml -f study=binary</code>, <code>gh workflow run quant-recall.yml -f study=sq8 -f seeds=1,2,3</code>.</td>
 </tr>
 </tbody>
 </table>
