@@ -1972,7 +1972,7 @@
 <td>Fault injection for crash tests (<code>FaultHook</code>), <code>PendingSegments</code></td>
 <td>FaultHook.java, PendingSegments.java</td>
 <td>done</td>
-<td><code>Fs</code> (every write of a checkpoint goes through it) and <code>Step</code> (a hook after each publish step), as <code>FaultHook</code>; <code>PendingSegments</code> (<code>rust/src/pending.rs</code>): the ids of segment files that a tier wrote at build time and that no manifest names yet, kept by the cleanup of a checkpoint and of an open and removed with their segment</td>
+<td><code>Fs</code> (every write of a checkpoint goes through it) and <code>Step</code> (a hook after each publish step), as <code>FaultHook</code>; <code>PendingSegments</code> (<code>rust/src/pending.rs</code>): the ids of segment files that a tier wrote at build time and that no manifest names yet, kept by the cleanup of a checkpoint and of an open and removed with their segment. The crash tests run a second time with <code>TIERVEC_CRASH_STORAGE=mapped</code> (cuts after each publish step, power cuts, aborts, kills)</td>
 </tr>
 <tr>
 <td>Filters and plan</td>
