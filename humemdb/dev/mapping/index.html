@@ -1564,7 +1564,38 @@ CREATE PROPERTY GRAPH g VERTEX TABLES (
 </tbody>
 </table>
 <p>Without <code>PROPERTIES</code>, the dynamic columns are not properties of their own (the other columns are). A label is compared exactly, as Cypher does, where Spanner compares labels without regard to case. An edge table with either clause is refused: an edge type is a fixed name, so give each type its own table. Spanner allows one node table with a dynamic label per graph; HumemDB does not limit it, and refuses only a label that is a fixed label of one table and a dynamic label of another in the same pattern.</p>
-<p>A Cypher write sets what the mapping lists. <code>CREATE (:Person ...)</code> and <code>SET p.age = 3</code> on an unlisted property are refused, with the SQL that does it: Spanner's page writes these rows with SQL as well, <code>INSERT INTO thing (id, kind, props) VALUES (3, 'Person', '{"name": "Grace"}')</code> and <code>UPDATE thing SET props = json_set(props, '$.age', 3)</code>. <code>SET</code>, <code>REMOVE</code>, and <code>DELETE</code> of a node matched by a dynamic label work on the listed properties and on the key, and a new property is listed in <code>PROPERTIES</code> first.</p>
+<p>A Cypher write puts a label and a property that the mapping does not list where a read looks for them. These statements run on the table above:</p>
+<table>
+<thead>
+<tr>
+<th>Cypher</th>
+<th>What it writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CREATE (:Person {id: 3, name: 'Grace', age: 36})</code></td>
+<td>a row with <code>kind = 'Person'</code>, <code>title</code> and <code>id</code> in their columns, and <code>props = '{"name":"Grace","age":36}'</code>. The pattern writes one label that the mapping does not list; the labels it does list (<code>:Thing:Person</code>) are the table's. A property whose value is null is not written.</td>
+</tr>
+<tr>
+<td><code>MATCH (p:Person {id: 3}) SET p.nickname = 'G'</code></td>
+<td><code>props = json_set(coalesce(props, '{}'), '$."nickname"', 'G')</code></td>
+</tr>
+<tr>
+<td><code>MATCH (p:Person {id: 3}) REMOVE p.nickname</code> (or <code>SET p.nickname = null</code>)</td>
+<td><code>props = json_remove(coalesce(props, '{}'), '$."nickname"')</code></td>
+</tr>
+<tr>
+<td><code>MERGE (p:Person {id: 3})</code></td>
+<td>finds the row by its key and <code>kind = 'Person'</code>, as <code>MATCH</code> does, and creates it where there is none. A row with the key and another label is an error that says so, since the table cannot hold a second node with the key.</td>
+</tr>
+<tr>
+<td><code>MERGE (p:Person {name: 'Grace'})</code></td>
+<td>finds the rows by <code>kind = 'Person'</code> and <code>json_extract(props, '$."name"')</code>, and creates one where there is none. Without a unique key in the pattern, a run that finds more than one row stops with an error that says so, since the rows would be bound one each.</td>
+</tr>
+</tbody>
+</table>
+<p>A number stays a number, a string a string, a boolean a JSON <code>true</code> or <code>false</code>, and a list a JSON array (which a read returns as its JSON text, as it does for any key of this column). A map, bytes, and a date are refused with the fix. A row whose properties column is not a JSON object (text that is not JSON, or a JSON array) is an error that names the <code>UPDATE</code> that repairs it; a null column is the empty object. <code>SET</code>, <code>REMOVE</code>, and <code>DELETE</code> of a node matched by a dynamic label work on the listed properties and on the keys of the column. What is not written yet: <code>SET n += {map}</code> and <code>ON CREATE SET</code> with a property that is not listed (the error says to list it, or to use <code>SET n.name = value</code>).</p>
 <h3 id="reading-the-mapping-back">Reading the mapping back<a class="headerlink" href="#reading-the-mapping-back" title="Permanent link">&para;</a></h3>
 <p><code>conn.property_graph()</code> returns the mapping now in force as one <code>CREATE PROPERTY GRAPH</code> statement: what inference made of the tables, with the stored graph on top. It is the statement to read before you write an override, and the one to run to pin what inference proposed. When no graph is stored, its name is <code>inferred</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">property_graph</span><span class="p">())</span>
