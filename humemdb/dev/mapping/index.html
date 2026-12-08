@@ -754,6 +754,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-label-and-properties-in-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A label and properties in columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#reading-the-mapping-back" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1055,6 +1066,17 @@
     <span class="md-ellipsis">
       
         What each case needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-label-and-properties-in-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A label and properties in columns
       
     </span>
   </a>
@@ -1396,7 +1418,8 @@
 <p>The standard is what <a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/create-property-graph.html">Oracle 23ai</a> and <a href="https://cloud.google.com/spanner/docs/reference/standard-sql/graph-schema-statements">Spanner Graph</a> ship, so an agent that knows one of them can write it. The example below parses in DuckPGQ too, over the same tables, and gives the same answer there (<code>scripts/check-ddl-duckpgq.py</code> runs it on the pinned DuckDB and DuckPGQ). HumemDB also reads a few forms that DuckPGQ does not; <a href="#what-duckpgq-does-not-read">the table below</a> lists them.</p>
 <h3 id="the-grammar">The grammar<a class="headerlink" href="#the-grammar" title="Permanent link">&para;</a></h3>
 <div class="language-text highlight"><pre><span></span><code>CREATE [OR REPLACE] PROPERTY GRAPH [IF NOT EXISTS] name
-  VERTEX TABLES ( table [AS alias] [KEY (column, ...)] [LABEL label] [properties], ... )
+  VERTEX TABLES ( table [AS alias] [KEY (column, ...)] [LABEL label] [properties]
+                  [DYNAMIC LABEL (column)] [DYNAMIC PROPERTIES (column)], ... )
   [EDGE TABLES ( table [AS alias] [KEY (column, ...)]
                  SOURCE [KEY (column, ...) REFERENCES] vertex [(column, ...)]
                  DESTINATION [KEY (column, ...) REFERENCES] vertex [(column, ...)]
@@ -1439,6 +1462,10 @@ DROP PROPERTY GRAPH [IF EXISTS] name
 <tr>
 <td><code>PROPERTIES</code></td>
 <td>the columns that are properties, each under its own name or <code>AS name</code>. <code>CAST(column AS type) AS name</code> gives a column a property type that its SQL type cannot say: <code>DATE</code>, <code>TIMESTAMP</code> (a datetime without an offset), <code>TIMESTAMP WITH TIME ZONE</code> (a datetime in UTC), <code>JSON</code> (a list or a map), or <code>INTEGER</code>, <code>DOUBLE</code>, <code>VARCHAR</code>, <code>BOOLEAN</code>, <code>BLOB</code>.</td>
+</tr>
+<tr>
+<td><code>DYNAMIC LABEL (column)</code>, <code>DYNAMIC PROPERTIES (column)</code></td>
+<td>the open graph of Spanner Graph, <a href="#a-label-and-properties-in-columns">see below</a>. Vertex tables only.</td>
 </tr>
 <tr>
 <td><code>CREATE OR REPLACE</code>, <code>DROP</code></td>
@@ -1498,6 +1525,46 @@ DROP PROPERTY GRAPH [IF EXISTS] name
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>1
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>[('p1', 'p2', 2020), ('p2', 'p1', 2021)]
 </code></pre></div>
+<h3 id="a-label-and-properties-in-columns">A label and properties in columns<a class="headerlink" href="#a-label-and-properties-in-columns" title="Permanent link">&para;</a></h3>
+<p>Tools such as graphiti and cognee store a graph in one table: a column that says what kind of node a row is, and a JSON column that holds the rest. <code>DYNAMIC LABEL (column)</code> and <code>DYNAMIC PROPERTIES (column)</code> map that table, with the syntax of <a href="https://docs.cloud.google.com/spanner/docs/reference/standard-sql/graph-schema-statements">Spanner Graph</a> (the clauses come after the element's <code>LABEL</code> and <code>PROPERTIES</code>). The label column is text and the properties column is JSON text whose top-level keys are the properties.</p>
+<div class="language-text highlight"><pre><span></span><code>CREATE TABLE thing(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, props TEXT, title TEXT);
+INSERT INTO thing VALUES (1, 'Person', '{"name": "Ada", "age": 36}', 'a'), (2, 'Place', '{"name": "Delft"}', 'b');
+
+CREATE PROPERTY GRAPH g VERTEX TABLES (
+  thing LABEL Thing PROPERTIES (id, title) DYNAMIC LABEL (kind) DYNAMIC PROPERTIES (props));
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Cypher</th>
+<th>What it reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MATCH (p:Person)</code></td>
+<td>the rows where <code>kind = 'Person'</code>. A label the mapping lists (<code>Thing</code>) matches every row of the table, and a label no row has matches none.</td>
+</tr>
+<tr>
+<td><code>p.title</code></td>
+<td>the column, as any listed property</td>
+</tr>
+<tr>
+<td><code>p.age</code>, <code>p.name</code></td>
+<td><code>json_extract(props, '$."age"')</code>: a property that the mapping does not list. It is any value (a number stays a number), and null when the key is missing. A listed property wins over a key of the same name.</td>
+</tr>
+<tr>
+<td><code>labels(p)</code></td>
+<td>the mapping's labels and the value of <code>kind</code></td>
+</tr>
+<tr>
+<td><code>RETURN p</code>, <code>properties(p)</code>, <code>keys(p)</code></td>
+<td>the listed properties only. Name an unlisted one to read it.</td>
+</tr>
+</tbody>
+</table>
+<p>Without <code>PROPERTIES</code>, the dynamic columns are not properties of their own (the other columns are). A label is compared exactly, as Cypher does, where Spanner compares labels without regard to case. An edge table with either clause is refused: an edge type is a fixed name, so give each type its own table. Spanner allows one node table with a dynamic label per graph; HumemDB does not limit it, and refuses only a label that is a fixed label of one table and a dynamic label of another in the same pattern.</p>
+<p>A Cypher write sets what the mapping lists. <code>CREATE (:Person ...)</code> and <code>SET p.age = 3</code> on an unlisted property are refused, with the SQL that does it: Spanner's page writes these rows with SQL as well, <code>INSERT INTO thing (id, kind, props) VALUES (3, 'Person', '{"name": "Grace"}')</code> and <code>UPDATE thing SET props = json_set(props, '$.age', 3)</code>. <code>SET</code>, <code>REMOVE</code>, and <code>DELETE</code> of a node matched by a dynamic label work on the listed properties and on the key, and a new property is listed in <code>PROPERTIES</code> first.</p>
 <h3 id="reading-the-mapping-back">Reading the mapping back<a class="headerlink" href="#reading-the-mapping-back" title="Permanent link">&para;</a></h3>
 <p><code>conn.property_graph()</code> returns the mapping now in force as one <code>CREATE PROPERTY GRAPH</code> statement: what inference made of the tables, with the stored graph on top. It is the statement to read before you write an override, and the one to run to pin what inference proposed. When no graph is stored, its name is <code>inferred</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">property_graph</span><span class="p">())</span>
@@ -1545,6 +1612,10 @@ DROP PROPERTY GRAPH [IF EXISTS] name
 <td><code>NODE TABLES</code> and <code>RELATIONSHIP TABLES</code></td>
 <td><code>VERTEX TABLES</code> and <code>EDGE TABLES</code> only</td>
 </tr>
+<tr>
+<td><code>DYNAMIC LABEL (column)</code> and <code>DYNAMIC PROPERTIES (column)</code></td>
+<td>not in its grammar: it has no label or property that comes from a column's value. A table that uses them cannot be mapped there.</td>
+</tr>
 </tbody>
 </table>
 <p><code>conn.property_graph()</code> writes <code>KEY</code> only where the table's own key is not the key, leaves <code>PROPERTIES</code> out when it would list every column, and writes <code>PROPERTIES (...)</code> before <code>LABEL</code>, so its text for tables with primary keys parses in DuckPGQ as it is.</p>
@@ -1560,8 +1631,12 @@ DROP PROPERTY GRAPH [IF EXISTS] name
 </thead>
 <tbody>
 <tr>
-<td><code>DYNAMIC LABEL (column)</code> and <code>DYNAMIC PROPERTIES (column)</code> of Spanner Graph</td>
-<td>the mapping has no label or property that comes from a column's value yet (<a href="https://github.com/humemai/humemdb/issues/444">#444</a>)</td>
+<td><code>DYNAMIC LABEL (column)</code> and <code>DYNAMIC PROPERTIES (column)</code> on an edge table</td>
+<td>an edge type is a fixed name</td>
+</tr>
+<tr>
+<td>a Cypher <code>CREATE</code> with a dynamic label, <code>SET</code> or <code>MERGE</code> of an unlisted property</td>
+<td>a write sets the mapping's columns; the error gives the SQL</td>
 </tr>
 <tr>
 <td>several <code>LABEL</code> clauses with different <code>PROPERTIES</code> on one table</td>

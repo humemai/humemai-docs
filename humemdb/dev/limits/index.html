@@ -998,7 +998,7 @@
 <ul>
 <li>A table without a primary key or a unique constraint is not mapped.</li>
 <li>A <code>CREATE PROPERTY GRAPH</code> replaces what inference made of the tables it names, and is stored in the file. It is checked against the tables when it runs, and again when a statement compiles. The uniqueness of a <a href="../mapping/#what-each-case-needs">declared relationship key</a> is not checked.</li>
-<li>A database has one graph. <code>DYNAMIC LABEL</code> and <code>DYNAMIC PROPERTIES</code> are not supported yet (<a href="../mapping/#not-supported-yet">mapping</a>).</li>
+<li>A database has one graph. <code>DYNAMIC LABEL</code> and <code>DYNAMIC PROPERTIES</code> are read on a node table, and a Cypher write sets only the labels and properties the mapping lists (<a href="../mapping/#a-label-and-properties-in-columns">mapping</a>).</li>
 <li>A search index covers one node table with a key of one column. A table with a text key gets a <a href="../cypher/#keyword-and-vector-search">key table</a> beside the index. A composite key is refused, and so is a node label on several tables.</li>
 </ul>
 <h2 id="values">Values<a class="headerlink" href="#values" title="Permanent link">&para;</a></h2>
