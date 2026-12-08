@@ -909,6 +909,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Seal, merge and compaction threads">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#as-built-in-phase-5a-merge-439" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As built in phase 5a: merge (#439)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-budget-what-it-counts-for-phase-5b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory budget (what it counts, for phase 5b)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1686,6 +1714,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Seal, merge and compaction threads">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#as-built-in-phase-5a-merge-439" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As built in phase 5a: merge (#439)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-budget-what-it-counts-for-phase-5b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory budget (what it counts, for phase 5b)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1940,6 +1996,10 @@
 <li><strong>Corrected in phase 3 (<a href="https://github.com/humemai/tiervec/issues/431">#431</a>).</strong> This page said that graph builds need not equal Java's graph bit for bit. That was too weak: the build of Java with one thread is a function of its input, and <a href="../GRAPH-BUILD/">GRAPH-BUILD.md</a> specifies it. The Rust build follows it and writes the segment files of the conformance set byte for byte, so where Java is deterministic the check is equality of bytes. Only a build with several threads, which depends on thread scheduling, is checked by recall and structure (<a href="../CONFORMANCE/#graphs-that-no-build-reproduces">CONFORMANCE.md</a>).</li>
 <li>As built in phase 3: <code>TieredIndex::seal_now</code> takes a second mutex (the work lock) for the whole seal, freezes the active tail under the write lock (the tail writer moves into the writer as the frozen tail, and a view holds a snapshot of both), builds off the write lock, and publishes under it. A write that hides a row of the frozen tail retires the slot in the frozen tail and remembers <code>(id, version)</code>; at the swap those become marks of the new segment, as <code>frozen.late</code> does in Java. A failed build leaves the frozen tail, and the next call seals it. The segment goes through the bytes of its file (<code>image</code>, then <code>Segment::from_image</code>), so what a search reads is what a reader of the file reads. Left: the worker that seals by itself, the build with several threads, the permit and the memory budget of a seal, and mapped vectors.</li>
 </ul>
+<h3 id="as-built-in-phase-5a-merge-439">As built in phase 5a: merge (<a href="https://github.com/humemai/tiervec/issues/439">#439</a>)<a class="headerlink" href="#as-built-in-phase-5a-merge-439" title="Permanent link">&para;</a></h3>
+<p><code>TieredIndex::merge_now</code> and <code>merge_if_due</code> take the work lock, pick under the write lock with the rules of <code>pickMerge</code> (<code>rust/src/tiered/merge.rs</code>: <code>pick</code> works on the row and hidden counts only, so it is tested without building a graph), and note which rows each input has hidden (<code>hidden_bits</code>). Off the write lock they read the rows that were visible then, sort them by version (a stable sort, so a tie keeps the order of the inputs, as <code>orderByVersion</code> does), and build with <code>build_segments</code>, which is the build of a seal, so a merge with one build thread writes the segment files of Java byte for byte (the case <code>replay-merge</code>). Under the write lock the inputs are replaced by the new segments at the end of the list, and every row that an input has hidden since the note is hidden in the new segment with the same mark (<code>carryOver</code>). A view that was taken before keeps its inputs; their files go with the cleanup of the next checkpoint. Two things turned out different from the plan above: the rows are copied into one list before the build (Java reads them through a source that holds the inputs), which costs one more copy of the vectors of the inputs; and the marks of a segment are an array of atomics without an order of hiding, so the carry-over walks the rows and compares with the note instead of reading a list of hidden rows from <code>seenDead</code> on.</p>
+<h3 id="memory-budget-what-it-counts-for-phase-5b">Memory budget (what it counts, for phase 5b)<a class="headerlink" href="#memory-budget-what-it-counts-for-phase-5b" title="Permanent link">&para;</a></h3>
+<p>In Java the budget is heap against native memory (#399): a heap-resident layout is held against the JVM heap, a mapped one against the page cache that the host's budget names. In Rust every array is native, so the budget counts <strong>resident bytes that the tier owns</strong>: the fp32 vectors, the SQ8 codes and the graph arrays of the segments that are loaded (not the pages of a mapped file that the tier did not touch), the rows of the active and the frozen tail, and, for a build that is about to start, the estimate of its arrays (graph, codes, a copy of the vectors that it reads). A build is refused with <code>BuildRefused</code> (the bytes that are needed and the room that there is) when the held bytes plus the estimate exceed the smaller of the host's budget and the configured limit; a refusal of a background build defers it, a forced one returns the error. Tests (5b): the held bytes never exceed the budget over a random list of operations with merges, a build whose estimate does not fit is refused with the numbers, and the held bytes that the tier reports equal the sum of the lengths of its arrays.</p>
 <h2 id="checkpoint-and-crash-recovery">Checkpoint and crash recovery<a class="headerlink" href="#checkpoint-and-crash-recovery" title="Permanent link">&para;</a></h2>
 <p>The files are the ones Java writes (<a href="../SEGMENT-FORMAT/#publish">SEGMENT-FORMAT.md</a>): segment files, the tail file, <code>manifest-&lt;generation&gt;.tvm</code>, the tombstone file, <code>LOCK</code>. The Rust publish follows the same eight steps in the same order: write and flush the files, write the manifest to a temporary name, flush, rename to <code>manifest-&lt;generation&gt;.tvm</code>, flush the directory, then delete the older generation. The rename is the only moment a generation becomes visible. This is the same pattern as tantivy's atomic <code>meta.json</code> and redb's commit order (read), and it needs no new format.</p>
 <ul>
