@@ -1586,6 +1586,14 @@ CREATE PROPERTY GRAPH g VERTEX TABLES (
 <td><code>props = json_remove(coalesce(props, '{}'), '$."nickname"')</code></td>
 </tr>
 <tr>
+<td><code>MATCH (p:Person {id: 3}) SET p += {nickname: 'G', age: 37, title: 'T', name: null}</code></td>
+<td>the listed keys (<code>title</code>) into their columns and the others into <code>props</code>, one <code>json_set</code> after the other; a <code>null</code> removes the key, as in Neo4j. The map is written out in the statement.</td>
+</tr>
+<tr>
+<td><code>MERGE (p:Robot {id: 4}) ON CREATE SET p.nickname = 'R' ON MATCH SET p.seen = 1</code></td>
+<td>a new row gets <code>nickname</code> in <code>props</code> besides the pattern's values; the row is found by the pattern only, so an <code>ON CREATE SET</code> key never decides which row matches.</td>
+</tr>
+<tr>
 <td><code>MERGE (p:Person {id: 3})</code></td>
 <td>finds the row by its key and <code>kind = 'Person'</code>, as <code>MATCH</code> does, and creates it where there is none. A row with the key and another label is an error that says so, since the table cannot hold a second node with the key.</td>
 </tr>
@@ -1595,7 +1603,7 @@ CREATE PROPERTY GRAPH g VERTEX TABLES (
 </tr>
 </tbody>
 </table>
-<p>A number stays a number, a string a string, a boolean a JSON <code>true</code> or <code>false</code>, and a list a JSON array (which a read returns as its JSON text, as it does for any key of this column). A map, bytes, and a date are refused with the fix. A row whose properties column is not a JSON object (text that is not JSON, or a JSON array) is an error that names the <code>UPDATE</code> that repairs it; a null column is the empty object. <code>SET</code>, <code>REMOVE</code>, and <code>DELETE</code> of a node matched by a dynamic label work on the listed properties and on the keys of the column. What is not written yet: <code>SET n += {map}</code> and <code>ON CREATE SET</code> with a property that is not listed (the error says to list it, or to use <code>SET n.name = value</code>).</p>
+<p>A number stays a number, a string a string, a boolean a JSON <code>true</code> or <code>false</code>, and a list a JSON array (which a read returns as its JSON text, as it does for any key of this column). A map, bytes, and a date are refused with the fix. A row whose properties column is not a JSON object (text that is not JSON, or a JSON array) is an error that names the <code>UPDATE</code> that repairs it; a null column is the empty object. <code>SET</code>, <code>REMOVE</code>, and <code>DELETE</code> of a node matched by a dynamic label work on the listed properties and on the keys of the column. <code>SET n += {map}</code> and <code>MERGE ... ON CREATE SET</code> take unlisted keys too (see the table). What is not written: <code>SET n = {map}</code> with a key that is not listed, and <code>SET n += $map</code> where the parameter's map holds one (the error says to write the map out in the statement, or to use <code>SET n.name = value</code>).</p>
 <h3 id="reading-the-mapping-back">Reading the mapping back<a class="headerlink" href="#reading-the-mapping-back" title="Permanent link">&para;</a></h3>
 <p><code>conn.property_graph()</code> returns the mapping now in force as one <code>CREATE PROPERTY GRAPH</code> statement: what inference made of the tables, with the stored graph on top. It is the statement to read before you write an override, and the one to run to pin what inference proposed. When no graph is stored, its name is <code>inferred</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">property_graph</span><span class="p">())</span>
@@ -1666,8 +1674,8 @@ CREATE PROPERTY GRAPH g VERTEX TABLES (
 <td>an edge type is a fixed name</td>
 </tr>
 <tr>
-<td>a Cypher <code>CREATE</code> with a dynamic label, <code>SET</code> or <code>MERGE</code> of an unlisted property</td>
-<td>a write sets the mapping's columns; the error gives the SQL</td>
+<td><code>SET n = {map}</code> with an unlisted key, and <code>SET n += $map</code> where the parameter's map holds one, on a table with <code>DYNAMIC PROPERTIES</code></td>
+<td>the keys of a map that is not written out are not known when the statement is compiled; the error names <code>SET n += {key: $value}</code> and <code>SET n.key = $value</code></td>
 </tr>
 <tr>
 <td>several <code>LABEL</code> clauses with different <code>PROPERTIES</code> on one table</td>
