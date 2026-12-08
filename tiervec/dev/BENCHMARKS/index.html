@@ -3640,6 +3640,18 @@
 <td>The exit code is 0 when every measured gate ran, whether or not a bar was met, so that a run that is expected to miss a bar is a result and not a failure</td>
 </tr>
 <tr>
+<td><code>--mixed-seconds</code></td>
+<td>Length of gate 8 in seconds (3,600 by default, 8 with <code>--smoke</code>)</td>
+</tr>
+<tr>
+<td><code>--kills</code>, <code>--crash-collections</code></td>
+<td>Gate 11: the number of SIGKILLs (20 by default, 3 with <code>--smoke</code>) and the collections they run over (100, 10 with <code>--smoke</code>)</td>
+</tr>
+<tr>
+<td><code>--no-mixed</code>, <code>--no-crash</code></td>
+<td>Skip gate 8 or gate 11. They print <code>NOT-RUN</code></td>
+</tr>
+<tr>
 <td><code>--bars</code>, <code>--threads</code>, <code>--memory-budget-gb</code>, <code>--host-label</code></td>
 <td>The bars file (default: the posted one), the threads of the host's executor (4), the memory budget given to the library in GiB (48), and a label for the result</td>
 </tr>
@@ -3683,6 +3695,10 @@
 <td><code>checkpoint</code> and <code>close</code> of a collection that was not changed since it was opened, and of one that got one more vector, p50 and p99 by size</td>
 </tr>
 <tr>
+<td>8 mixed load</td>
+<td>After gate 7, for <code>--mixed-seconds</code>: one thread searches at 100 per second, one thread adds 100 and deletes 20 per second, latency counted from the scheduled start. 90 percent of the operations go to the 1/10 of the collections that are the active set, 10 percent to a collection drawn uniformly from the others. A thread of the program keeps at most as many collections open as the active set has and unloads the least recently used one (<code>checkpoint</code> if it took a write, then <code>close</code>). Search p50 and p99 on an open collection, p99 of a search that had to open one (the bar of gate 6 plus 50 ms, by size), add p99 and the slowest add, and the collections whose <code>health()</code> was not OK when they were unloaded</td>
+</tr>
+<tr>
 <td>9 recall</td>
 <td>Mean recall@10 at the default <code>ef</code> against the exact answers, over up to 20 unwritten collections of each size, and the hits that belong to another collection</td>
 </tr>
@@ -3690,9 +3706,13 @@
 <td>10 threads, files</td>
 <td>The threads that opening all collections adds with the host's <code>HostEnv</code> (baseline taken after the host's own threads exist), and the descriptors per open collection</td>
 </tr>
+<tr>
+<td>11 crash safety</td>
+<td><code>--crash-collections</code> collections (every fifth of 1,500 rows, the others of 50) are built and checkpointed, then <code>--kills</code> times: a child JVM runs random writes (10 adds and the deletes of the ids i with i % 5 == 2, as one batch), checkpoints, <code>sealNow</code> on the large ones, unloads, and opens across them, and appends <code>collection high delHigh</code> to a ledger after each batch checkpoint that returned (the checkpoints of unloads do not advance it, so the check is against the last state that the ledger acknowledges). After the parent kills it with SIGKILL after 0.3 to 2.5 s, every collection is opened with no rebuild source and no manual step, and a sample of the ledger's live ids has to be found and a sample of its deleted ids must not be returned. Power loss is not covered</td>
+</tr>
 </tbody>
 </table>
-<p>Gate 8 (one hour of mixed load) and gate 11 (SIGKILLs across many collections) are not in the program yet. They print <code>NOT-RUN</code>, and the exit code is 3 when nothing else failed (1 when a bar was missed, 2 for a wrong option). The result is <code>result.txt</code> and <code>gates.tsv</code> (<code>gate</code>, <code>check</code>, <code>value</code>, <code>op</code>, <code>bar</code>, <code>status</code>) in <code>--dir</code>.</p>
+<p>The exit code is 3 when nothing failed but a gate was not run (<code>--no-mixed</code>, <code>--no-crash</code>), 1 when a bar was missed, 2 for a wrong option. The result is <code>result.txt</code> and <code>gates.tsv</code> (<code>gate</code>, <code>check</code>, <code>value</code>, <code>op</code>, <code>bar</code>, <code>status</code>) in <code>--dir</code>.</p>
 <p>What the program does not do yet, and what to read with its figures:</p>
 <ul>
 <li>The vectors are generated (clustered unit vectors, seeded), not real embeddings. The result lines say <code>data=generated</code>. Memory and latency depend on the rows and the dimension, not on the values; recall on clusters is easier than on real data.</li>
