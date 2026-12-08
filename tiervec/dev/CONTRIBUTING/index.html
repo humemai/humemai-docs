@@ -1795,10 +1795,10 @@
 <li>Read <a href="../DESIGN/">docs/DESIGN.md</a> and <a href="../PROVIDER-CONTRACT/">docs/PROVIDER-CONTRACT.md</a>. They say what the library does and what it promises to a host database.</li>
 </ul>
 <h2 id="build-and-test">Build and test<a class="headerlink" href="#build-and-test" title="Permanent link">&para;</a></h2>
-<p>You need JDK 21 or newer and Maven 3.9 or newer.</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mvn -B -ntp verify            # all fast tests: Vector API kernels, then the scalar twins
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mvn -B -ntp verify -Ppr       # the fast tests of an ordinary pull request (without the tag "postmerge")
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mvn -B -ntp verify -Pslow     # the long concurrency and stress tests (tag "slow")
+<p>You need JDK 21 or newer and Maven 3.9 or newer. The Java build is in <code>java/</code>; run Maven from the root of the repository with <code>-f java/pom.xml</code>, or from <code>java/</code> without it.</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mvn -B -ntp -f java/pom.xml verify            # all fast tests: Vector API kernels, then the scalar twins
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mvn -B -ntp -f java/pom.xml verify -Ppr       # the fast tests of an ordinary pull request (without the tag "postmerge")
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mvn -B -ntp -f java/pom.xml verify -Pslow     # the long concurrency and stress tests (tag "slow")
 </code></pre></div>
 <p>The fast tests run on every pull request that changes a file they read, on JDK 21 and 25. An ordinary pull request leaves out the few of them that carry the tag <code>postmerge</code>. The slow tests take about 40 minutes per JDK, so they do not run on an ordinary pull request either: see <a href="#what-ci-runs-and-when">What CI runs, and when</a>. You do not have to run them on your own machine.</p>
 <h3 id="build-the-documentation">Build the documentation<a class="headerlink" href="#build-the-documentation" title="Permanent link">&para;</a></h3>
@@ -1843,11 +1843,11 @@
 <td>The documentation build, which also checks that the tables of <code>docs/EVIDENCE.md</code> and the scale row of the README are what the result files say (<code>scripts/evidence_tables.py --check</code>), and the workflow check. The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, and the benchmark smoke on JDK 21, each when the pull request changes a file it reads (below). The Maven Central dry run and the measurement workflows start only when the files they cover change (<code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> run on <code>main</code> instead). <code>scale-gates.yml</code>, the smoke of the <a href="../BENCHMARKS/#the-release-gates">release gates</a>, starts on a pull request and on a push to <code>main</code> that change its program or its bars.</td>
 </tr>
 <tr>
-<td>A pull request that changes <code>src/smoke</code>, <code>META-INF/native-image</code>, <code>Kern.java</code>, <code>Kernels.java</code>, <code>NKernels.java</code> or <code>native-image.yml</code></td>
+<td>A pull request that changes <code>java/src/smoke</code>, <code>META-INF/native-image</code>, <code>Kern.java</code>, <code>Kernels.java</code>, <code>NKernels.java</code> or <code>native-image.yml</code></td>
 <td>The same, and the two x86-64 Linux native image jobs, <code>native image smoke</code> and <code>native image smoke (vector, x86-64 Linux)</code>. The five others (arm64 Linux, macOS arm64, Windows x64) run on <code>main</code>, on a pull request from a <code>release/</code> branch, and on one with the label <code>ci:slow</code>.</td>
 </tr>
 <tr>
-<td>A pull request or a push to <code>main</code> that changes <code>rust/</code>, <code>src/main</code>, <code>pom.xml</code> or <code>rust.yml</code></td>
+<td>A pull request or a push to <code>main</code> that changes <code>rust/</code>, <code>java/src/main</code>, <code>java/pom.xml</code> or <code>rust.yml</code></td>
 <td>The same, and the Rust jobs on x86-64 and arm64 Linux: format, lints, the tests of the crate, and the <a href="https://github.com/humemai/tiervec/blob/main/rust/README.md#test">test in which Java writes and Rust reads</a>; and on Linux, macOS, and Windows the job <code>directory lock</code>: a Java process holds the lock of an index directory and Rust must be refused, and the other way round (<a href="https://github.com/humemai/tiervec/issues/254">issue #254</a>).</td>
 </tr>
 <tr>
@@ -1855,11 +1855,11 @@
 <td>The same, and the job <code>small-memory gates smoke (JDK 21)</code> (about 3 minutes; not required). The rehearsal at 768 and 1,536 dimensions starts by hand only.</td>
 </tr>
 <tr>
-<td>A pull request or a push to <code>main</code> that changes <code>src/main</code>, <code>MemoryPerRow.java</code>, <code>results/memory-per-row/bars.properties</code> or <code>memory-per-row.yml</code></td>
+<td>A pull request or a push to <code>main</code> that changes <code>java/src/main</code>, <code>MemoryPerRow.java</code>, <code>results/memory-per-row/bars.properties</code> or <code>memory-per-row.yml</code></td>
 <td>The same, and the job <code>bytes per row (JDK 21)</code> of <code>memory-per-row.yml</code> (about 3 minutes; not required): the bytes per row of the live graph and the tier at 20, 200, and 2,000 rows, with 1,024 and with 64 slots in a chunk. The heap at 100,000 rows with <code>vectorStorage</code> AUTO starts by hand only.</td>
 </tr>
 <tr>
-<td>A pull request or a push to <code>main</code> that changes <code>src/main</code>, <code>AgeSealCheck.java</code>, <code>results/297/bars.properties</code> or <code>age-seal-work.yml</code></td>
+<td>A pull request or a push to <code>main</code> that changes <code>java/src/main</code>, <code>AgeSealCheck.java</code>, <code>results/297/bars.properties</code> or <code>age-seal-work.yml</code></td>
 <td>The same, and the job <code>age seal work (JDK 21)</code> (about 1 minute; not required): the graph rows that a tier builds per row written for a slow writer, against the same tier without the seal by age (<a href="https://github.com/humemai/tiervec/issues/297">issue #297</a>).</td>
 </tr>
 <tr>
@@ -1876,14 +1876,14 @@
 </tr>
 <tr>
 <td>A push to <code>main</code></td>
-<td>The documentation build and the workflow check. Every job of <code>ci.yml</code> (all fast tests, the arm64 fast tests, the benchmark smoke on JDK 21 and 25), unless the push changes only text or the results of past runs. The slow tests when it changes <code>src/main</code>, <code>src/test</code>, <code>pom.xml</code> or <code>slow-tests.yml</code>. All seven native image jobs when it changes <code>src/main</code>, <code>src/smoke</code> or their workflow file. <code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> when it changes their harness or their workflow file.</td>
+<td>The documentation build and the workflow check. Every job of <code>ci.yml</code> (all fast tests, the arm64 fast tests, the benchmark smoke on JDK 21 and 25), unless the push changes only text or the results of past runs. The slow tests when it changes <code>java/src/main</code>, <code>java/src/test</code>, <code>java/pom.xml</code> or <code>slow-tests.yml</code>. All seven native image jobs when it changes <code>java/src/main</code>, <code>java/src/smoke</code> or their workflow file. <code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> when it changes their harness or their workflow file.</td>
 </tr>
 <tr>
 <td>Every day at 19:17 UTC</td>
 <td>The slow tests, on the head of <code>main</code>.</td>
 </tr>
 <tr>
-<td>Every day at 04:31 UTC (100,000 rows), every day at 05:17 UTC (1,000,000 rows), and a push to <code>main</code> that changes <code>src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
+<td>Every day at 04:31 UTC (100,000 rows), every day at 05:17 UTC (1,000,000 rows), and a push to <code>main</code> that changes <code>java/src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
 <td>The release gates on runners at 100,000 rows, 768 and 1,536 dimensions (<code>release-gates-runner.yml</code>): the 32 checks of the gates that do not depend on timing, on the published data. Not required, and never on the pull request check list. A red run on <code>main</code> or on the schedule opens the issue "Release gates on runners failed (100k)", which a person closes.</td>
 </tr>
 <tr>
@@ -1898,9 +1898,9 @@
 </table>
 <p>The organization can run a limited number of jobs at once, so a job runs only when it can say something new (<a href="https://github.com/humemai/tiervec/issues/205">#205</a>). On a pull request the job <code>changed files</code> of <code>ci.yml</code> decides:</p>
 <ul>
-<li>Neither the fast tests nor the benchmark smoke read text (<code>docs/</code>, <code>docs-site/</code>, the Markdown files in the root), <code>research/</code>, <code>results/</code>, <code>rust/</code>, <code>src/smoke/</code>, or the other workflows. The one exception is <code>docs/API.md</code>, which a fast test reads.</li>
-<li>The benchmark smoke alone reads <code>src/bench/</code>, <code>scripts/</code> and <code>.github/scripts/</code>. The fast tests alone read <code>src/test/</code>.</li>
-<li>Every other file, <code>src/main/</code>, <code>pom.xml</code> and <code>ci.yml</code> included, runs both. So does a pull request from a <code>release/</code> branch, and a failure of the job <code>changed files</code>.</li>
+<li>Neither the fast tests nor the benchmark smoke read text (<code>docs/</code>, <code>docs-site/</code>, the Markdown files in the root), <code>research/</code>, <code>results/</code>, <code>rust/</code>, <code>java/src/smoke/</code>, or the other workflows. The one exception is <code>docs/API.md</code>, which a fast test reads.</li>
+<li>The benchmark smoke alone reads <code>java/src/bench/</code>, <code>scripts/</code> and <code>.github/scripts/</code>. The fast tests alone read <code>java/src/test/</code>.</li>
+<li>Every other file, <code>java/src/main/</code>, <code>java/pom.xml</code> and <code>ci.yml</code> included, runs both. So does a pull request from a <code>release/</code> branch, and a failure of the job <code>changed files</code>.</li>
 </ul>
 <p>When you add a test or a benchmark step that reads a file from one of the places a job does not read, change the rules in <code>ci.yml</code> in the same pull request.</p>
 <p>Slow tests of pushes to <code>main</code> run one at a time. A run in progress is never cancelled; the newest push waits for it and replaces an older push that was still waiting, which then shows as cancelled. A release commit (message starting with <code>Release</code>) has a run of its own.</p>

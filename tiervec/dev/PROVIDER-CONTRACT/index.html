@@ -2204,7 +2204,7 @@
 <li>Conversion. If the host reports distances where lower is better, the adapter converts scores, and a parity test on the same data checks the conversion.</li>
 </ul>
 <h2 id="status-of-every-guarantee">Status of every guarantee<a class="headerlink" href="#status-of-every-guarantee" title="Permanent link">&para;</a></h2>
-<p>Rows marked <code>exists today</code> or <code>partly</code> name the class and method, and the test that checks them where one exists. Tests are in <code>src/test/java/ai/humem/tiervec</code>. <code>TierTests</code> is the tier program, run one test at a time by <code>TierSuiteTest</code> in the fast job, and <code>TierConcurrentLongTest</code> runs the long threaded test in the slow job.</p>
+<p>Rows marked <code>exists today</code> or <code>partly</code> name the class and method, and the test that checks them where one exists. Tests are in <code>java/src/test/java/ai/humem/tiervec</code>. <code>TierTests</code> is the tier program, run one test at a time by <code>TierSuiteTest</code> in the fast job, and <code>TierConcurrentLongTest</code> runs the long threaded test in the slow job.</p>
 <table>
 <thead>
 <tr>
@@ -2408,7 +2408,7 @@
 <tr>
 <td>Native-image build and smoke test</td>
 <td><code>exists today</code></td>
-<td><code>src/smoke</code> (<code>NativeSmoke</code>)</td>
+<td><code>java/src/smoke</code> (<code>NativeSmoke</code>)</td>
 <td>the workflow <code>native-image.yml</code>, jobs <code>native image smoke</code> and <code>native image smoke (vector, ...)</code></td>
 <td>Segment files and concurrent writers are not in it; not a required check</td>
 </tr>
