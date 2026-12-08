@@ -1860,7 +1860,7 @@
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/71">#71</a></td>
 <td>Rust implementation: pilot, scope and a shared file format as the contract</td>
-<td>Revisit when the 0.2.0 gates pass, or earlier if a host commits to the Rust build.</td>
+<td>Decided 2026-12-08: full parity with the Java build, writes included. It does not wait for a host or for the 0.2.0 gates.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/72">#72</a></td>
@@ -1965,7 +1965,7 @@
 <ul>
 <li>Release: none until the gates pass, at 768 and 1,536 dimensions, on default settings (<a href="https://github.com/humemai/tiervec/issues/321">#321</a>, decided 2026-12-01).</li>
 <li>ArcadeDB: the comparison of tiervec's merges with JVector's compactor is done (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>), and integration work (<a href="https://github.com/humemai/tiervec/issues/78">#78</a>) is parked until the gates pass.</li>
-<li>Rust: the pilot ends after its timing run against the native image, and no write path is ported until a host commits to Rust (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>, decided 2026-11-30).</li>
+<li>Rust: the build is not limited to the read path. The goal is full parity with the Java build, so that a Rust database can use every capability, and the segment format stays the contract between the two builds (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>, decided 2026-12-08, replacing the decision of 2026-11-30). The timing run of the pilot goes ahead beside it.</li>
 <li>Screens: every screen also runs on one real-data pool (<a href="https://github.com/humemai/tiervec/issues/270">#270</a>, decided 2026-11-30).</li>
 <li>Benchmark: time-window filters and a decayed ranking come in as a counting screen after the top three experiments of the research page (<a href="https://github.com/humemai/tiervec/issues/251">#251</a>, decided 2026-11-30).</li>
 <li>The size of a small agent memory is an assumption until sizes from a real deployment are found (<a href="https://github.com/humemai/tiervec/issues/263">#263</a>).</li>
