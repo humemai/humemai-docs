@@ -862,6 +862,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tolerance-of-the-cross-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerance of the cross tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#who-reads-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1668,6 +1679,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tolerance-of-the-cross-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerance of the cross tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#who-reads-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1884,6 +1906,33 @@
 <p>A case with <code>replay bound</code> is, besides that, checked by recall against the exact top-k, for the replay of an operation list in which the build is not reproducible. A case with <code>replay exact</code> (a flat scan, which has no graph) is checked by the same bits.</p>
 <h3 id="graphs-that-no-build-reproduces">Graphs that no build reproduces<a class="headerlink" href="#graphs-that-no-build-reproduces" title="Permanent link">&para;</a></h3>
 <p>A build with several threads (<code>buildThreads</code> above 1, which Java uses from 256 rows on: <code>min(buildThreads, rows / 256 + 1)</code> threads) inserts the rows of ranges at the same time, and the links that a row finds depend on the schedule of the threads. Two runs of Java give two graphs. No other implementation can be required to equal one of them, and the golden files do not hold such a graph (the generator uses one thread). For such a build, and for a graph that the Rust build makes with its own order of inserts, the check is what a user sees: the recall of its answers against the exact top-k (the <code>bound</code> lines), the structure of the file (it passes every check of the reader of the other build, which checks every section and the CRC of each: <code>SealedGraph.load</code> for a file of Rust, <code>Segment::load</code> for a file of Java), and the same ids and score bits when both builds search the same file. The last one is the cross test of CI in both directions: <code>tests/seal_interop.rs</code> with <code>RustSealInterop.java</code> (Rust builds and writes 36 segment files of 700 rows, Java opens and searches them), and <code>tests/interop.rs</code> with <code>RustInterop.java</code> (Java writes, Rust reads). The Rust build uses one thread whatever <code>buildThreads</code> says; the parallel build is a row of <a href="../RUST-PARITY/">RUST-PARITY.md</a> (<code>graph-build-parallel</code>).</p>
+<h2 id="tolerance-of-the-cross-tests">Tolerance of the cross tests<a class="headerlink" href="#tolerance-of-the-cross-tests" title="Permanent link">&para;</a></h2>
+<p>A float score depends on the order of the additions, and the Rust build adds in the order of the Java kernels: the graph and the SQ8 codes in the order of <code>VKern</code>, the flat tier and the normalization of a stored vector in the order of <code>VKernels</code> (the rest of the elements of a vector is one masked step into the first accumulator, not one by one after the lane sum), and the scalar twins of <code>Kernels</code> without the Vector API. The two vector orders differ at 91 of the lengths from 1 to 140 at 8 lanes.</p>
+<p>What is checked, in CI, on both architectures (<a href="https://github.com/humemai/tiervec/issues/437">#437</a>): <code>KernelProbe</code> (Java) writes the score bits of every kernel at every length from 1 to 140, which covers every block boundary of 4, 8 and 16 lanes minus 1, exact and plus 1, and the Rust test <code>java_kernels_give_equal_bits_at_every_block_boundary</code> must give the same bits. It runs against the first calls of a JVM, against a JVM that called every kernel 300,000 times (C2), against C1 only, and against 4 lanes and the scalar twins. On an AVX2 host (8 lanes) every one of them is equal to the bit, so a block of lanes plus a remainder is not a cause of a difference, and cold and warm kernels give the same bits.</p>
+<p>On aarch64 one kernel is not a fixed order: the SQ8 dot of a JVM with 4 lanes (<code>NKernels.dotF8N</code>) ends in <code>reduceLanes(ADD)</code>, which the interpreter, C1 and C2 do not add in the same order (the first CI probe, from the first calls of the JVM, differed at length 80). The Rust kernel has the order of C2 (pairs: (l0 + l1) + (l2 + l3)), so on arm64 only the probe of a C2-compiled JVM is exact for that one kernel, and the others compare it within 1e-6 relative. No other kernel uses <code>reduceLanes</code>.</p>
+<p>The rule for the cross tests of whole directories:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Scalar twins</th>
+<th>Vector code (4, 8 or 16 lanes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L2, dot</td>
+<td>same ids, same score bits</td>
+<td>same ids, same score bits</td>
+</tr>
+<tr>
+<td>cosine</td>
+<td>same ids, same score bits</td>
+<td>same ids; scores within 1e-6, relative to 1 plus the score; two ids that are that close may change places</td>
+</tr>
+</tbody>
+</table>
+<p>The cosine rule is a measured fact about Java, not a Rust choice. The same directory searched in 8 fresh JVMs with <code>-Xbatch</code> gave one answer 7 times and another once; <code>-Xcomp</code> gives a third; the interpreter, C1 only, and C2 with <code>-XX:-EnableVectorSupport</code> give the bits of the Rust build every time. The kernels alone do not show it (the probe is equal under every one of those flags), so it is a property of the C2 compilation of the Vector API calls in the search of a cosine index, and no order of additions in Rust can match a result that changes from run to run. A test that wants exact bits for cosine runs the JVM with <code>-Xint</code>, <code>-XX:TieredStopAtLevel=1</code> or <code>-Dai.humem.tiervec.scalar=true</code>.</p>
 <h2 id="who-reads-it">Who reads it<a class="headerlink" href="#who-reads-it" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>java/src/test/java/ai/humem/tiervec/ConformanceTest.java</code> checks the hashes, opens a copy of every directory, applies the <code>after</code> operations, compares every answer bit for bit, and replays the cases that have a replay from scratch. It runs in the scalar twin execution of Maven, in the fast shards of the main CI.</li>
