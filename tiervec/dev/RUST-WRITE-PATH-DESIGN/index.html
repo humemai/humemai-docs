@@ -1891,6 +1891,7 @@
 <li>A segment is shared by <code>Arc</code> between views. A segment that no view holds is dropped by the last search that let go of it, and then its file may be removed (the file rule is under <a href="#checkpoint-and-crash-recovery">Checkpoint</a>).</li>
 <li>Why not epochs: epoch reclamation (<code>crossbeam-epoch</code>) fits a structure whose nodes are freed one by one. Here the unit is a whole view or segment, a few swaps per second, and a search holds a view for milliseconds. A reference count costs two atomic operations per search and no unsafe code, which Miri and loom can then check without our own protocol. (inferred) <code>arc-swap</code> removes the cost of the shared count on the load path with its debt list (read).</li>
 <li>The marks that Java changes in place (the version at which a row was hidden, one <code>long</code> per row) become <code>AtomicU64</code> per row, written with <code>Release</code> and read with <code>Acquire</code>, set once and never cleared, as in Java. A search at version <code>v</code> treats a row as hidden when its mark is not zero and at most <code>v</code>. Tail slot counts and versions follow the same rule: the view says how many slots it holds, rows beyond are invisible.</li>
+<li>As built in phase 2 (<a href="https://github.com/humemai/tiervec/issues/426">#426</a>): the cell is <code>arc_swap::ArcSwap&lt;View&gt;</code> and a search takes the view with <code>load_full</code> (one clone of the <code>Arc</code>); the guard of <code>load</code> is not used, because a search may hold its view for as long as it likes. The tail is chunks of slots (the first has 8, each next is twice as large), shared by the views, and a view holds the number of slots it may read. The vectors of a slot are <code>AtomicU32</code> bits, written <code>Relaxed</code> before the swap that publishes them, and copied into a row buffer at a scan; this is what "safe Rust" costs here, and a benchmark decides whether it matters. A segment is shared with its marks by an <code>Arc&lt;SealedPart&gt;</code>. The writer keeps the id-to-slot map of the tail (a <code>HashMap</code>) under the write lock, so a search never touches it.</li>
 <li>One write lock (a <code>Mutex</code>) serializes writers, seals' freeze step, and the publish of a merge result, as in Java. The query path takes no lock.</li>
 <li><code>unsafe</code> is allowed only in the kernels and in mapped sections, behind small types with Miri tests. The view, the marks and the tail are safe Rust.</li>
 </ul>
@@ -1898,7 +1899,7 @@
 <h2 id="batch-and-apply-semantics-identical-to-java">Batch and apply semantics, identical to Java<a class="headerlink" href="#batch-and-apply-semantics-identical-to-java" title="Permanent link">&para;</a></h2>
 <p>The contract is <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a> items 6 and 7, and <a href="../DESIGN/#batches">DESIGN.md</a>. In Rust:</p>
 <ul>
-<li><code>apply(batch)</code> takes the write lock once, applies the adds, then the deletes, takes one version per row and per delete from one counter, and publishes one view with one swap. A search that started earlier answers from its view; one that starts later sees the adds and not the deleted ids.</li>
+<li><code>apply(batch)</code> takes the write lock once, applies the adds, then the deletes, takes one version per add and per delete of a live id from one counter (a delete of an absent id takes none, as in Java), and publishes one view with one swap. A search that started earlier answers from its view; one that starts later sees the adds and not the deleted ids.</li>
 <li>Applying the same batch again changes nothing visible (idempotent): a delete of an absent id is a no-op, and an add of an id with the same vector replaces it by an equal row.</li>
 <li><code>add</code> of a reused id replaces: it marks every visible copy hidden at the new version. <code>delete</code> returns whether an id was live.</li>
 <li>Duplicate ids resolve newest source first: active tail, frozen tail, segments.</li>
@@ -1936,17 +1937,17 @@
 <tr>
 <td>Interleavings of the publish core</td>
 <td><code>loom</code>, behind <code>cfg(loom)</code></td>
-<td>One writer swapping views, one or two readers, one reclaimer: no search sees a torn view, no use after free, a segment is dropped once. Small by design (few threads, few steps)</td>
+<td>One writer swapping views, one or two readers, one reclaimer: no search sees a torn view, no use after free, a segment is dropped once. Small by design (few threads, few steps). <strong>As built:</strong> loom cannot see the atomics inside <code>arc-swap</code>, so under <code>--cfg loom</code> (and <code>--cfg shuttle</code>) the cell of <code>src/sync.rs</code> is a mutex around an <code>Arc</code>. The tests check what the crate builds on a cell: a batch is seen whole or not at all, a held view does not change, a mark is seen from its version on, and the <code>Arc</code> counts at the end. They do not check <code>arc-swap</code>, which has tests of its own. Use after free and a torn view cannot happen in safe Rust, so the logic is what is left to check</td>
 </tr>
 <tr>
 <td>Whole-system schedules</td>
 <td><code>shuttle</code></td>
-<td>Seal, merge, checkpoint and writers and searchers as tasks, thousands of random schedules, failing seeds replayed</td>
+<td>Seal, merge, checkpoint and writers and searchers as tasks, thousands of random schedules, failing seeds replayed. <strong>As built in phase 2:</strong> writers, readers and a reconfigurer on a tier opened with a sealed segment (seal, merge and checkpoint join in phases 3 to 5)</td>
 </tr>
 <tr>
 <td>Undefined behavior</td>
-<td><code>cargo miri test</code> on the safe-core tests and the kernels</td>
-<td>Unsafe code and the atomics. Tests that map real files are skipped under Miri</td>
+<td><code>cargo miri test</code> on the safe-core tests. The SIMD kernels are not run under Miri (it cannot run the intrinsics, and a run of the portable forms took longer than 2 minutes without ending); the normal tests compare them bit for bit with their portable forms</td>
+<td>Unsafe code and the atomics. Tests that map real files are skipped under Miri. <strong>As built:</strong> the job runs the tests of <code>tail</code>, <code>config</code> and <code>tiered</code>, with one threaded test that checks the atomics for data races; the write path has no <code>unsafe</code>, so what Miri covers is the <code>arc-swap</code> calls and the data races</td>
 </tr>
 <tr>
 <td>Crash safety</td>
@@ -1980,7 +1981,7 @@
 </tr>
 </tbody>
 </table>
-<p>CI runs loom and shuttle on the publish core on every pull request when the core changes, Miri on the safe-core tests, and the fuzz targets for a fixed time on a schedule (under the 10-minute limit for the pull-request tier).</p>
+<p>CI runs loom and shuttle on the publish core on every pull request when the core changes (jobs <code>loom</code> and <code>shuttle</code> of <code>.github/workflows/rust.yml</code>), Miri on the safe-core tests (job <code>miri</code>), and the fuzz targets for a fixed time on a schedule (under the 10-minute limit for the pull-request tier).</p>
 <h2 id="bindings-and-layout">Bindings and layout<a class="headerlink" href="#bindings-and-layout" title="Permanent link">&para;</a></h2>
 <p>Other languages bind to the Rust core. Each of these projects was read for its structure; none is a model to copy whole.</p>
 <table>

@@ -1821,7 +1821,7 @@
 <h2 id="who-reads-it">Who reads it<a class="headerlink" href="#who-reads-it" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>java/src/test/java/ai/humem/tiervec/ConformanceTest.java</code> checks the hashes, opens a copy of every directory, applies the <code>after</code> operations, compares every answer bit for bit, and replays the cases that have a replay from scratch. It runs in the scalar twin execution of Maven, in the fast shards of the main CI.</li>
-<li><code>rust/tests/conformance.rs</code> does the same checks that Rust can do. It fails when a case that is not in <code>rust-expected-fail.tsv</code> fails, and when a case that is in it passes. It writes <code>rust/target/tmp/conformance-results.tsv</code>.</li>
+<li><code>rust/tests/conformance.rs</code> does the same checks that Rust can do: it opens a copy with <code>TieredIndex</code>, applies the <code>add</code>, <code>delete</code> and <code>apply</code> operations of <code>after</code>, and compares every answer. It fails when a case that is not in <code>rust-expected-fail.tsv</code> fails, and when a case that is in it passes. It writes <code>rust/target/tmp/conformance-results.tsv</code>.</li>
 <li><code>scripts/parity.py</code> reads that file and checks, or with <code>--write</code> rewrites, the counts and the states of the rows in <a href="../RUST-PARITY/">RUST-PARITY.md</a>. A row whose cases all pass is done, one with some passing is partial.</li>
 </ul>
 <p>The workflow is <code>.github/workflows/conformance.yml</code>: the job <code>conformance (java)</code> writes the set again and compares it with the checked-in files, then runs <code>ConformanceTest</code>; the job <code>conformance (rust)</code> runs the Rust test and the parity check.</p>

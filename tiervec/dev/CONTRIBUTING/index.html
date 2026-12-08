@@ -1876,7 +1876,7 @@
 </tr>
 <tr>
 <td>A pull request or a push to <code>main</code> that changes <code>rust/</code>, <code>java/src/main</code>, <code>java/pom.xml</code> or <code>rust.yml</code></td>
-<td>The same, and the Rust jobs on x86-64 and arm64 Linux: format, lints, the tests of the crate, and the <a href="https://github.com/humemai/tiervec/blob/main/rust/README.md#test">test in which Java writes and Rust reads</a>; and on Linux, macOS, and Windows the job <code>directory lock</code>: a Java process holds the lock of an index directory and Rust must be refused, and the other way round (<a href="https://github.com/humemai/tiervec/issues/254">issue #254</a>).</td>
+<td>The same, and the Rust jobs on x86-64 and arm64 Linux: format, lints, the tests of the crate (the model test of the write path included), and the <a href="https://github.com/humemai/tiervec/blob/main/rust/README.md#test">test in which Java writes and Rust reads</a>; and on Linux, macOS, and Windows the job <code>directory lock</code>: a Java process holds the lock of an index directory and Rust must be refused, and the other way round (<a href="https://github.com/humemai/tiervec/issues/254">issue #254</a>); and the jobs <code>loom</code>, <code>shuttle</code> and <code>miri</code> on the write path (<a href="https://github.com/humemai/tiervec/issues/426">issue #426</a>).</td>
 </tr>
 <tr>
 <td>A pull request or a push to <code>main</code> that changes <code>SmallMemoryGate.java</code>, <code>results/331/bars.properties</code> or <code>small-memory-gates.yml</code></td>
