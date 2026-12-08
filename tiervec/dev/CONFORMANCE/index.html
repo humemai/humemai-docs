@@ -18,7 +18,7 @@
         <link rel="prev" href="../RUST-PARITY/">
       
       
-        <link rel="next" href="../RUST-WRITE-PATH-DESIGN/">
+        <link rel="next" href="../GRAPH-BUILD/">
       
       
         
@@ -834,13 +834,30 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-kinds-of-answer" class="md-nav__link">
+  <a href="#three-kinds-of-answer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two kinds of answer
+        Three kinds of answer
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Three kinds of answer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#graphs-that-no-build-reproduces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graphs that no build reproduces
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -870,6 +887,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GRAPH-BUILD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The graph build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1595,13 +1640,30 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-kinds-of-answer" class="md-nav__link">
+  <a href="#three-kinds-of-answer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two kinds of answer
+        Three kinds of answer
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Three kinds of answer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#graphs-that-no-build-reproduces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Graphs that no build reproduces
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1816,19 +1878,23 @@
 </tbody>
 </table>
 <p>Filters: <code>none</code>; <code>eq:m:r</code> and <code>ne:m:r</code> (the id modulo <code>m</code>, floored, is or is not <code>r</code>); <code>set:a;b;c</code> (these ids, and the count is known).</p>
-<h2 id="two-kinds-of-answer">Two kinds of answer<a class="headerlink" href="#two-kinds-of-answer" title="Permanent link">&para;</a></h2>
-<p>Opening the golden files must give the recorded <code>exact</code> answers, ids and score bits. A build that writes the files itself builds its own graph, and a graph need not equal the graph of Java bit for bit (<a href="../RUST-WRITE-PATH-DESIGN/#seal-merge-and-compaction-threads">the design</a>). So a case with <code>replay bound</code> is checked by recall against the exact top-k, and a case with <code>replay exact</code> (a flat scan, which has no graph) by the same bits.</p>
+<h2 id="three-kinds-of-answer">Three kinds of answer<a class="headerlink" href="#three-kinds-of-answer" title="Permanent link">&para;</a></h2>
+<p>Opening the golden files must give the recorded <code>exact</code> answers, ids and score bits.</p>
+<p>A build that writes the files itself builds a graph (<a href="../GRAPH-BUILD/">GRAPH-BUILD.md</a>). Where Java is deterministic, the graph is the graph of Java bit for bit, and the check is equality of bytes (phase 3, <a href="https://github.com/humemai/tiervec/issues/431">#431</a>): the generator builds every case with one build thread (<code>Conformance.config</code> passes <code>buildThreads</code> 1), so the tier of the Rust build that runs the operation list of a case (<code>add</code>, <code>delete</code>, <code>apply</code>, <code>seal</code>; a <code>checkpoint</code> writes files and is left out) must give the recorded <code>exact</code> answers and write each segment as the file <code>seg-&lt;n&gt;.tvs</code> of the case, byte for byte. The test is <code>build_check</code> in <code>rust/tests/conformance.rs</code>; it runs for every case whose operations the Rust build can run and that has a <code>seal</code>. A case with a <code>reopen</code> or a <code>merge</code> waits for phases 4 and 5 and keeps its own check.</p>
+<p>A case with <code>replay bound</code> is, besides that, checked by recall against the exact top-k, for the replay of an operation list in which the build is not reproducible. A case with <code>replay exact</code> (a flat scan, which has no graph) is checked by the same bits.</p>
+<h3 id="graphs-that-no-build-reproduces">Graphs that no build reproduces<a class="headerlink" href="#graphs-that-no-build-reproduces" title="Permanent link">&para;</a></h3>
+<p>A build with several threads (<code>buildThreads</code> above 1, which Java uses from 256 rows on: <code>min(buildThreads, rows / 256 + 1)</code> threads) inserts the rows of ranges at the same time, and the links that a row finds depend on the schedule of the threads. Two runs of Java give two graphs. No other implementation can be required to equal one of them, and the golden files do not hold such a graph (the generator uses one thread). For such a build, and for a graph that the Rust build makes with its own order of inserts, the check is what a user sees: the recall of its answers against the exact top-k (the <code>bound</code> lines), the structure of the file (it passes every check of the reader of the other build, which checks every section and the CRC of each: <code>SealedGraph.load</code> for a file of Rust, <code>Segment::load</code> for a file of Java), and the same ids and score bits when both builds search the same file. The last one is the cross test of CI in both directions: <code>tests/seal_interop.rs</code> with <code>RustSealInterop.java</code> (Rust builds and writes 36 segment files of 700 rows, Java opens and searches them), and <code>tests/interop.rs</code> with <code>RustInterop.java</code> (Java writes, Rust reads). The Rust build uses one thread whatever <code>buildThreads</code> says; the parallel build is a row of <a href="../RUST-PARITY/">RUST-PARITY.md</a> (<code>graph-build-parallel</code>).</p>
 <h2 id="who-reads-it">Who reads it<a class="headerlink" href="#who-reads-it" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>java/src/test/java/ai/humem/tiervec/ConformanceTest.java</code> checks the hashes, opens a copy of every directory, applies the <code>after</code> operations, compares every answer bit for bit, and replays the cases that have a replay from scratch. It runs in the scalar twin execution of Maven, in the fast shards of the main CI.</li>
-<li><code>rust/tests/conformance.rs</code> does the same checks that Rust can do: it opens a copy with <code>TieredIndex</code>, applies the <code>add</code>, <code>delete</code> and <code>apply</code> operations of <code>after</code>, and compares every answer. It fails when a case that is not in <code>rust-expected-fail.tsv</code> fails, and when a case that is in it passes. It writes <code>rust/target/tmp/conformance-results.tsv</code>.</li>
+<li><code>rust/tests/conformance.rs</code> does the same checks that Rust can do: it opens a copy with <code>TieredIndex</code>, applies the <code>add</code>, <code>delete</code> and <code>apply</code> operations of <code>after</code>, and compares every answer; then it replays the operation list (the build check above). It fails when a case that is not in <code>rust-expected-fail.tsv</code> fails, and when a case that is in it passes. It writes <code>rust/target/tmp/conformance-results.tsv</code>.</li>
 <li><code>scripts/parity.py</code> reads that file and checks, or with <code>--write</code> rewrites, the counts and the states of the rows in <a href="../RUST-PARITY/">RUST-PARITY.md</a>. A row whose cases all pass is done, one with some passing is partial.</li>
 </ul>
 <p>The workflow is <code>.github/workflows/conformance.yml</code>: the job <code>conformance (java)</code> writes the set again and compares it with the checked-in files, then runs <code>ConformanceTest</code>; the job <code>conformance (rust)</code> runs the Rust test and the parity check.</p>
 <h2 id="add-a-case">Add a case<a class="headerlink" href="#add-a-case" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Add it to <code>cases()</code> in <code>java/src/test/java/ai/humem/tiervec/Conformance.java</code>, with the id of its row in the parity table.</li>
-<li>Run <code>conformance/generate.sh</code> and <code>cd rust &amp;&amp; cargo test --release --test conformance</code>.</li>
+<li>Run <code>conformance/generate.sh</code> (a new case goes at the end of <code>cases()</code>: the query seed of a case is its place in the list, and a case inserted in the middle changes the answers of the cases after it) and <code>cd rust &amp;&amp; cargo test --release --test conformance</code>.</li>
 <li>If Rust fails it, add the name to <code>conformance/rust-expected-fail.tsv</code> (sorted). Run <code>uv run scripts/parity.py --write</code> and commit the page.</li>
 </ol>
 <p>When the Rust build learns a capability, the cases that wait on it start to pass, the test fails with "passes now", and the fix is the same: remove the names from the list and run the script.</p>
@@ -1884,13 +1950,13 @@
         
         
           
-          <a href="../RUST-WRITE-PATH-DESIGN/" class="md-footer__link md-footer__link--next" aria-label="Next: Rust write path design">
+          <a href="../GRAPH-BUILD/" class="md-footer__link md-footer__link--next" aria-label="Next: The graph build">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Rust write path design
+                The graph build
               </div>
             </div>
             <div class="md-footer__button md-icon">

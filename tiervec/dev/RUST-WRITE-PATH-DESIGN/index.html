@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://docs.humem.ai/tiervec/dev/RUST-WRITE-PATH-DESIGN/">
       
       
-        <link rel="prev" href="../CONFORMANCE/">
+        <link rel="prev" href="../GRAPH-BUILD/">
       
       
         <link rel="next" href="../API/">
@@ -749,6 +749,34 @@
     
   
     Conformance set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GRAPH-BUILD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The graph build
   
 
     
@@ -1909,7 +1937,8 @@
 <ul>
 <li>The host owns threads (contract item 4). The Rust core takes a <code>HostEnv</code>-like trait (<code>spawn</code>, <code>permit</code>, <code>memory_budget</code>, <code>metrics</code>, <code>schedule</code>), and a standalone implementation with one worker thread and a few build threads, as Java has. No <code>tokio</code> dependency in the core.</li>
 <li>Seal: freeze the tail under the write lock, build the graph and write the segment off the lock, publish with one swap. Merge and compaction (layout change) work as in <a href="../DESIGN/#merge">DESIGN.md</a>: build off to the side, copy the marks set meanwhile at the swap, swap once. The work lock that keeps <code>checkpoint</code>, <code>sealNow</code>, <code>mergeNow</code> and a rebuild from overlapping is a second <code>Mutex</code>.</li>
-<li>Graph builds need not equal Java's graph bit for bit. They must write a valid segment with the same recall class; the cross tests check validity and answers, not graph identity. (inferred, an implementation detail.)</li>
+<li><strong>Corrected in phase 3 (<a href="https://github.com/humemai/tiervec/issues/431">#431</a>).</strong> This page said that graph builds need not equal Java's graph bit for bit. That was too weak: the build of Java with one thread is a function of its input, and <a href="../GRAPH-BUILD/">GRAPH-BUILD.md</a> specifies it. The Rust build follows it and writes the segment files of the conformance set byte for byte, so where Java is deterministic the check is equality of bytes. Only a build with several threads, which depends on thread scheduling, is checked by recall and structure (<a href="../CONFORMANCE/#graphs-that-no-build-reproduces">CONFORMANCE.md</a>).</li>
+<li>As built in phase 3: <code>TieredIndex::seal_now</code> takes a second mutex (the work lock) for the whole seal, freezes the active tail under the write lock (the tail writer moves into the writer as the frozen tail, and a view holds a snapshot of both), builds off the write lock, and publishes under it. A write that hides a row of the frozen tail retires the slot in the frozen tail and remembers <code>(id, version)</code>; at the swap those become marks of the new segment, as <code>frozen.late</code> does in Java. A failed build leaves the frozen tail, and the next call seals it. The segment goes through the bytes of its file (<code>image</code>, then <code>Segment::from_image</code>), so what a search reads is what a reader of the file reads. Left: the worker that seals by itself, the build with several threads, the permit and the memory budget of a seal, and mapped vectors.</li>
 </ul>
 <h2 id="checkpoint-and-crash-recovery">Checkpoint and crash recovery<a class="headerlink" href="#checkpoint-and-crash-recovery" title="Permanent link">&para;</a></h2>
 <p>The files are the ones Java writes (<a href="../SEGMENT-FORMAT/#publish">SEGMENT-FORMAT.md</a>): segment files, the tail file, <code>manifest-&lt;generation&gt;.tvm</code>, the tombstone file, <code>LOCK</code>. The Rust publish follows the same eight steps in the same order: write and flush the files, write the manifest to a temporary name, flush, rename to <code>manifest-&lt;generation&gt;.tvm</code>, flush the directory, then delete the older generation. The rename is the only moment a generation becomes visible. This is the same pattern as tantivy's atomic <code>meta.json</code> and redb's commit order (read), and it needs no new format.</p>
@@ -1942,7 +1971,7 @@
 <tr>
 <td>Whole-system schedules</td>
 <td><code>shuttle</code></td>
-<td>Seal, merge, checkpoint and writers and searchers as tasks, thousands of random schedules, failing seeds replayed. <strong>As built in phase 2:</strong> writers, readers and a reconfigurer on a tier opened with a sealed segment (seal, merge and checkpoint join in phases 3 to 5)</td>
+<td>Seal, merge, checkpoint and writers and searchers as tasks, thousands of random schedules, failing seeds replayed. <strong>As built in phase 2:</strong> writers, readers and a reconfigurer on a tier opened with a sealed segment. <strong>Phase 3:</strong> a sealer joins (two <code>seal_now</code> calls beside the writers), and the end state is sealed again and compared (merge and checkpoint join in phases 4 and 5)</td>
 </tr>
 <tr>
 <td>Undefined behavior</td>
@@ -1966,7 +1995,7 @@
 </tr>
 <tr>
 <td>Cross, Rust writes and Java reads</td>
-<td>Rust writes a directory (segments, tail, manifest, tombstones); Java opens it and searches</td>
+<td>Rust writes a directory (segments, tail, manifest, tombstones); Java opens it and searches. <strong>Phase 3:</strong> the segment files only (<code>tests/seal_interop.rs</code>, <code>RustSealInterop.java</code>): 36 files from tiers of 700 rows, Java loads each with all CRCs and searches, Rust compares with its own search of the same file. The directory follows with the checkpoint (phase 4)</td>
 <td>Same hits as the Rust build, <code>CorruptStateException</code> never</td>
 </tr>
 <tr>
@@ -2106,7 +2135,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../CONFORMANCE/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Conformance set">
+          <a href="../GRAPH-BUILD/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The graph build">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2116,7 +2145,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Conformance set
+                The graph build
               </div>
             </div>
           </a>
