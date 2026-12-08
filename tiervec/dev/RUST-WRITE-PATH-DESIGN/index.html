@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://docs.humem.ai/tiervec/dev/RUST-WRITE-PATH-DESIGN/">
       
       
-        <link rel="prev" href="../RUST-PARITY/">
+        <link rel="prev" href="../CONFORMANCE/">
       
       
         <link rel="next" href="../API/">
@@ -721,6 +721,34 @@
     
   
     Rust parity with Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance set
   
 
     
@@ -2017,7 +2045,7 @@
 </tr>
 <tr>
 <td><code>conformance/</code></td>
-<td>golden segment directories and expected answers that every build must pass, as in <code>parquet-testing</code> and the Arrow integration tests</td>
+<td>golden segment directories and expected answers that every build must pass, as in <code>parquet-testing</code> and the Arrow integration tests (exists since phase 1, <a href="../CONFORMANCE/">CONFORMANCE.md</a>)</td>
 </tr>
 <tr>
 <td><code>java/</code></td>
@@ -2035,7 +2063,7 @@
 </table>
 <p>The move of the Java build to <code>java/</code> is its own pull request (a hard cut: paths in docs, CI, <code>release-central.yml</code> and the README change with it), and it waits until no queued or running Tower job builds from root paths. The move of the specification pages to <code>spec/</code> is a second one.</p>
 <h2 id="phases-and-the-first-coding-step">Phases and the first coding step<a class="headerlink" href="#phases-and-the-first-coding-step" title="Permanent link">&para;</a></h2>
-<p>The phases are in <a href="../RUST-PARITY/#phases">RUST-PARITY.md</a>. The first coding step is <strong>phase 1, the conformance set</strong>: Java writes golden directories and expected answers from a fixed operation list; Rust reads them in a test that fails today where Rust lacks a capability (tail, deletes after reopen). It needs no design choice, it turns the specification into something both builds can fail, and every later phase uses it. Phase 2 starts with the model test and the <code>View</code> type under loom, before any seal code.</p>
+<p>The phases are in <a href="../RUST-PARITY/#phases">RUST-PARITY.md</a>. The first coding step is <strong>phase 1, the conformance set</strong>: Java writes golden directories and expected answers from a fixed operation list; Rust reads them in a test that fails today where Rust lacks a capability (tail, deletes after reopen); such a case is listed as expected to fail, and the test fails when a listed case passes (<a href="../CONFORMANCE/">CONFORMANCE.md</a>). It needs no design choice, it turns the specification into something both builds can fail, and every later phase uses it. Phase 2 starts with the model test and the <code>View</code> type under loom, before any seal code.</p>
 <h2 id="questions-for-the-owner">Questions for the owner<a class="headerlink" href="#questions-for-the-owner" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Java as a binding over the Rust core.</strong> Not decided; Java stays pure Java for ArcadeDB and the native image. Revisit after parity. What to measure: search latency and throughput through JNI or the Foreign Function and Memory API against pure Java on the same segments (small calls cost), the native-image build and its size, memory outside the heap that the host cannot account for, and the cost of keeping two build chains. The cross-implementation and conformance tests make either answer cheap to check later.</li>
@@ -2077,7 +2105,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../RUST-PARITY/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Rust parity with Java">
+          <a href="../CONFORMANCE/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Conformance set">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2087,7 +2115,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Rust parity with Java
+                Conformance set
               </div>
             </div>
           </a>
