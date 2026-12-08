@@ -1985,13 +1985,13 @@
 <td><code>open(config, fingerprint, environment, record source, directory)</code></td>
 <td>Passes the index definition (dimension, metric), the configuration, its fingerprint, the interfaces above, and a directory that only this node uses (or none, for memory only).</td>
 <td>Returns ready or cold. A mismatch of fingerprint, dimension, metric, or epoch discards persisted state and returns cold, never a wrong answer.</td>
-<td><code>partly</code>: <code>TieredIndex.open(dir, dim, metric, config, RecordSource)</code> checks the epoch, drops ids above the recovered maximum, hides ids that are not live, and replays the live records above the high-water id (<code>EpochReplayTest</code>). An overload takes a <code>HostEnv</code> too. It takes no fingerprint: the host compares <code>Config.fingerprint</code> with the one it stored before it calls <code>open</code>, and <code>open</code> itself compares the dimension, the metric, <code>M</code>, <code>efConstruction</code>, and SQ8. It needs a directory, and a cold index is built on the calling thread (<a href="https://github.com/humemai/tiervec/issues/13">#13</a>)</td>
+<td><code>partly</code>: <code>TieredIndex.open(dir, dim, metric, config, RecordSource)</code> checks the epoch, drops ids above the recovered maximum, hides ids that are not live, and replays the live records above the high-water id (<code>EpochReplayTest</code>). An overload takes a <code>HostEnv</code> too. It takes no fingerprint: the host compares <code>Config.fingerprint</code> with the one it stored before it calls <code>open</code>, and <code>open</code> itself compares the dimension, the metric, <code>M</code>, <code>efConstruction</code>, and SQ8. It needs a directory. <code>open</code> builds a cold index on the calling thread; <code>openAsync</code> and <code>Opening.awaitReady</code> run it on the host executor (next row)</td>
 </tr>
 <tr>
 <td><code>awaitReady(deadline)</code></td>
 <td>Calls it before the first search of a cold index, and from its own warm-up hook.</td>
 <td>Builds from the record source on the host executor under a host permit, never on the caller's query thread unless the caller asks for that.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
+<td><code>exists today</code>: <code>TieredIndex.openAsync(dir, dim, metric, config, record source, environment)</code> starts <code>open</code> as a task of <code>HostEnv.executor()</code> and returns a <code>TieredIndex.Opening</code>; <code>Opening.awaitReady(deadlineNanos)</code> waits on the <code>System.nanoTime()</code> clock and returns <code>false</code> when the deadline passes first (the build goes on), and throws what <code>open</code> threw (<code>BuildRefusedException</code> for a refused permit). The cold build asks <code>acquireBuild(REBUILD, ...)</code> like any rebuild. The tier exists only when it is ready (<code>Opening.index()</code>), so no search sees a half built index. <code>Opening.buildHere()</code> builds on the calling thread, for a caller that asks for it, and <code>cancel()</code> gives up. A cold index is therefore not a state of <code>TieredIndex</code>: the host holds the <code>Opening</code> until it is ready. Tests: <code>HostCallsTest.awaitReadyBuildsOnTheHostExecutorUnderAPermit</code>, <code>buildHereRunsOnTheCallerWhenAsked</code>, <code>aRefusedPermitFailsTheAwait</code>, <code>cancelBeforeTheTaskStartsMeansNoIndex</code></td>
 </tr>
 <tr>
 <td><code>rebuildFrom(records, epoch, snapshot position)</code></td>
@@ -2003,7 +2003,7 @@
 <td><code>flush()</code></td>
 <td>Calls it where the host flushes its own indexes.</td>
 <td>Writes the manifest and any dirty state, returns when durable, idempotent.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
+<td><code>exists today</code>: <code>TieredIndex.flush</code>, which is <code>checkpoint</code> into the directory of the last <code>checkpoint</code> or <code>open</code> (or the directory that an <code>open</code> that fell back to a rebuild was given), so it writes a generation only when something changed, and a second call in a row writes nothing. A tier that never had a directory is memory only and <code>flush</code> does nothing. Tests: <code>HostCallsTest.flushWritesTheDirectoryOfTheOpenAndIsIdempotent</code>, <code>flushUsesTheDirectoryOfTheLastCheckpoint</code>, <code>flushOfAMemoryOnlyTierDoesNothing</code></td>
 </tr>
 <tr>
 <td><code>close()</code></td>
@@ -2015,13 +2015,13 @@
 <td><code>drop()</code> and <code>clear()</code></td>
 <td>Calls <code>drop</code> when the index is deleted and <code>clear</code> when its data is truncated.</td>
 <td>Removes every file it wrote and all in-memory state, idempotent.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
+<td><code>exists today</code>: <code>TieredIndex.clear</code> empties the tier (no vector, segment, or tail row; the configuration and the epoch stay) and deletes every manifest, segment, tombstone, and tail file of its directory, and the tier stays open and keeps its claim on the directory. <code>TieredIndex.drop</code> is <code>close</code> plus the same deletes, then the lock file, then the directory when nothing else is in it; later calls throw <code>ClosedException</code>. Both are idempotent, leave files of other names alone, and delete the manifests first, so a stop in the middle leaves a cold directory and not a manifest that names missing files. Tests: <code>HostCallsTest.clearRemovesFilesAndMemoryAndKeepsTheTier</code>, <code>clearAndDropOfAMappedTier</code>, <code>dropRemovesEveryFileAndTheDirectoryAndIsIdempotent</code>, <code>dropLeavesFilesOfOtherNames</code></td>
 </tr>
 <tr>
 <td><code>verify()</code></td>
 <td>Calls it from the host's own integrity check.</td>
 <td>Returns a list of problems and never throws for a damaged file.</td>
-<td><code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/290">#290</a>)</td>
+<td><code>exists today</code>: <code>TieredIndex.verify()</code> and <code>TieredIndex.verify(Path)</code> return the problems as a list of text, empty when <code>open</code> reads the directory. They check what <code>open</code> checks and more: every generation (a damaged newer one beside a valid older one is a line), every section of every segment file against its CRC, the tombstone file, and the tail file. A flipped, truncated, missing, or forged file is a line and never an exception. Tests: <code>HostCallsTest.verifyNamesADamagedFileAndNeverThrows</code>, <code>verifyReportsAnOlderGenerationThatOpenWouldFallBackTo</code>, <code>staticVerifyOfAMissingOrEmptyDirectory</code></td>
 </tr>
 <tr>
 <td><code>onRenumber(newEpoch)</code></td>
@@ -2089,9 +2089,9 @@
 <h2 id="lifecycle">Lifecycle<a class="headerlink" href="#lifecycle" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Open: the host opens after its own recovery has finished, so the records and ids it exposes are final. The result is ready or cold.</li>
-<li>Readiness: a cold index is built from the record source, on the host executor, under a host permit.</li>
+<li>Readiness: a cold index is built from the record source, on the host executor, under a host permit. <code>exists today</code>: <code>TieredIndex.openAsync</code> and <code>Opening.awaitReady</code>.</li>
 <li>Rebuild from records: always available, and always correct, because the vectors in the host's records are the truth. It is the answer to every integrity failure.</li>
-<li>Flush, close, drop, clear, and verify: as in the operations table.</li>
+<li>Flush, close, drop, clear, and verify: as in the operations table, all <code>exists today</code>.</li>
 <li>Files: a host may keep the library's files outside its own storage. The library never registers a file with the host's storage manager, writes only inside the directory it is given, and treats a restored or replicated copy that has no files as a cold index. <code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/9">#9</a>).</li>
 <li>Persistence: the format, as the first cut writes it, is in <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>. A tier is written by <code>TieredIndex.checkpoint</code> and read by <code>TieredIndex.open</code>, with the rows that deletes and replaces have hidden and the rows of its tail (<code>Capability.PERSISTED_TAIL</code>, <code>TierTailTest</code>). The tests for damaged files and crashes at scale are <a href="https://github.com/humemai/tiervec/issues/17">#17</a>.</li>
 </ul>
@@ -2310,9 +2310,9 @@
 <tr>
 <td>Persistence, open, flush, drop, clear, verify</td>
 <td><code>partly</code></td>
-<td><code>TieredIndex.checkpoint</code>, <code>TieredIndex.open</code>, <code>SealedGraph.serialize</code>, <code>SealedGraph.load</code></td>
-<td><code>TierReopenTest</code>, <code>TierTombstoneTest</code>, <code>ManifestCrashTest</code>, <code>SegmentFormatTest</code>, <code>MappedVectorsTest</code></td>
-<td>Writes between two checkpoints are not logged (the host replays them through <code>RecordSource</code>). Only the vector section can be memory-mapped, off by default (<code>Config.vectorStorage</code>). <code>flush</code>, <code>drop</code>, <code>clear</code>, <code>verify</code>: <a href="https://github.com/humemai/tiervec/issues/9">#9</a> follow-ups</td>
+<td><code>TieredIndex.checkpoint</code>, <code>TieredIndex.open</code>, <code>TieredIndex.openAsync</code>, <code>TieredIndex.flush</code>, <code>TieredIndex.clear</code>, <code>TieredIndex.drop</code>, <code>TieredIndex.verify</code>, <code>SealedGraph.serialize</code>, <code>SealedGraph.load</code></td>
+<td><code>TierReopenTest</code>, <code>TierTombstoneTest</code>, <code>ManifestCrashTest</code>, <code>SegmentFormatTest</code>, <code>MappedVectorsTest</code>, <code>HostCallsTest</code></td>
+<td>Writes between two checkpoints are not logged (the host replays them through <code>RecordSource</code>). Only the vector section can be memory-mapped, off by default (<code>Config.vectorStorage</code>). The four host calls are built; <code>drop</code> deletes the lock file at the end, so no other process may use the directory then</td>
 </tr>
 <tr>
 <td>Corruption and crash tests</td>
