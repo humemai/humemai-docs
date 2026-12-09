@@ -1820,7 +1820,7 @@
 <td>Tail file written at <code>checkpoint</code>; <code>tailQuant</code>, <code>hardTailFactor</code>, backpressure</td>
 <td>TailFile.java, TieredIndex.java</td>
 <td>partial</td>
-<td>The tail file is written at <code>checkpoint</code>, byte for byte as Java writes it (5 cases compare the file). <code>hardTailFactor</code> and back pressure are done (<code>tests/maintain.rs</code>): <code>add</code> waits, up to 10 s, while the active tail holds <code>hardTailFactor * max(effective tail limit, smallLimit)</code> rows (capped at <code>i32::MAX / 2</code>); <code>tailQuant</code> is not</td>
+<td>The tail file is written at <code>checkpoint</code>, byte for byte as Java writes it (5 cases compare the file). <code>hardTailFactor</code> and back pressure are done (<code>tests/maintain.rs</code>): <code>add</code> waits, up to 10 s, while the active tail holds <code>hardTailFactor * max(effective tail limit, smallLimit)</code> rows (capped at <code>i32::MAX / 2</code>). The wait needs a maintenance that can make room: a standalone tier with a running worker, or a hosted tier made shared with <code>TieredIndex::shared()</code>. A standalone tier with no running worker does not wait, and its tail can pass the threshold; <code>tailQuant</code> is not</td>
 </tr>
 <tr>
 <td>Seal</td>
