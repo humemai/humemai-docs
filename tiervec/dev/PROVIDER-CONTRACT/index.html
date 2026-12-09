@@ -2084,7 +2084,7 @@
 <tr>
 <td><code>awaitCapacity(deadline)</code></td>
 <td>Calls it before <code>apply</code>, outside any lock of its own.</td>
-<td>Waits for room in the tail or returns <code>false</code>. <code>apply</code> itself never sleeps on the library's maintenance. The behavior at the hard tail limit is defined and tested: <code>apply</code> does not look at the limit, and one batch may take the tail above it.</td>
+<td>Waits for room in the tail or returns <code>false</code>. <code>apply</code> itself never sleeps on the library's maintenance. On a host whose executor runs tasks on the calling thread, the seal that makes room runs on the thread of this call: no step starts after the deadline, a step that started finishes. The behavior at the hard tail limit is defined and tested: <code>apply</code> does not look at the limit, and one batch may take the tail above it.</td>
 <td><code>exists today</code>: <code>TieredIndex.awaitCapacity</code>, with the deadline on the <code>System.nanoTime()</code> clock. Test: <code>ApplyBatchTest.behaviorAtTheHardTailLimit</code>. The single call <code>TieredIndex.add</code> keeps its own wait of up to 10 s at the hard limit</td>
 </tr>
 <tr>

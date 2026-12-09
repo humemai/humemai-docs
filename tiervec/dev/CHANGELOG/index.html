@@ -1382,6 +1382,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#added" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1404,7 +1415,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1653,6 +1664,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#added" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1675,7 +1697,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1831,6 +1853,10 @@
 </div>
 <p>All notable changes to tiervec are in this file. The layout follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>. The version rule and the steps of a release are in <a href="../RELEASING/">docs/RELEASING.md</a>. Until 1.0, a breaking change to the supported surface (<a href="../API/">docs/API.md</a>) needs a new minor version.</p>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A timed wait on a hosted tier no longer runs a build past its deadline on a host whose executor runs tasks on the calling thread (<a href="https://github.com/humemai/tiervec/issues/486">#486</a>): <code>TieredIndex.awaitIdle</code> runs no maintenance on its own thread (the work comes from the writes, the host's timer and <code>maintain()</code>), and <code>awaitCapacity</code> starts no step after its deadline (a step that started finishes). Same behavior as the Rust port (<a href="https://github.com/humemai/tiervec/pull/481">#481</a>).</li>
+</ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Benchmark harness: <code>AgentMemoryTimed</code> implements the timed rules of the <a href="../AGENT-MEMORY-BENCHMARK/#the-timed-program">agent-memory benchmark</a> (<a href="https://github.com/humemai/tiervec/issues/159">#159</a>): offered rates with latency from the scheduled start, sustained or not, process CPU time per 1,000 operations, rows built per row written, memory per live row, and restart time after a clean stop and a kill. CI runs a smoke; no timed run exists yet.</li>
@@ -1893,7 +1919,7 @@
 <li>One process owns an index directory, and the library now enforces it: <code>checkpoint</code> and <code>open</code> lock the file <code>LOCK</code> in the directory, keep the lock until <code>close</code>, and throw the new <code>DirectoryLockedException</code> when another process holds it. The <code>open</code> overloads with a rebuild source throw it too and do not rebuild (<a href="https://github.com/humemai/tiervec/issues/27">issue #27</a>).</li>
 <li><code>checkpoint</code> accepts a tier with deleted, replaced and re-added ids. It writes the hidden rows into the tombstone file, and <code>open</code> hides those rows again. Before, it threw <code>IllegalStateException</code> until a merge had rewritten every segment with a hidden row. Version 0.1.x refuses a directory with a hidden row (<code>UnsupportedException</code>) and does not overwrite it. <code>RecordSource.isLive</code> is not called for an id whose copies were all hidden at the checkpoint (<a href="https://github.com/humemai/tiervec/issues/27">issue #27</a>).</li>
 </ul>
-<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A sealed segment holds its fp32 vectors on the heap in arrays of at most 256 KiB (a power of two of whole rows) instead of one array. On a JVM that picks 8 MiB G1 regions a collection of 2,000 rows held 1.41 times its raw vectors at 768 dimensions (one 6,144,000-byte array in one region) and 1.39 times at 1,536 (12,288,000 bytes in two), because G1 gives an array of half a region or more whole regions of its own. It now holds 1.05 and 1.03 times, as it does under 1, 2, and 4 MiB regions and the serial collector, so gate 3 of <a href="https://github.com/humemai/tiervec/issues/331">#331</a> no longer depends on the region size (<a href="https://github.com/humemai/tiervec/issues/367">#367</a>). The segment file is unchanged (no format version change), and a search reads the same bytes.</li>
 <li>A closed tier is no longer kept on the heap by the task it asked the host's timer for. The task (a seal by age, a retry after a refusal) held the tier strongly, so thousands of closed small tiers stayed on the heap until the timer ran their tasks, a minute by default later; it now holds the tier weakly. Found by gate 1 of the small-memory gates (<a href="https://github.com/humemai/tiervec/issues/331">#331</a>).</li>
