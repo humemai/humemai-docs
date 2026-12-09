@@ -1507,6 +1507,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#rust-crate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rust crate
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rust crate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-time-steps-of-the-maintainer-crate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One-time steps of the maintainer, crate
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1855,6 +1883,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#rust-crate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rust crate
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rust crate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-time-steps-of-the-maintainer-crate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One-time steps of the maintainer, crate
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1946,6 +2002,7 @@
 <li>A GitHub release whose notes are that section.</li>
 <li>A documentation version <code>&lt;version&gt;</code> with the alias <code>latest</code> at <a href="https://docs.humem.ai/tiervec/">https://docs.humem.ai/tiervec/</a>. The tag push publishes it (workflow <code>deploy-docs.yml</code>). A push to <code>main</code> publishes only <code>dev</code>.</li>
 <li>The artifact <code>ai.humem:tiervec:&lt;version&gt;</code> on Maven Central: the jar, a sources jar and a javadoc jar, each signed. Publishing the GitHub release starts everything (workflow <code>release-central.yml</code>): the upload, the publication by the Central Portal, and a check of the result on <code>repo1.maven.org</code>. Nobody presses a button in the portal. The details are in the section "Maven Central" below (<a href="https://github.com/humemai/tiervec/issues/62">#62</a>).</li>
+<li>The crate <code>tiervec</code> on crates.io, from <code>rust/</code>. The same tag starts it (workflow <code>release-crate.yml</code>), and it waits for the maintainer's approval. The section "Rust crate" below has the steps (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>).</li>
 </ul>
 <h2 id="the-changelog">The changelog<a class="headerlink" href="#the-changelog" title="Permanent link">&para;</a></h2>
 <p><a href="../CHANGELOG/">CHANGELOG.md</a> follows the "Keep a Changelog" layout: a section <code>Unreleased</code> at the top, then one section per release, newest first. The groups in a section are <code>Added</code>, <code>Changed</code>, <code>Removed</code>, <code>Fixed</code> and <code>Security</code>.</p>
@@ -2092,6 +2149,23 @@
 <li>Create the GitHub environments <code>pypi</code> and <code>npm</code> (repository Settings, Environments). In each: add the maintainer as required reviewer, and limit deployment to tags that match <code>0.*</code>.</li>
 <li>PyPI: at <a href="https://pypi.org/manage/account/publishing/">https://pypi.org/manage/account/publishing/</a> add a pending publisher with project <code>tiervec</code>, owner <code>humemai</code>, repository <code>tiervec</code>, workflow file <code>release-bindings.yml</code>, environment <code>pypi</code>. The project is created by the first publish.</li>
 <li>npm: trusted publishing is set per package and only for a package that exists. Publish the placeholder version <code>0.0.0-dev.0</code> of each of these eight packages once from a laptop (<code>npm login</code>, then <code>npm publish --access public --tag dev</code> in a folder (npm 11 refuses a prerelease version without a tag; <code>dev</code> keeps <code>latest</code> free for the first real release) with a <code>package.json</code> that has the name and that version, <code>0.0.0-dev.0</code>): <code>tiervec</code>, <code>tiervec-linux-x64-gnu</code>, <code>tiervec-linux-arm64-gnu</code>, <code>tiervec-linux-x64-musl</code>, <code>tiervec-linux-arm64-musl</code>, <code>tiervec-darwin-arm64</code>, <code>tiervec-darwin-x64</code>, <code>tiervec-win32-x64-msvc</code>. Then in each package's Settings on npmjs.com, "Trusted Publisher", add GitHub Actions with organization <code>humemai</code>, repository <code>tiervec</code>, workflow <code>release-bindings.yml</code>, environment <code>npm</code>. Check the exact package names with <code>npx napi create-npm-dirs</code> in <code>rust/node</code> (it writes <code>npm/*/package.json</code>). The name <code>tiervec</code> on npm must be free; if not, the main package needs a scope (<code>@humemai/tiervec</code>) and <code>rust/node/package.json</code> changes with it.</li>
+</ol>
+<h2 id="rust-crate">Rust crate<a class="headerlink" href="#rust-crate" title="Permanent link">&para;</a></h2>
+<p>The workflow <code>release-crate.yml</code> publishes the core crate <code>rust/</code> to crates.io as <code>tiervec</code>. It starts on the same bare version tag as the bindings, checks that the version fields are the tag, runs <code>cargo publish --dry-run</code>, then stops at the approval gate: the GitHub environment <code>crates-io</code>. Nothing is published before the maintainer approves it, and there is no token in the repository: crates.io trusted publishing (OIDC) gives the job a token that lives for 30 minutes (<code>rust-lang/crates-io-auth-action</code>, which needs <code>id-token: write</code>). The same release bar applies: no tag before the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass. A pull request that changes the workflow, <code>scripts/check_release_version.py</code> or <code>rust/Cargo.toml</code> runs the check and the dry run and publishes nothing.</p>
+<p>Only the core crate is published. <code>tiervec-py</code> and <code>tiervec-node</code> reach users as the PyPI wheels and the npm packages, and <code>tiervec-c</code> (the C interface for a SQLite extension) is not published as a crate. All three have <code>publish = false</code>. The package holds <code>src/</code>, <code>README.md</code>, <code>LICENSE</code> and <code>Cargo.toml</code> (the <code>include</code> list in <code>rust/Cargo.toml</code>), about 170 KiB compressed: no tests, data or results. <code>rust/LICENSE</code> is a copy of the file at the root, because a package cannot hold <code>../LICENSE</code>.</p>
+<p>Steps, in the release pull request of <a href="#steps">Steps</a>, before the tag:</p>
+<ol>
+<li>The version of <code>rust/Cargo.toml</code> is one of the five places of <a href="#python-and-node-bindings">Python and Node bindings</a>, so setting them there covers the crate. Check the package by hand if you like: <code>cd rust &amp;&amp; cargo publish --dry-run --locked -p tiervec</code>.</li>
+<li>After the tag push, open the run of <code>Release crate</code>, check that <code>Package the crate</code> is green, and approve <code>crates-io</code>.</li>
+<li>Check the result: <code>cargo add tiervec</code> in a fresh project (<code>cargo new check &amp;&amp; cd check &amp;&amp; cargo add tiervec &amp;&amp; cargo build</code>).</li>
+</ol>
+<p>A published version cannot be changed, only yanked: a mistake is fixed by the next PATCH release. Remove the line "It is not published" from <code>rust/README.md</code> in the release pull request.</p>
+<h3 id="one-time-steps-of-the-maintainer-crate">One-time steps of the maintainer, crate<a class="headerlink" href="#one-time-steps-of-the-maintainer-crate" title="Permanent link">&para;</a></h3>
+<p>Done once, before the first tag. None of it is done by the workflow. The name <code>tiervec</code> is free on crates.io (checked 2026-12-09).</p>
+<ol>
+<li>Create the GitHub environment <code>crates-io</code> (repository Settings, Environments). Add the maintainer as required reviewer, and limit deployment to tags that match <code>0.*</code>.</li>
+<li>crates.io accepts a trusted publisher only for a crate that already exists, so a placeholder is published by hand with an API token, as for the npm packages. At <a href="https://crates.io/settings/tokens">https://crates.io/settings/tokens</a> create a token with the scope <code>publish-new</code> and a short expiry. Then in an empty folder outside the repository: <code>cargo init --lib --vcs none tiervec-placeholder</code> (no git repository, so nothing of it is committed by accident), in its <code>Cargo.toml</code> set <code>name = "tiervec"</code>, <code>version = "0.0.0-dev.0"</code>, <code>license = "Apache-2.0"</code>, <code>description = "Placeholder, see https://github.com/humemai/tiervec"</code> and <code>repository = "https://github.com/humemai/tiervec"</code>, then <code>cargo login</code> (it asks for the token and stores it in <code>~/.cargo/credentials.toml</code>, not in a repository) and <code>cargo publish</code>. Then revoke the token on crates.io and run <code>cargo logout</code>. The placeholder is a pre-release, so <code>cargo add tiervec</code> does not pick it.</li>
+<li>At <a href="https://crates.io/crates/tiervec/settings">https://crates.io/crates/tiervec/settings</a>, section "Trusted Publishing", click "Add", choose GitHub, and fill in: repository owner <code>humemai</code>, repository name <code>tiervec</code>, workflow filename <code>release-crate.yml</code>, environment <code>crates-io</code>. Save.</li>
 </ol>
 
 
