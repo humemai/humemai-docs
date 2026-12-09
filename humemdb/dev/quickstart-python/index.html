@@ -1054,15 +1054,15 @@
 </code></pre></div>
 <p>A node comes back as a dict of its properties with <code>_labels</code>.</p>
 <h2 id="search-with-a-filter">Search, with a filter<a class="headerlink" href="#search-with-a-filter" title="Permanent link">&para;</a></h2>
-<p>A vector index covers a column that holds a vector as JSON text, and <code>SEARCH</code> ranks the rows by their distance to a vector. The filter goes inside the search, so the hits are the nearest of the rows that pass it, here the notes of one owner.</p>
+<p>A vector index covers a column that holds a vector as a BLOB of 32-bit floats (<code>vec1_from_json</code> makes one from a JSON array), and <code>SEARCH</code> ranks the rows by their distance to a vector. The filter goes inside the search, so the hits are the nearest of the rows that pass it, here the notes of one owner.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="sd">    CREATE TABLE note(id INTEGER PRIMARY KEY, owner TEXT, text TEXT, embedding TEXT);</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="sd">    CREATE TABLE note(id INTEGER PRIMARY KEY, owner TEXT, text TEXT, embedding BLOB);</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="sd">    INSERT INTO note VALUES</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="sd">        (1, 'ada', 'tea', '[1.0, 0.0]'),</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="sd">        (2, 'ada', 'trains', '[0.9, 0.1]'),</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="sd">        (3, 'bob', 'tea', '[0.99, 0.01]'),</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="sd">        (4, 'bob', 'jazz', '[0.0, 1.0]');</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="sd">        (1, 'ada', 'tea', vec1_from_json('[1.0, 0.0]')),</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="sd">        (2, 'ada', 'trains', vec1_from_json('[0.9, 0.1]')),</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="sd">        (3, 'bob', 'tea', vec1_from_json('[0.99, 0.01]')),</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="sd">        (4, 'bob', 'jazz', vec1_from_json('[0.0, 1.0]'));</span>
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="sd">    """</span>
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">)</span>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
