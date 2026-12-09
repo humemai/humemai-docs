@@ -1949,6 +1949,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
+<p>Under design: <a href="https://github.com/humemai/tiervec/issues/499">#499</a> puts segments and the manifest in the host's transaction.</p>
 <p>This page is the first step of <a href="https://github.com/humemai/tiervec/issues/78">#78</a>: a reading of ArcadeDB's index interface and its vector indexes, compared with the <a href="../PROVIDER-CONTRACT/">host contract</a> and the <a href="../ID-EPOCH-AND-REPLAY/">id epoch and replay protocol</a>. It comes from reading source only. Nothing was built or run, no ArcadeDB code was changed, and nothing was sent to the ArcadeDB project.</p>
 <p>The source read is ArcadeDB <code>26.12.1-SNAPSHOT</code> at commit <code>7412dc0e05</code>. A reference such as <code>index/IndexInternal.java:59</code> is a path under <code>engine/src/main/java/com/arcadedb/</code> and a line at that commit. Paths in other modules are written in full.</p>
 <h2 id="findings-in-short">Findings in short<a class="headerlink" href="#findings-in-short" title="Permanent link">&para;</a></h2>

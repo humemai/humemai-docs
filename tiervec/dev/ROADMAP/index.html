@@ -1970,11 +1970,6 @@
 <td>Revisit from 2027-05-08, the earliest date for the submission.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/humemai/tiervec/issues/71">#71</a></td>
-<td>Rust implementation: pilot, scope and a shared file format as the contract</td>
-<td>Decided 2026-12-08: full parity with the Java build, writes included. It does not wait for a host or for the 0.2.0 gates. Table: <a href="../RUST-PARITY/">RUST-PARITY.md</a>; design: <a href="../RUST-WRITE-PATH-DESIGN/">RUST-WRITE-PATH-DESIGN.md</a>.</td>
-</tr>
-<tr>
 <td><a href="https://github.com/humemai/tiervec/issues/72">#72</a></td>
 <td>Quantization: screen SQ8 on the graph tier at 100k and 1M, JVM and native image</td>
 <td>Revisit when the 1,536-dimension route (#164) needs a figure that the gate runs do not give, such as SQ8 in the native image.</td>
@@ -1993,11 +1988,6 @@
 <td><a href="https://github.com/humemai/tiervec/issues/76">#76</a></td>
 <td>ARM: measure the JVM kernels and the native image on real arm64 hardware</td>
 <td>Revisit when dedicated arm64 hardware is available for timed runs.</td>
-</tr>
-<tr>
-<td><a href="https://github.com/humemai/tiervec/issues/78">#78</a></td>
-<td>ArcadeDB integration: plan, scope and what ArcadeDB has to provide</td>
-<td>Revisit when the 0.2.0 gates pass.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/humemai/tiervec/issues/79">#79</a></td>
@@ -2071,7 +2061,8 @@
 <p>Each is the current decision and open to change. The reasons are on the issues.</p>
 <ul>
 <li>Release: none until the gates pass, at 768 and 1,536 dimensions, on default settings (<a href="https://github.com/humemai/tiervec/issues/321">#321</a>, decided 2026-12-01).</li>
-<li>ArcadeDB: the comparison of tiervec's merges with JVector's compactor is done (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>), and integration work (<a href="https://github.com/humemai/tiervec/issues/78">#78</a>) is parked until the gates pass.</li>
+<li>ArcadeDB: the comparison of tiervec's merges with JVector's compactor is done (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>). Not wired yet. Decided 2026-12-09: the Java build is the ArcadeDB integration (<a href="https://github.com/humemai/tiervec/issues/78">#78</a>), and the Rust build is for SQLite and HumemDB (<a href="https://github.com/humemai/tiervec/issues/499">#499</a>, <a href="https://github.com/humemai/tiervec/issues/500">#500</a>, <a href="https://github.com/humemai/tiervec/issues/502">#502</a>); both are designed to store inside the host database, each vector once (a goal under design, <a href="https://github.com/humemai/tiervec/issues/499">#499</a>, not built). The SQLite adapter comes first. Nothing goes to ArcadeData/arcadedb.</li>
+<li>SQLite and HumemDB: the Rust build is designed to store inside the host database (<a href="https://github.com/humemai/tiervec/issues/499">#499</a>), drop-in for <code>vec1</code> (<a href="https://github.com/humemai/tiervec/issues/500">#500</a>), measured against it (<a href="https://github.com/humemai/tiervec/issues/502">#502</a>).</li>
 <li>Rust: the build is not limited to the read path. The goal is full parity with the Java build, so that a Rust database can use every capability, and the segment format stays the contract between the two builds (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>, decided 2026-12-08, replacing the decision of 2026-11-30). The timing run of the pilot goes ahead beside it.</li>
 <li>Screens: every screen also runs on one real-data pool (<a href="https://github.com/humemai/tiervec/issues/270">#270</a>, decided 2026-11-30).</li>
 <li>Benchmark: time-window filters and a decayed ranking come in as a counting screen after the top three experiments of the research page (<a href="https://github.com/humemai/tiervec/issues/251">#251</a>, decided 2026-11-30).</li>
@@ -2101,7 +2092,7 @@
 <li><a href="https://github.com/humemai/tiervec/issues/19">#19</a>: Later: work that waits until the host contract holds (milestone: after 0.2.0)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/67">#67</a>: Evidence page: how the tiervec measurements are published (milestone: paper)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/69">#69</a>: JOSS submission: a short software paper, not before 2027-05-08 (milestone: JOSS submission (not before 2027-05-08))</li>
-<li><a href="https://github.com/humemai/tiervec/issues/71">#71</a>: Rust implementation: pilot, scope and a shared file format as the contract (milestone: after 0.2.0)</li>
+<li><a href="https://github.com/humemai/tiervec/issues/71">#71</a>: Rust implementation: pilot, scope and a shared file format as the contract (milestone: integration and upkeep). Full parity with the Java build, writes included; it does not wait for a host or for the 0.2.0 gates (decided 2026-12-08)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/72">#72</a>: Quantization: screen SQ8 on the graph tier at 100k and 1M, JVM and native image (milestone: after 0.2.0)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/73">#73</a>: Binary quantization: recall at 1M and the re-rank policy (milestone: after 0.2.0)</li>
 <li><a href="https://github.com/humemai/tiervec/issues/74">#74</a>: Product quantization: scope and a decision (milestone: after 0.2.0)</li>
@@ -2122,7 +2113,7 @@
 <li><a href="https://github.com/humemai/tiervec/issues/315">#315</a>: Outside slot (S22, S23): add it as an opt-in setting, since it passed on real embeddings (milestone: after 0.2.0)</li>
 </ul>
 <h2 id="milestones">Milestones<a class="headerlink" href="#milestones" title="Permanent link">&para;</a></h2>
-<p><code>0.2.0 release gates</code> holds the gates and what they need. <code>after 0.2.0</code> holds the parked work on the index. <code>paper</code>, <code>JOSS submission</code>, and <code>integration and upkeep</code> keep their themes, and their open issues are parked too (<a href="https://github.com/humemai/tiervec/milestones">list</a>). No milestone has a due date that this project set for itself. The dates that come from outside are the JOSS submission, not before 2027-05-08 because JOSS asks for six months of public history (<a href="https://github.com/humemai/tiervec/issues/69">#69</a>), with the arXiv preprint of the systems paper at the same time (<a href="https://github.com/humemai/tiervec/issues/79">#79</a>), and the Central token, which expires around 2027-11 (<a href="https://github.com/humemai/tiervec/issues/97">#97</a>).</p>
+<p><code>0.2.0 release gates</code> holds the gates and what they need. <code>after 0.2.0</code> holds the parked work on the index. <code>paper</code> and <code>JOSS submission</code> keep their themes, and their open issues are parked too. <code>integration and upkeep</code> keeps its theme, and its open issues are not parked (<a href="https://github.com/humemai/tiervec/milestones">list</a>). No milestone has a due date that this project set for itself. The dates that come from outside are the JOSS submission, not before 2027-05-08 because JOSS asks for six months of public history (<a href="https://github.com/humemai/tiervec/issues/69">#69</a>), with the arXiv preprint of the systems paper at the same time (<a href="https://github.com/humemai/tiervec/issues/79">#79</a>), and the Central token, which expires around 2027-11 (<a href="https://github.com/humemai/tiervec/issues/97">#97</a>).</p>
 <h2 id="how-to-read-measurements">How to read measurements<a class="headerlink" href="#how-to-read-measurements" title="Permanent link">&para;</a></h2>
 <p>The harness is in the repository (<a href="../BENCHMARKS/">BENCHMARKS.md</a>), and the result files committed so far are listed in <a href="../EVIDENCE/">EVIDENCE.md</a>. A single run (n=1) is descriptive: it shows what happened, not what usually happens. A claim of a 1.3x difference or larger needs at least five runs, each in a fresh JVM, and a smaller difference needs more. Every study states its claim, its arms, its number of runs, and the bound it must meet before it runs. Memory figures say which unit and which counter they use, and latency figures say whether the JIT was warm.</p>
 <h2 id="non-goals">Non-goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h2>

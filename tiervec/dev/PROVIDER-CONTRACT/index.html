@@ -1999,7 +1999,7 @@
 <p>The contract is written in host terms and names no particular database. The host-side interfaces use only <code>long</code>, <code>float[]</code>, <code>Map&lt;String, String&gt;</code>, <code>java.util.concurrent.Executor</code>, and <code>java.util.function</code> types, so the library needs no dependency on any database.</p>
 <p>Non-goals:</p>
 <ul>
-<li>Transactions. The library has no rollback and no notion of uncommitted rows. They stay on the host side.</li>
+<li>Transactions. The library has no rollback and no notion of uncommitted rows. They stay on the host side. Under design: <a href="https://github.com/humemai/tiervec/issues/499">#499</a> puts segments and the manifest in the host's transaction.</li>
 <li>Record storage. The host's records are the source of truth. Everything the library keeps is derived and can be rebuilt from them.</li>
 <li>A query language, a server, or a network. The host parses its own queries and hands the library vectors and allowed-id sets.</li>
 <li>Ordering across several indexes.</li>
