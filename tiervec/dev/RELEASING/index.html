@@ -1479,6 +1479,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#python-and-node-bindings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python and Node bindings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Python and Node bindings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-time-steps-of-the-maintainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One-time steps of the maintainer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1799,6 +1827,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#python-and-node-bindings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python and Node bindings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Python and Node bindings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-time-steps-of-the-maintainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One-time steps of the maintainer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2019,6 +2075,24 @@
 <p><code>&lt;FPR&gt;</code> is the 40 hex digits of the signing key: the line <code>signing key fingerprint:</code> in the log of the publish run, or <code>gpg --list-keys --with-colons</code> for the key on a laptop. It cannot compare the jars with a build, because it has none. Use it after a manual Publish, after a publish run that timed out while waiting, and to check an old version again.</p>
 <h3 id="reminder-the-central-token-expires">Reminder: the Central token expires<a class="headerlink" href="#reminder-the-central-token-expires" title="Permanent link">&para;</a></h3>
 <p>The Central user token was created on 2026-11-12 with an expiry of one year, so it expires around 2027-11. Rotate it before then: generate a new token in the portal, set <code>CENTRAL_USERNAME</code> and <code>CENTRAL_PASSWORD</code> again, and keep the date of the new expiry here. An expired token shows as an authentication error (HTTP 401) in the upload step of the publish run, and the dry run cannot catch it because it uses no token. If the signing key has an expiry (the example above has three years), that date is a second rotation point: extend it with <code>gpg --edit-key &lt;FPR&gt; expire</code>, export it again as above and upload the public key again.</p>
+<h2 id="python-and-node-bindings">Python and Node bindings<a class="headerlink" href="#python-and-node-bindings" title="Permanent link">&para;</a></h2>
+<p>The workflow <code>release-bindings.yml</code> publishes the Python wheels and the sdist to PyPI as <code>tiervec</code> and the Node addons to npm as <code>tiervec</code> (one package per platform, <code>tiervec-linux-x64-gnu</code> and so on, and the main package that depends on them). It starts when a bare version tag <code>0.MINOR.PATCH</code> is pushed. It builds everything, then stops at two approval gates: the GitHub environments <code>pypi</code> and <code>npm</code>. Nothing is published before the maintainer approves each one, and there is no token in the repository: both registries use trusted publishing (OIDC). The same release bar applies as for the rest of this page: no tag before the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass.</p>
+<p>What is built: wheels for Linux x86-64 and aarch64 (manylinux and musllinux), macOS arm64 and x86-64, and Windows x64 (abi3, one wheel for every Python from 3.11), the sdist, and the Node addons of the same seven platforms. A pull request that changes the workflow, <code>scripts/check_release_version.py</code>, <code>rust/py/pyproject.toml</code> or <code>rust/node/package.json</code> runs the same builds and publishes nothing.</p>
+<p>Steps, in the release pull request of <a href="#steps">Steps</a>, before the tag:</p>
+<ol>
+<li>Set the version, with no suffix, in the five places: <code>rust/Cargo.toml</code>, <code>rust/py/Cargo.toml</code>, <code>rust/node/Cargo.toml</code>, <code>rust/py/pyproject.toml</code> and <code>rust/node/package.json</code>. Run <code>cargo update --workspace</code> in <code>rust/</code> so <code>Cargo.lock</code> follows (the builds use <code>--locked</code>).</li>
+<li>Check them: <code>uv run --no-project python -I scripts/check_release_version.py &lt;version&gt;</code>. The workflow runs the same check first and fails when any of the five differs from the tag.</li>
+<li>After the tag push, open the run of <code>Release bindings</code>, check that every build is green, and approve <code>pypi</code> and <code>npm</code>.</li>
+<li>Check the result: <code>uv add tiervec</code> in a fresh project, and <code>npm install tiervec</code> and <code>node -e "require('tiervec')"</code> in a fresh directory.</li>
+</ol>
+<p>The first version on PyPI and npm is the first version of this workflow. A published version cannot be changed or removed: a mistake is fixed by the next PATCH release.</p>
+<h3 id="one-time-steps-of-the-maintainer">One-time steps of the maintainer<a class="headerlink" href="#one-time-steps-of-the-maintainer" title="Permanent link">&para;</a></h3>
+<p>Done once, before the first tag. None of it is done by the workflow.</p>
+<ol>
+<li>Create the GitHub environments <code>pypi</code> and <code>npm</code> (repository Settings, Environments). In each: add the maintainer as required reviewer, and limit deployment to tags that match <code>0.*</code>.</li>
+<li>PyPI: at <a href="https://pypi.org/manage/account/publishing/">https://pypi.org/manage/account/publishing/</a> add a pending publisher with project <code>tiervec</code>, owner <code>humemai</code>, repository <code>tiervec</code>, workflow file <code>release-bindings.yml</code>, environment <code>pypi</code>. The project is created by the first publish.</li>
+<li>npm: trusted publishing is set per package and only for a package that exists. Publish the placeholder version <code>0.0.0-dev.0</code> of each of these eight packages once from a laptop (<code>npm login</code>, then <code>npm publish --access public --tag dev</code> in a folder (npm 11 refuses a prerelease version without a tag; <code>dev</code> keeps <code>latest</code> free for the first real release) with a <code>package.json</code> that has the name and that version, <code>0.0.0-dev.0</code>): <code>tiervec</code>, <code>tiervec-linux-x64-gnu</code>, <code>tiervec-linux-arm64-gnu</code>, <code>tiervec-linux-x64-musl</code>, <code>tiervec-linux-arm64-musl</code>, <code>tiervec-darwin-arm64</code>, <code>tiervec-darwin-x64</code>, <code>tiervec-win32-x64-msvc</code>. Then in each package's Settings on npmjs.com, "Trusted Publisher", add GitHub Actions with organization <code>humemai</code>, repository <code>tiervec</code>, workflow <code>release-bindings.yml</code>, environment <code>npm</code>. Check the exact package names with <code>npx napi create-npm-dirs</code> in <code>rust/node</code> (it writes <code>npm/*/package.json</code>). The name <code>tiervec</code> on npm must be free; if not, the main package needs a scope (<code>@humemai/tiervec</code>) and <code>rust/node/package.json</code> changes with it.</li>
+</ol>
 
 
 
