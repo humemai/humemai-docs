@@ -659,6 +659,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#indexes-for-traversals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indexes for traversals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-name-that-the-mapping-does-not-have" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -978,6 +989,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#indexes-for-traversals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indexes for traversals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-name-that-the-mapping-does-not-have" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1256,17 +1278,80 @@
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="sd">    INSERT INTO knows VALUES (1, 2, 2020);</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="sd">    """</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="p">)</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">rows</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span><span class="sd">"""</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="sd">    MATCH (c:city)&lt;-[:city]-(a:person)-[k:knows]-&gt;(b:person)</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="sd">    RETURN a.name AS a, c.name AS city, k.since AS since, b.name AS b</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="sd">    """</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="p">)</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># pin the mapping and make the traversal indexes, once (see "Indexes for traversals")</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span><span class="n">conn</span><span class="o">.</span><span class="n">property_graph</span><span class="p">())</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">rows</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="sd">    MATCH (c:city)&lt;-[:city]-(a:person)-[k:knows]-&gt;(b:person)</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="sd">    RETURN a.name AS a, c.name AS city, k.since AS since, b.name AS b</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="sd">    """</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="p">)</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">data</span><span class="p">())</span>
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[{'a': 'Ada', 'city': 'Amsterdam', 'since': 2020, 'b': 'Grace'}]
 </code></pre></div>
+<h2 id="indexes-for-traversals">Indexes for traversals<a class="headerlink" href="#indexes-for-traversals" title="Permanent link">&para;</a></h2>
+<p>SQLite indexes neither a foreign-key column nor the second column of a composite key. In the tables above, <code>person WHERE city_id = ?</code> and <code>knows WHERE dst = ?</code> scan their table, while <code>knows WHERE src = ?</code> uses the index of the primary key. A traversal that is fast one way and a scan the other is what a graph engine does not do, so HumemDB makes the missing indexes itself, from the mapping alone, and never while a statement reads.</p>
+<table>
+<thead>
+<tr>
+<th>Plan of</th>
+<th>Before</th>
+<th>After <code>CREATE PROPERTY GRAPH</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a city's people: <code>person WHERE city_id = ?</code></td>
+<td><code>SCAN person</code></td>
+<td><code>SEARCH person USING INDEX humemdb_traversal_person_city_id (city_id=?)</code></td>
+</tr>
+<tr>
+<td>outgoing <code>knows</code>: <code>knows WHERE src = ?</code></td>
+<td><code>SEARCH knows USING INDEX sqlite_autoindex_knows_1 (src=?)</code></td>
+<td>the same, the index is used and not repeated</td>
+</tr>
+<tr>
+<td>incoming <code>knows</code>: <code>knows WHERE dst = ?</code></td>
+<td><code>SCAN knows</code></td>
+<td><code>SEARCH knows USING INDEX humemdb_traversal_knows_dst (dst=?)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The getting-started path for a graph is two steps: create the tables, then run <code>CREATE PROPERTY GRAPH</code> once. The easiest statement is the one <code>conn.property_graph()</code> returns (it pins the mapping that inference made), as in the example above.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which columns</td>
+<td>every column that joins a node to a relationship, in both directions: the foreign-key columns of a table, and the two endpoint columns of an edge table. A column that an index of the table already leads with (the primary key, a unique constraint, an index of yours) is used and not indexed again.</td>
+</tr>
+<tr>
+<td>When</td>
+<td><code>CREATE PROPERTY GRAPH</code> makes them, in the transaction of the statement: in <code>executescript</code> and in a block they share the transaction of the caller, and when it rolls back neither the graph nor the indexes remain.</td>
+</tr>
+<tr>
+<td>Where they are recorded</td>
+<td>in <code>humemdb_objects</code>, with the kind <code>TRAVERSAL</code>, as HumemDB's own, under the names <code>humemdb_traversal_&lt;table&gt;_&lt;columns&gt;</code>. <code>DROP PROPERTY GRAPH</code> and <code>CREATE OR REPLACE</code> drop them, and an index of yours is never touched. <code>SHOW INDEXES</code> is not built yet; it will list the record.</td>
+</tr>
+<tr>
+<td>Inference alone</td>
+<td>makes none. The first Cypher statement over an inferred mapping that lacks some gets one notice (once for that mapping) that names the columns and the fix: run the statement <code>conn.property_graph()</code> returns. When a node key that a relationship references has no unique index, the same notice holds the <code>CREATE CONSTRAINT</code> that makes it unique.</td>
+</tr>
+<tr>
+<td>Plain SQL tables</td>
+<td>get no index. Property indexes (<code>WHERE p.name = $x</code>) depend on the workload and cost writes, so they stay yours: <code>CREATE INDEX</code> in Cypher or SQL.</td>
+</tr>
+</tbody>
+</table>
+<p>The cost is a write: the indexes are kept on every insert of an edge.</p>
+<p>When Cypher refuses a <code>CREATE</code> of a relationship that the mapping lacks, the message gives the SQL that creates its table with the index of its second end, so following it leaves nothing to index.</p>
 <h2 id="a-name-that-the-mapping-does-not-have">A name that the mapping does not have<a class="headerlink" href="#a-name-that-the-mapping-does-not-have" title="Permanent link">&para;</a></h2>
 <p>As in Neo4j, a label, relationship type, or property that does not exist matches nothing. It is not an error. The result lists such names in <code>notices</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">missing</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (p:Person) RETURN p.name AS name"</span><span class="p">)</span>
@@ -1474,6 +1559,7 @@ DROP PROPERTY GRAPH [IF EXISTS] name
 </tbody>
 </table>
 <p><code>NODE TABLES</code> and <code>RELATIONSHIP TABLES</code> are accepted for <code>VERTEX TABLES</code> and <code>EDGE TABLES</code>, as the standard has them. A <code>PROPERTIES</code> clause may come before or after its <code>LABEL</code>: the standard and Oracle write <code>LABEL x PROPERTIES (...)</code>, and DuckPGQ writes <code>PROPERTIES (...) LABEL x</code>.</p>
+<p><code>CREATE PROPERTY GRAPH</code> also makes the <a href="#indexes-for-traversals">traversal indexes</a> of the mapping it stores.</p>
 <p>The statement is checked when it runs. A table or column that does not exist, a vertex table without a key, an edge that ends at a table that is no vertex table, and a number of <code>KEY</code> columns that differs from the <code>REFERENCES</code> columns are each refused with the fix, and nothing is stored. The statement runs as one transaction with the statements around it in <code>executescript</code> and in a block.</p>
 <h3 id="what-each-case-needs">What each case needs<a class="headerlink" href="#what-each-case-needs" title="Permanent link">&para;</a></h3>
 <p><code>person.town_id</code> declares no foreign key, so inference finds no relationship to <code>town</code>, and <code>knows</code> has a key of its own and no foreign key, so inference maps it as a node. This statement maps both as relationships:</p>
