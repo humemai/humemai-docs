@@ -1699,6 +1699,7 @@ CREATE PROPERTY GRAPH g VERTEX TABLES (
 <ul>
 <li>The stored graph is applied on top of the inferred mapping each time a statement compiles. A table or column that the graph names and that is later dropped makes a Cypher statement fail with the <code>DROP PROPERTY GRAPH</code> to run.</li>
 <li>The statement is kept in the table <code>humemdb_objects</code>, which HumemDB creates in your database, in a row of its own. A copy of the file carries the graph.</li>
+<li>Names that start with <code>humemdb_</code> are HumemDB's, as names that start with <code>sqlite_</code> are SQLite's. HumemDB makes tables by such names in your file (<code>humemdb_objects</code>, the key tables of its indexes) and in the temp schema of a connection (<code>temp.humemdb_held</code>, kept between Cypher writes), and the temp one hides a table of yours with the same name in a statement that does not name its schema. Give your own tables other names.</li>
 </ul>
 <p>The Rust API takes the same statements through <code>Database::execute</code>, and reads the mapping back with <code>Database::property_graph</code>. <code>Options::with_mapping</code> takes a <code>Mapping</code> value built in code, which the test suites use; the types are in the <code>humemdb-cypher</code> crate.</p>
 
