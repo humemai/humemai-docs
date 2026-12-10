@@ -1900,6 +1900,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s32-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S32 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2848,6 +2859,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s32-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S32 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3307,7 +3329,7 @@
 <td><code>IvfIndex</code> (k-means lists, <code>overlap</code> 1 and 2, retrain on drift) against one sealed graph, each at fp32 and with SQ8 codes, on the <a href="#the-long-churn">long churn</a>, counted; after the inverted-file indexes that take appends (LanceDB, Milvus <code>IVF_RABITQ</code>); <a href="https://github.com/humemai/tiervec/issues/404">#404</a></td>
 <td><code>IvfIndex</code> reaches the recall of the graph at the same distance computations, loses no more rows by their own vector, drifts no more between retrains, and costs less per written row or per row held</td>
 <td>The four bars of <a href="#the-ivf-screen">the IVF screen</a>, in each of 12 cells</td>
-<td>not run</td>
+<td>parked (missed a correctness bar): no arm held bars 1 and 2 in every cell; bar 1 held in 0 of 12 cells for each of the four arms (fp32 and SQ8, overlap 1 and 2), bar 2 in 12 of 12, and bars 3 and 4 in 0 of 12; the recall of <code>IvfIndex</code> was below that of the graph at the same distances in every cell, and its bytes per row were 1.45 to 3.29 times those of the graph (<a href="#s32-results">results</a>); not merged; revisit when the graph misses the memory or latency gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> at 10 million rows, or when <code>IvfIndex</code> changes how it assigns rows</td>
 </tr>
 </tbody>
 </table>
@@ -11217,6 +11239,98 @@
 </tbody>
 </table>
 <p>What was observed: the repair replaced 0.9999 and 1.0000 of the deleted entries and kept the live ones, and the mean degree stayed near that of a build, yet the self searches lost more rows than with either control: 272.6 and 191.8 over checkpoints 6 to 10, against 136.6 and 83.0 for <code>INSERT</code> and 71.4 and 50.6 for <code>REBUILD</code>. At equal in-degree, older rows are lost 2.17 to 7.24 and 2.91 to 4.28 times as often as under <code>REBUILD</code> from 9 in-links up. The share of layer-0 edges whose reverse edge exists, a new counter, is 0.679 and 0.701 at checkpoint 10, against 0.559 and 0.658 for <code>INSERT</code> and 0.927 and 0.891 for <code>REBUILD</code>. The controls repeat S29 and S30 (mean degree within 0.0032 and 0.0035, merge work within 0.08% and 0.14%). By the first kill condition of #318, neither the degree nor choosing whole lists again explains the extra losses of <code>INSERT</code> merges, and the repair screens of the tombstones stop here.</p>
+<h3 id="s32-results">S32 results<a class="headerlink" href="#s32-results" title="Permanent link">&para;</a></h3>
+<p>S32 is parked. <a href="#the-ivf-screen">The rule</a> was posted on <a href="https://github.com/humemai/tiervec/issues/404">#404</a> before the runs: <a href="https://github.com/humemai/tiervec/actions/runs/48382826954">48382826954</a> on commit <code>22a00ca148ecab8808a44d115e82bef274ce9867</code> of main, 36 jobs (data, seed, and a part of the variants), 12 cells and 4 arms, one replay of each variant. The first run, <a href="https://github.com/humemai/tiervec/actions/runs/48272612531">48272612531</a>, gave no result: the jobs hit the 6 hour limit, and only the three jobs of the real pool uploaded files, of <code>a10k</code> alone, which are kept in <a href="https://github.com/humemai/tiervec/tree/main/results/screen/48272612531">results/screen/48272612531</a> and not used. This run is after the amendment on #404: the IVF arm includes the skew-trigger fix of <a href="https://github.com/humemai/tiervec/pull/515">#515</a>, and each job is split into six parts of the variants (<a href="https://github.com/humemai/tiervec/pull/517">#517</a>). Nothing is timed, and no default or public API changes. The result files are in <a href="https://github.com/humemai/tiervec/tree/main/results/screen/48382826954">results/screen/48382826954</a>, <code>results/404/report.py</code> writes <a href="https://github.com/humemai/tiervec/blob/main/results/404/analysis.txt">analysis.txt</a>, and the figures below are printed from it.</p>
+<p>The verdict of the report is "parked: no arm holds bars 1 and 2 on every cell". No code passes, and neither second batch is admitted. Per arm, over the 6 cells of each data (recall difference at the budget of 1 time the segment distances per search of the graph at <code>ef</code> 100, <code>ivf</code> minus <code>hnsw</code>; lost rows are <code>lostShareMax</code> of <code>ivf</code> minus that of <code>hnsw</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Cells where bars 1 / 2 / 3 / 4 held</th>
+<th>Data</th>
+<th>Recall difference at budget 1</th>
+<th>Lost rows, IVF minus graph</th>
+<th>Write distances, IVF / graph</th>
+<th>Bytes per row, IVF / graph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fp32, overlap 1</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>generated</td>
+<td>-0.560 to -0.351</td>
+<td>-0.057 to -0.004</td>
+<td>0.60 to 2.10</td>
+<td>1.55 to 2.02</td>
+</tr>
+<tr>
+<td>fp32, overlap 1</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>real</td>
+<td>-0.177 to -0.073</td>
+<td>+0.000 to +0.000</td>
+<td>0.04 to 0.08</td>
+<td>1.45 to 1.61</td>
+</tr>
+<tr>
+<td>fp32, overlap 2</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>generated</td>
+<td>-0.612 to -0.439</td>
+<td>-0.057 to -0.004</td>
+<td>0.16 to 0.62</td>
+<td>2.61 to 3.25</td>
+</tr>
+<tr>
+<td>fp32, overlap 2</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>real</td>
+<td>-0.191 to -0.076</td>
+<td>+0.000 to +0.000</td>
+<td>0.01 to 0.16</td>
+<td>2.76 to 2.88</td>
+</tr>
+<tr>
+<td>sq8, overlap 1</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>generated</td>
+<td>-0.548 to -0.333</td>
+<td>-0.056 to -0.004</td>
+<td>0.60 to 1.83</td>
+<td>1.60 to 1.89</td>
+</tr>
+<tr>
+<td>sq8, overlap 1</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>real</td>
+<td>-0.172 to -0.071</td>
+<td>+0.000 to +0.000</td>
+<td>0.04 to 0.08</td>
+<td>1.47 to 1.64</td>
+</tr>
+<tr>
+<td>sq8, overlap 2</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>generated</td>
+<td>-0.596 to -0.412</td>
+<td>-0.056 to -0.004</td>
+<td>0.12 to 0.66</td>
+<td>2.65 to 3.29</td>
+</tr>
+<tr>
+<td>sq8, overlap 2</td>
+<td>0 / 12 / 0 / 0 of 12</td>
+<td>real</td>
+<td>-0.188 to -0.074</td>
+<td>+0.000 to +0.000</td>
+<td>0.01 to 0.16</td>
+<td>2.83 to 2.93</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed: bar 1 failed in every cell. The budget of 0.5 was a miss (below the cheapest point of the <code>ivf</code> sweep) in 18 of the 24 rows of cell and arm on the generated data and in none on the real pool. Bar 2 held in every cell because <code>IvfIndex</code> lost no more rows by their own vector than the graph: it lost fewer on the generated data and the same on the real pool. Bars 3 and 4 held in no cell; for bar 4 the bytes per row of <code>IvfIndex</code> were above 1.25 times those of the graph in every cell, and none was at most 0.8 times. What is inferred: at these sizes and this churn the lists of <code>IvfIndex</code> as shipped do not reach the recall of the graph at the same distances.</p>
+<p>What is not claimed: nothing about time, so nothing about latency or throughput; nothing above 30,000 rows, so nothing about the 1M and 10M rows of the release gates; nothing about a tuned <code>IvfIndex</code> (its retrain triggers, <code>nlist</code>, and <code>rerankFactor</code> are as shipped, and only <code>overlap</code> and <code>nprobe</code> were set). A parked result says that <code>IvfIndex</code> as it is does not match the graph at these sizes and this churn, not that no partition index could. The issue stays open. It is revisited when the graph misses the memory or latency gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> at 10 million rows, or when <code>IvfIndex</code> changes how it assigns rows.</p>
 
 
 
