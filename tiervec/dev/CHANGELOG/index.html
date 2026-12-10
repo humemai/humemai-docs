@@ -1883,6 +1883,7 @@
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>TieredIndex.awaitIdle</code> returns <code>false</code> for a standalone tier whose worker thread ended by itself (<code>health()</code> is <code>FAILED</code>), as the Rust port does (<a href="https://github.com/humemai/tiervec/issues/490">#490</a>); a tier with a host and a tier closed on purpose stay idle when nothing is due. <code>HostEnv.executor()</code> now states the contract: an accepted task must run, a refusal must throw, and a host closes the index before it shuts its executor down.</li>
 <li>A timed wait on a hosted tier no longer runs a build past its deadline on a host whose executor runs tasks on the calling thread (<a href="https://github.com/humemai/tiervec/issues/486">#486</a>): <code>TieredIndex.awaitIdle</code> runs no maintenance on its own thread (the work comes from the writes, the host's timer and <code>maintain()</code>), and <code>awaitCapacity</code> starts no step after its deadline (a step that started finishes). Same behavior as the Rust port (<a href="https://github.com/humemai/tiervec/pull/481">#481</a>).</li>
 </ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
