@@ -3331,6 +3331,13 @@
 <td>The four bars of <a href="#the-ivf-screen">the IVF screen</a>, in each of 12 cells</td>
 <td>parked (missed a correctness bar): no arm held bars 1 and 2 in every cell; bar 1 held in 0 of 12 cells for each of the four arms (fp32 and SQ8, overlap 1 and 2), bar 2 in 12 of 12, and bars 3 and 4 in 0 of 12; the recall of <code>IvfIndex</code> was below that of the graph at the same distances in every cell, and its bytes per row were 1.45 to 3.29 times those of the graph (<a href="#s32-results">results</a>); not merged; revisit when the graph misses the memory or latency gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> at 10 million rows, or when <code>IvfIndex</code> changes how it assigns rows</td>
 </tr>
+<tr>
+<td>S33</td>
+<td>SQ8 codes without fp32 vectors and without an fp32 rerank, for a host that stores the vectors itself; arm <code>sq8-only</code> of the <a href="#the-1-bit-code-screen">1-bit code screen</a>; <a href="https://github.com/humemai/tiervec/issues/518">#518</a></td>
+<td>The arm reaches recall@10 of 0.95 and of 0.99 at some <code>ef</code> of the grid, and computes at most 1.5 times the code distances of <code>sq8</code> at the same recall</td>
+<td>Two bars of the <a href="#the-1-bit-code-screen">1-bit code screen</a>, on both data sets with each of the seeds 1, 2, and 3</td>
+<td>not run yet; the arm is in <code>OneBitScreen.java</code>, rules written before any run</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3676,6 +3683,12 @@
 <td>the <code>ef</code> results</td>
 <td>reported</td>
 </tr>
+<tr>
+<td><code>sq8-only</code></td>
+<td>the codes and the walk of <code>sq8</code></td>
+<td>none: the hits are ranked and scored by the code distance; fp32 rows read: zero (S33, <a href="https://github.com/humemai/tiervec/issues/518">#518</a>)</td>
+<td>S33</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -3685,6 +3698,7 @@
 <li>Bytes per row: those of one segment whose vectors are mapped (ids, graph, id order, codes), plus the shared parameters of the codes, a dense rotation matrix included, divided by the 100,000 rows. The id maps and the tail of the tier are not counted. Neither resident memory nor time is measured.</li>
 <li>Matched recall: for the targets 0.95 and 0.99, the first <code>ef</code> of the grid at which a variant reaches the target, with its costs interpolated linearly in recall between that <code>ef</code> and the one before it.</li>
 </ul>
+<p><strong>Bars of <code>sq8-only</code> (S33)</strong>, written on 2026-12-12 before any run of the arm, judged in each run: (1) reach, recall@10 of 0.95 and of 0.99 on all queries at some <code>ef</code> of the grid; (2) walk, at matched recall of 0.95 and of 0.99 at most 1.5 times the code distances of <code>sq8</code>. The curve file also gives, per <code>ef</code>, the largest difference between a returned score and its exact fp32 score (<code>scoreError</code>, measured, not a bar). A pass leads to a design issue for a per-index storage choice set at creation; it changes no default and no public API. A miss parks the idea, with the measured recall gap as the revisit condition.</p>
 <p><strong>Bars</strong>, judged for <code>rabitq</code> (S20) and for <code>rabitq-bound</code> (S21), in each run:</p>
 <ol>
 <li>Reach: the arm reaches recall@10 of 0.99 on all queries at an <code>ef</code> of the grid.</li>
