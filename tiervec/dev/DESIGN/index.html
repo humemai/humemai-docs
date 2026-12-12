@@ -2335,7 +2335,7 @@
 </tr>
 </tbody>
 </table>
-<p>Below <code>2 * graph.M</code> dimensions the array of the layer 0 edges sets the bound instead.</p>
+<p>Below <code>2 * graph.M</code> dimensions (<code>2 * graph.M + 1</code> with <code>graph.outsideDraws</code> above 0, which adds one layer 0 link per row) the array of the layer 0 edges sets the bound instead.</p>
 <p>The limit that the tier builds to needs no setting:</p>
 <ol>
 <li>The memory budget is the one of <a href="#memory-budget-and-layout">the layout</a>: the smaller of <code>HostEnv.memoryBudgetBytes()</code> and what the maximum heap of the JVM leaves after the other tiers.</li>
