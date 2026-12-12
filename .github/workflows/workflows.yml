@@ -1,0 +1,36 @@
+# Checks the repository's GitHub configuration on every pull request that changes it (workflows and dependabot.yml): every action is pinned to a full
+# commit SHA, actionlint reads every workflow, and dependabot.yml parses. The project folders are written by bots and never touch .github/, so their pushes
+# do not start this.
+name: Workflows
+
+on:
+  pull_request:
+    paths:
+      - '.github/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/**'
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: pinned actions, actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Ensure SHA pinned actions
+        uses: zgosalvez/github-actions-ensure-sha-pinned-actions@3db98c0363e2fa5df3e1c4c471777a7c10b24cc9 # v5.0.5
+      - name: Install uv
+        run: |
+          installer="$(mktemp)"
+          curl -LsSf --retry 5 --retry-all-errors --retry-delay 5 -o "$installer" https://astral.sh/uv/0.13.4/install.sh
+          sh "$installer"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: actionlint
+        run: uvx --from actionlint-py==1.7.12.25 actionlint
+      - name: dependabot.yml parses
+        run: uv run --no-project --with pyyaml==6.0.4 python -c "import yaml; yaml.safe_load(open('.github/dependabot.yml'))"
