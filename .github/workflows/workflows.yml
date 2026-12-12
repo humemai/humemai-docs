@@ -33,4 +33,4 @@ jobs:
       - name: actionlint
         run: uvx --from actionlint-py==1.7.12.25 actionlint
       - name: dependabot.yml parses
-        run: uv run --no-project --with pyyaml==6.0.3 python -c "import yaml; yaml.safe_load(open('.github/dependabot.yml'))"
+        run: uv run --no-project --with pyyaml==6.0.4 python -c "import yaml; yaml.safe_load(open('.github/dependabot.yml'))"
