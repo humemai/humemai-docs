@@ -918,6 +918,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#vector-search-in-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector search in SQL
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1280,6 +1291,17 @@
     <span class="md-ellipsis">
       
         Vector distance in SQL
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-search-in-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector search in SQL
       
     </span>
   </a>
@@ -2315,6 +2337,113 @@
 <a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>error
 <a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>error
 </code></pre></div>
+<h2 id="vector-search-in-sql">Vector search in SQL<a class="headerlink" href="#vector-search-in-sql" title="Permanent link">&para;</a></h2>
+<p><code>vector_distance(a, b, metric)</code> is the function to rank by, and <code>CREATE VECTOR INDEX</code> is the statement that makes the index it uses, so a SQL user and an agent that writes SQL never need Cypher for a nearest-rows search. Neither name belongs to one backend: the SQL stays the same when the engine under the index changes.</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CREATE VECTOR INDEX [IF NOT EXISTS] name ON table(column) [WITH (metric = 'cosine', dimensions = N)]</code></td>
+<td>makes the index that <code>CREATE VECTOR INDEX ... FOR (n:Label) ON n.column</code> makes in Cypher, the same <code>vec1</code> table with the same triggers, so <code>db.index.vector.queryNodes(name, ...)</code> searches it too. <code>metric</code> is <code>'cosine'</code> (the default) or <code>'l2'</code>. The dimensions are read from the first vector in the column; an empty column needs <code>dimensions</code>. Without <code>IF NOT EXISTS</code>, a name that is taken is an error. <code>db.cypher("DROP INDEX name")</code> removes it (SQL's <code>DROP INDEX</code> does not know it yet)</td>
+</tr>
+<tr>
+<td><code>vector_distance(a, b, metric)</code></td>
+<td>the exact distance between two vectors: <code>1 - cos</code> for <code>'cosine'</code> (the number of <code>vec1_cos_distance</code>), and the Euclidean distance for <code>'l2'</code> (the square root of <code>vec1_l2_distance</code>). A smaller number is nearer. Each vector is a float32 blob (<code>dimensions * 4</code> bytes) or a JSON array as text such as <code>'[0.1, 0.9]'</code>; null gives null</td>
+</tr>
+<tr>
+<td><code>SELECT ... FROM t ORDER BY vector_distance(column, ?, 'metric') [ASC] LIMIT k</code></td>
+<td>the <code>k</code> nearest rows. Over a column with a vector index of that metric, the statement is answered from the index: the <code>k</code> nearest rows are asked of the index and ranked with the same function. Otherwise it is an exact scan of the table, with the same rows and the same distances</td>
+</tr>
+</tbody>
+</table>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a><span class="n">db</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="n">db</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="sd">    CREATE TABLE memory(id INTEGER PRIMARY KEY, owner TEXT, body TEXT, embedding BLOB);</span>
+<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a><span class="sd">    INSERT INTO memory VALUES</span>
+<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a><span class="sd">        (1, 'ada', 'apple pie', vec1_from_json('[1, 0, 0]')),</span>
+<a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a><span class="sd">        (2, 'bob', 'pear tart', vec1_from_json('[0, 1, 0]')),</span>
+<a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a><span class="sd">        (3, 'ada', 'plum jam', vec1_from_json('[0.7, 0.7, 0]'));</span>
+<a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a><span class="sd">    CREATE VECTOR INDEX memory_embedding ON memory(embedding) WITH (metric = 'cosine');</span>
+<a id="__codelineno-40-12" name="__codelineno-40-12" href="#__codelineno-40-12"></a><span class="sd">    """</span>
+<a id="__codelineno-40-13" name="__codelineno-40-13" href="#__codelineno-40-13"></a><span class="p">)</span>
+<a id="__codelineno-40-14" name="__codelineno-40-14" href="#__codelineno-40-14"></a><span class="n">query</span> <span class="o">=</span> <span class="s2">"[0.1, 0.9, 0.0]"</span>
+<a id="__codelineno-40-15" name="__codelineno-40-15" href="#__codelineno-40-15"></a><span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<a id="__codelineno-40-16" name="__codelineno-40-16" href="#__codelineno-40-16"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-40-17" name="__codelineno-40-17" href="#__codelineno-40-17"></a><span class="sd">    SELECT id, round(vector_distance(embedding, ?1, 'cosine'), 4) AS distance</span>
+<a id="__codelineno-40-18" name="__codelineno-40-18" href="#__codelineno-40-18"></a><span class="sd">    FROM memory</span>
+<a id="__codelineno-40-19" name="__codelineno-40-19" href="#__codelineno-40-19"></a><span class="sd">    ORDER BY vector_distance(embedding, ?1, 'cosine')</span>
+<a id="__codelineno-40-20" name="__codelineno-40-20" href="#__codelineno-40-20"></a><span class="sd">    LIMIT 2</span>
+<a id="__codelineno-40-21" name="__codelineno-40-21" href="#__codelineno-40-21"></a><span class="sd">    """</span><span class="p">,</span>
+<a id="__codelineno-40-22" name="__codelineno-40-22" href="#__codelineno-40-22"></a>    <span class="p">(</span><span class="n">query</span><span class="p">,),</span>
+<a id="__codelineno-40-23" name="__codelineno-40-23" href="#__codelineno-40-23"></a><span class="p">):</span>
+<a id="__codelineno-40-24" name="__codelineno-40-24" href="#__codelineno-40-24"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+<a id="__codelineno-40-25" name="__codelineno-40-25" href="#__codelineno-40-25"></a><span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-40-26" name="__codelineno-40-26" href="#__codelineno-40-26"></a>    <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<a id="__codelineno-40-27" name="__codelineno-40-27" href="#__codelineno-40-27"></a>        <span class="s2">"SELECT id FROM memory WHERE owner = 'ada' ORDER BY vector_distance(embedding, ?1, 'cosine') LIMIT 1"</span><span class="p">,</span>
+<a id="__codelineno-40-28" name="__codelineno-40-28" href="#__codelineno-40-28"></a>        <span class="p">(</span><span class="n">query</span><span class="p">,),</span>
+<a id="__codelineno-40-29" name="__codelineno-40-29" href="#__codelineno-40-29"></a>    <span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-40-30" name="__codelineno-40-30" href="#__codelineno-40-30"></a><span class="p">)</span>
+<a id="__codelineno-40-31" name="__codelineno-40-31" href="#__codelineno-40-31"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-40-32" name="__codelineno-40-32" href="#__codelineno-40-32"></a>    <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT vector_distance(embedding, '[1, 0]', 'cosine') FROM memory"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-40-33" name="__codelineno-40-33" href="#__codelineno-40-33"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">Error</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<a id="__codelineno-40-34" name="__codelineno-40-34" href="#__codelineno-40-34"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>(2, 0.0061)
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>(3, 0.2191)
+<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>[(3,)]
+<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>SQLite: vector_distance: the vectors differ in length (3 and 2 floats): the query vector must have the dimensions of the column
+</code></pre></div>
+<p>What the index changes and what it does not:</p>
+<ul>
+<li>The result is the same with and without the index (the test that guards it compares ids and distances on 200 rows, for integer and text keys, and both metrics). The index changes the time, not the answer. The statement is recognised by its shape and nothing more: one <code>SELECT</code> over one table (an alias is fine), <code>ORDER BY vector_distance(...)</code> as the only sort key with <code>ASC</code> or no direction, and a <code>LIMIT</code> that is a number or a parameter. A query vector may be a parameter, a JSON text, or a call such as <code>vec1_from_json(?)</code>, but not a column. Any other statement runs as SQLite runs it, which is the exact scan.</li>
+<li>A <code>WHERE</code> filter is applied inside the search: the result is the <code>k</code> nearest of the rows that pass it, never the <code>k</code> nearest of the table with some of them removed. A statement with a <code>WHERE</code> is an exact scan of the rows that pass the filter, not an index search (the index would hand back the nearest rows of the whole table, which a selective filter removes; the same choice between the two plans that a filtered Cypher search makes is not built for SQL yet).</li>
+<li>A row whose vector is null has no distance. SQLite sorts null first, so the exact scan puts such rows first; the index holds none of them, so the search answered from it leaves them out. Add <code>WHERE embedding IS NOT NULL</code> to leave them out in both.</li>
+<li><code>DESC</code>, a second sort key, <code>OFFSET</code>, a join, a <code>GROUP BY</code>, and <code>ORDER BY</code> of the function in a subquery are exact scans. The metric of the statement must be the one of the index: an index of <code>'cosine'</code> does not answer <code>'l2'</code>.</li>
+</ul>
+<p>What is refused, with the fix in the error:</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Error says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vectors of different lengths</td>
+<td>the query vector must have the dimensions of the column</td>
+</tr>
+<tr>
+<td>text that is not a JSON array of numbers</td>
+<td>pass a JSON array, a float32 blob, or <code>vec1_from_json('[...]')</code></td>
+</tr>
+<tr>
+<td>a metric other than <code>'cosine'</code> and <code>'l2'</code></td>
+<td>use <code>'cosine'</code> or <code>'l2'</code></td>
+</tr>
+<tr>
+<td>a number, or a blob that is not a multiple of 4 bytes</td>
+<td>bind the query vector as a blob or as <code>'[...]'</code> text</td>
+</tr>
+<tr>
+<td><code>CREATE VECTOR INDEX</code> of an empty column</td>
+<td>add <code>WITH (dimensions = N)</code></td>
+</tr>
+<tr>
+<td><code>CREATE VECTOR INDEX</code> of a name that exists</td>
+<td>write <code>IF NOT EXISTS</code>, or drop the index first</td>
+</tr>
+</tbody>
+</table>
+<p>pgvector's <code>&lt;=&gt;</code> is not accepted: SQLite cannot parse it, and HumemDB has no SQL parser yet (<a href="https://github.com/humemai/humemdb/issues/566">#566</a>). <code>vec1</code>'s own table-valued search stays usable as <a href="#keyword-and-vector-search">the Cypher index above</a> creates it, but this is the form to write.</p>
 
 
 
