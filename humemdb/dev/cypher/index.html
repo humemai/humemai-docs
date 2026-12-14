@@ -826,6 +826,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#reading-a-vector-a-list-or-a-float32-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a vector: a list, or a float32 array
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#a-filter-inside-a-vector-search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1165,6 +1176,17 @@
     <span class="md-ellipsis">
       
         Writing a vector: vector(value, dimension, FLOAT32)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-a-vector-a-list-or-a-float32-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a vector: a list, or a float32 array
       
     </span>
   </a>
@@ -2006,7 +2028,11 @@
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>[(1, 12), (2, 12), (3, None)]
 </code></pre></div>
-<p>The dimension is an integer literal and must be the one of the vector index and the length of the value; a value of another length is refused with the number it declares and the length it got. <code>FLOAT32</code> is the only coordinate type, because a vector is stored as 32-bit floats: <code>FLOAT</code>, <code>INTEGER</code>, and the others are refused and name <code>FLOAT32</code>. The call is for the value of a property in <code>CREATE</code>, <code>MERGE</code>, and <code>SET</code>; reading still gives a list of numbers, <code>vector_dimension_count(n.embedding)</code> gives its size, and a <code>VECTOR&lt;FLOAT32&gt;(n)</code> column type is not built (the index declares the dimensions).</p>
+<p>The dimension is an integer literal and must be the one of the vector index and the length of the value; a value of another length is refused with the number it declares and the length it got. <code>FLOAT32</code> is the only coordinate type, because a vector is stored as 32-bit floats: <code>FLOAT</code>, <code>INTEGER</code>, and the others are refused and name <code>FLOAT32</code>. The call is for the value of a property in <code>CREATE</code>, <code>MERGE</code>, and <code>SET</code>; <code>vector_dimension_count(n.embedding)</code> gives the size of a vector, and a <code>VECTOR&lt;FLOAT32&gt;(n)</code> column type is not built (the index declares the dimensions).</p>
+<h3 id="reading-a-vector-a-list-or-a-float32-array">Reading a vector: a list, or a float32 array<a class="headerlink" href="#reading-a-vector-a-list-or-a-float32-array" title="Permanent link">&para;</a></h3>
+<p>A vector property reads as a list of numbers by default. In Python, <code>vectors="numpy"</code> on the call hands a result column that is a vector property (<code>RETURN n.embedding</code>, or a variable that holds one) over as a NumPy <code>float32</code> array, the same numbers that <code>vector($v, n, FLOAT32)</code> wrote. A null vector stays <code>None</code>, and a vector inside a list or a map stays a list. NumPy is not a dependency of HumemDB: without it the call raises an error that says <code>uv add numpy</code>, and it never falls back to another type. The Rust API is unchanged and returns the list; the type of the column is <code>Type::Vector</code> in <code>Rows::types()</code>.</p>
+<p>For example, on the <code>vec</code> connection above (before <code>vec.close()</code>), <code>vec.cypher("MATCH (n:note {id: 1}) RETURN n.embedding AS e", vectors="numpy").single()["e"]</code> gives <code>array([0.1, 0.9, 0. ], dtype=float32)</code>.</p>
+<p><code>vectors</code> is a keyword-only argument of <code>cypher()</code>, so a query parameter of that name goes in the <code>parameters</code> dict.</p>
 <h3 id="a-filter-inside-a-vector-search">A filter inside a vector search<a class="headerlink" href="#a-filter-inside-a-vector-search" title="Permanent link">&para;</a></h3>
 <p>A search that filters after it ranks loses most of its hits when the filter is selective: <code>db.index.vector.queryNodes</code> returns the <code>k</code> nearest rows of the whole table, and a <code>WHERE</code> after <code>YIELD</code> then drops those of other owners. Neo4j's <code>SEARCH</code> subclause (Cypher 25) puts the filter inside the search, so the <code>k</code> hits are the nearest of the rows that pass it:</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">conn</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
