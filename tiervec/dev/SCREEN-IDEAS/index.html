@@ -1504,6 +1504,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-quantization-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The quantization screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-size-threshold-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1905,6 +1916,28 @@
     <span class="md-ellipsis">
       
         S32 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s34-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S34 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s35-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S35 results
       
     </span>
   </a>
@@ -2463,6 +2496,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-quantization-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The quantization screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-size-threshold-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2864,6 +2908,28 @@
     <span class="md-ellipsis">
       
         S32 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s34-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S34 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s35-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S35 results
       
     </span>
   </a>
@@ -3338,6 +3404,20 @@
 <td>Two bars of the <a href="#the-1-bit-code-screen">1-bit code screen</a>, on both data sets with each of the seeds 1, 2, and 3</td>
 <td>not run yet; the arm is in <code>OneBitScreen.java</code>, rules written before any run</td>
 </tr>
+<tr>
+<td>S34</td>
+<td>The full-precision copy of each vector held as fp16 instead of fp32, for the rerank of the SQ8 codes on the graph and for storage; arms <code>sq8-f16</code> (judged) and <code>sq8-bf16</code> (reported) of the <a href="#the-quantization-screens">quantization screens</a>; <a href="https://github.com/humemai/tiervec/issues/563">#563</a></td>
+<td>Recall@10 at matched recall of 0.95 and 0.99 within 1.05 times the code distances of <code>sq8</code> (the fp32 copy), at most 0.002 apart at any <code>ef</code>, and at most 0.61 times its bytes per vector for code and copy</td>
+<td>The four bars of the <a href="#the-quantization-screens">quantization screens</a>, on <code>dbpedia768</code> and <code>dbpedia1536</code> with each of the seeds 1, 2, and 3</td>
+<td>passed: <code>sq8-f16</code> held all four bars in each of the 6 runs (36 of 36 bar checks), with no recall difference to <code>sq8</code> over the grid and 0.6004 to 0.6008 times its bytes of code and copy (<a href="#s34-results">results</a>); a pass leads to an issue for the format change, no default changes</td>
+</tr>
+<tr>
+<td>S35</td>
+<td>4-bit codes (16 levels per dimension of the rotated residual, two floats per row) between SQ8 and the 1-bit codes, with and without the fp32 rerank, and after rounds of updates and merges; arms <code>q4</code> and <code>q4-only</code> of the <a href="#the-quantization-screens">quantization screens</a>; <a href="https://github.com/humemai/tiervec/issues/564">#564</a></td>
+<td>Both targets reached, at most 1.5 times the code distances of <code>sq8</code> (<code>sq8-only</code> for <code>q4-only</code>), at most 0.55 times its code bytes, and the same after the churn</td>
+<td>The bars 1 to 5 of the <a href="#the-quantization-screens">quantization screens</a>, on both data sets with each of the seeds 1, 2, and 3</td>
+<td>passed with the rerank, parked without it: <code>q4</code>, <code>q4-stale</code> and <code>q4-refit</code> held every bar in each of the 6 runs (126 of 126 bar checks); <code>q4-only</code> and its churn arms held 40 of 126, reaching the 0.99 target in 0 of 30 cases (<a href="#s35-results">results</a>); revisit <code>q4-only</code> if a code without the rerank becomes a goal of its own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3709,6 +3789,18 @@
 <li>Parameters from part of the data: for <code>-a</code> on <code>outsideA</code> and for <code>-one</code> on <code>outsideOne</code>, at each target, take the first <code>ef</code> at which the arm with parameters from all rows reaches the target on that subset; there the arm with parameters from the part has a recall on the same queries of at least that of the arm minus 0.01.</li>
 </ol>
 <p>Where a control does not reach a target, bars 3 to 5 against it hold if the arm reaches it. An arm passes when all six bars hold on both data sets with each of the three seeds. A pass sends the code to the timed measurement of <a href="https://github.com/humemai/tiervec/issues/164">#164</a>, under rules written before it; it does not add a code to the library. No default and no public API changes on this screen.</p>
+<h2 id="the-quantization-screens">The quantization screens<a class="headerlink" href="#the-quantization-screens" title="Permanent link">&para;</a></h2>
+<p>The rules of S34 and S35 were written on 2026-12-14, before any run of the program. The program is <code>java/src/bench/java/ai/humem/tiervec/QuantScreen.java</code>, run on GitHub runners by the workflow <code>quant-recall.yml</code>: <code>gh workflow run quant-recall.yml --ref &lt;branch&gt; -f study=f16 -f seeds=1,2,3</code> for S34 and <code>-f study=q4</code> for S35. It is Java because the walk copy and the data of the <a href="#the-1-bit-code-screen">1-bit code screen</a> are there, and a screen needs no Rust parity. It times nothing and changes nothing in the library: the fp16 copy and the 4-bit codes are made inside the program, so no segment format changes. A format change that a pass leads to goes through <code>docs/SEGMENT-FORMAT.md</code> in its own issue, for both builds.</p>
+<ul>
+<li>Data, graph, queries, walk, and grid as in the <a href="#the-1-bit-code-screen">1-bit code screen</a>: <code>dbpedia768</code> and <code>dbpedia1536</code>, 100,000 rows, 1,000 queries, cosine, <code>k</code> 10, one sealed graph built in fp32 with the default parameters and SQ8 codes, seeds 1, 2, and 3. The program fails the job when its copy of the walk returns other hits than the library does for the arm <code>sq8</code> at <code>ef</code> 10, 100, and 800.</li>
+<li>Every arm walks that graph with the distance of its codes and answers from the <code>ef</code> results: <code>fp32</code> (exact distances, so every distance reads a full row; control), <code>sq8</code> (the library codes, then an fp32 rerank; control), <code>sq8-f16</code> and <code>sq8-bf16</code> (the same walk, the rerank reads the copy rounded to fp16 or bf16), <code>sq8-only</code> (no rerank, the hits ranked by the code distance), <code>q4</code> (4-bit codes, fp32 rerank), <code>q4-only</code> (4-bit codes, no rerank).</li>
+<li>The 4-bit code of a row: the residual of the row against a centroid, rotated by a random orthogonal matrix (drawn from the seed) and scaled to length 1, coded to 16 levels per dimension with the scale (of 16 tried) that maximizes the cosine between the row and its code; per row the residual length and one correction factor, so <code>dim / 2 + 8</code> bytes. The distance is the estimate of the inner product of the unit residuals of query and row, as in RaBitQ (Gao and Long, 2024, and its extension to more bits, 2025), with the query in fp32. The program also prints the error of the code distance of <code>sq8</code> and of <code>q4</code> as a share of the spread of the exact distance (not a bar).</li>
+<li>Churn (S35): 50,000 live ids, 3 rounds. In a round 20% of the live ids (exactly that many distinct ids, drawn at random; an id can be drawn again in a later round) get a new vector from a pool that is used once, then the sealed graph is rebuilt over the live rows (the merge of this screen, a rebuild from the full-precision copy with fresh SQ8 codes). The kind <code>same</code> draws the pool from the same mix as the first rows. The kind <code>shift</code> takes the first 50,000 rows of some of 8 clusters (spherical k-means on 20,000 rows) as the live set and orders the pool with the rows of the other clusters first, then the unused rows of the selected ones, so the rows drift; a run with no row outside the selected clusters fails. The 4-bit codes are made with the centroid of the first rows kept for all rounds (<code>q4-stale</code>) and with the centroid of the live rows at each merge (<code>q4-refit</code>); SQ8 has no shared parameter. Beam widths 20, 40, 80, 160, 320, 640, 1280, and 2560. What it does not cover: rows that sit in the tail before the merge, deletes, and the time of a merge.</li>
+<li>Matched recall as in the 1-bit code screen: for 0.95 and 0.99 the first <code>ef</code> of the grid that reaches the target, with the costs interpolated linearly in recall between it and the one before.</li>
+<li>Bytes (S34), measured and not computed: the files of the fp32, fp16, and bf16 copies and of the SQ8 codes (codes, base, and delta) written for the graph, divided by its rows, and the heap that each held array takes after full collections.</li>
+</ul>
+<p><strong>Bars of S34</strong>, judged for <code>sq8-f16</code> in each run: (1) reach, both targets at some <code>ef</code> of the grid whenever <code>sq8</code> reaches them; (2) at most 1.05 times the code distances of <code>sq8</code> at each target, and when neither <code>sq8</code> nor <code>sq8-f16</code> reaches a target (a joint miss) the bar holds for that target, so identical curves that both top out below it do not park <code>sq8-f16</code>; (3) the largest difference of recall@10 to <code>sq8</code> over the grid is at most 0.002; (4) the bytes per vector of the SQ8 codes plus the copy are at most 0.61 times those of <code>sq8</code> with the fp32 copy (arithmetic: 0.60 at both dimensions). A pass leads to an issue for the format change (a copy in fp16 for the rerank, in both builds); it changes no default. A miss parks the idea with the measured gap as its revisit condition. <code>sq8-bf16</code> is reported only. The joint-miss outcome in bar (2) was written into the rule on 2026-12-14 after the f16 run and before its verdict was read; the verdict is recomputed from that run's raw files with the clarified rule.</p>
+<p><strong>Bars of S35</strong>, judged for <code>q4</code> against <code>sq8</code> and for <code>q4-only</code> against <code>sq8-only</code>: (1) reach, both targets at some <code>ef</code> of the grid; (2) at most 1.5 times the code distances of the control at each target; (3) at most 0.55 times the code bytes of <code>sq8</code> (arithmetic: 0.50); (4) and (5) the bars 1 and 2 again after the third round, for <code>q4-stale</code> and <code>q4-refit</code> (with the rerank) and for <code>q4-stale-only</code> and <code>q4-refit-only</code> (without it), in each kind. The curves of every round, and the difference between <code>stale</code> and <code>refit</code>, are reported and not judged. A pass leads to a design issue for a code in the tier through its updates and merges; a miss parks it, with the gap as the revisit condition. Related and not repeated here: SQ8 without the rerank (<a href="https://github.com/humemai/tiervec/issues/562">#562</a>, <code>sq8-only</code> of the 1-bit code screen).</p>
 <h2 id="the-size-threshold-screen">The size-threshold screen<a class="headerlink" href="#the-size-threshold-screen" title="Permanent link">&para;</a></h2>
 <p>Screen S26, rank 3 of the <a href="../TIER-POLICY/">tier policy</a>: the sweep of <code>smallLimit</code> and <code>tailLimit</code> that <a href="https://github.com/humemai/tiervec/issues/4">#4</a> asks for, and the seal by age that the policy read from <code>TieredIndex.sealDue</code> (once the tier holds <code>smallLimit</code> live rows, a non-empty tail older than <code>tailAgeMs</code> is sealed, one row included). These rules were written on 2026-11-30, before the first run on CI. Before them the harness had compiled and run one local smoke (shape <code>p2000</code>, one turnover, seed 1) to check the setup and the run time; it is not read as a result. It times nothing and changes no default and no public API.</p>
 <ul>
@@ -11345,6 +11437,424 @@
 </table>
 <p>What was observed: bar 1 failed in every cell. The budget of 0.5 was a miss (below the cheapest point of the <code>ivf</code> sweep) in 18 of the 24 rows of cell and arm on the generated data and in none on the real pool. Bar 2 held in every cell because <code>IvfIndex</code> lost no more rows by their own vector than the graph: it lost fewer on the generated data and the same on the real pool. Bars 3 and 4 held in no cell; for bar 4 the bytes per row of <code>IvfIndex</code> were above 1.25 times those of the graph in every cell, and none was at most 0.8 times. What is inferred: at these sizes and this churn the lists of <code>IvfIndex</code> as shipped do not reach the recall of the graph at the same distances.</p>
 <p>What is not claimed: nothing about time, so nothing about latency or throughput; nothing above 30,000 rows, so nothing about the 1M and 10M rows of the release gates; nothing about a tuned <code>IvfIndex</code> (its retrain triggers, <code>nlist</code>, and <code>rerankFactor</code> are as shipped, and only <code>overlap</code> and <code>nprobe</code> were set). A parked result says that <code>IvfIndex</code> as it is does not match the graph at these sizes and this churn, not that no partition index could. The issue stays open. It is revisited when the graph misses the memory or latency gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> at 10 million rows, or when <code>IvfIndex</code> changes how it assigns rows.</p>
+<h3 id="s34-results">S34 results<a class="headerlink" href="#s34-results" title="Permanent link">&para;</a></h3>
+<p>S34 passed. <a href="#the-quantization-screens">The rule</a> was written before the runs. Run <a href="https://github.com/humemai/tiervec/actions/runs/49288555382">49288555382</a> on commit <code>d617b063ef84aed21ad150205811d102bb15bcb0</code> (one job per data set and seed: <code>dbpedia768</code> and <code>dbpedia1536</code> at 100,000 rows, seeds 1, 2, and 3). It ran before the review fixes of <a href="https://github.com/humemai/tiervec/pull/567">#567</a>; of those, only the joint-miss outcome of bar 2 concerns this arm, and <code>sq8</code> reached both targets in every run, so no target was a joint miss and the verdict is the same under the clarified rule. The files are in <a href="https://github.com/humemai/tiervec/tree/main/results/screen/49288555382">results/screen/49288555382</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Kind</th>
+<th>Bar</th>
+<th>Target</th>
+<th>Value over the 6 runs</th>
+<th>Runs where it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sq8-f16</code></td>
+<td>static</td>
+<td>1 reach</td>
+<td>0.95</td>
+<td>ef 60</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>sq8-f16</code></td>
+<td>static</td>
+<td>2 code distances over sq8</td>
+<td>0.95</td>
+<td>1.0000</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>sq8-f16</code></td>
+<td>static</td>
+<td>1 reach</td>
+<td>0.99</td>
+<td>ef 140; ef 200</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>sq8-f16</code></td>
+<td>static</td>
+<td>2 code distances over sq8</td>
+<td>0.99</td>
+<td>1.0000</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>sq8-f16</code></td>
+<td>static</td>
+<td>3 largest recall difference to sq8 over the grid</td>
+<td>-</td>
+<td>0.0000</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>sq8-f16</code></td>
+<td>static</td>
+<td>4 bytes of code and copy over sq8</td>
+<td>-</td>
+<td>0.6004 to 0.6008</td>
+<td>6 of 6</td>
+</tr>
+</tbody>
+</table>
+<p>What is not claimed: nothing about time; nothing above 100,000 rows; <code>sq8-bf16</code> is reported in <code>matched.tsv</code> and <code>curve.tsv</code> and judged by no bar.</p>
+<h3 id="s35-results">S35 results<a class="headerlink" href="#s35-results" title="Permanent link">&para;</a></h3>
+<p>S35 passed for the 4-bit codes with the fp32 rerank and is parked for the codes alone. <a href="#the-quantization-screens">The rule</a> was written before the runs. Run <a href="https://github.com/humemai/tiervec/actions/runs/49291650460">49291650460</a> on commit <code>76911583900bac1996151ee9716c853c2defdcf3</code> (the same data sets and seeds as S34; each job printed <code>distinctIds</code> equal to the 20% of the live ids in every round).</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Kind</th>
+<th>Bar</th>
+<th>Target</th>
+<th>Value over the 6 runs</th>
+<th>Runs where it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q4</code></td>
+<td>static</td>
+<td>1 reach</td>
+<td>0.95</td>
+<td>ef 60</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4</code></td>
+<td>static</td>
+<td>2 code distances over sq8</td>
+<td>0.95</td>
+<td>0.9872 to 1.0081</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4</code></td>
+<td>static</td>
+<td>1 reach</td>
+<td>0.99</td>
+<td>ef 140; ef 200</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4</code></td>
+<td>static</td>
+<td>2 code distances over sq8</td>
+<td>0.99</td>
+<td>0.9996 to 1.0376</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4</code></td>
+<td>static</td>
+<td>3 code bytes over sq8</td>
+<td>-</td>
+<td>0.5013 to 0.5026</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-only</code></td>
+<td>static</td>
+<td>1 reach</td>
+<td>0.95</td>
+<td>ef 80; ef 100; ef 140; ef 200</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-only</code></td>
+<td>static</td>
+<td>2 code distances over sq8-only</td>
+<td>0.95</td>
+<td>1.4900 to 3.0308</td>
+<td>1 of 6</td>
+</tr>
+<tr>
+<td><code>q4-only</code></td>
+<td>static</td>
+<td>1 reach</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-only</code></td>
+<td>static</td>
+<td>2 code distances over sq8-only</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-only</code></td>
+<td>static</td>
+<td>3 code bytes over sq8</td>
+<td>-</td>
+<td>0.5013 to 0.5026</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 40; ef 80</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>same</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.95</td>
+<td>0.9766 to 1.0452</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>ef 160</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>same</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.99</td>
+<td>0.9808 to 1.0167</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 80; ef 160; ef 320</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>same</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.95</td>
+<td>1.4918 to 3.1463</td>
+<td>1 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>same</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 40; ef 80</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>same</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.95</td>
+<td>0.9878 to 1.0171</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>ef 160</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>same</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.99</td>
+<td>0.9742 to 1.0110</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 80; ef 160</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>same</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.95</td>
+<td>1.4938 to 2.8789</td>
+<td>1 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>same</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>same</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 40</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>shift</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.95</td>
+<td>0.9970 to 1.0073</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>ef 160</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale</code></td>
+<td>shift</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.99</td>
+<td>0.9675 to 1.0271</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 80; ef 160</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>shift</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.95</td>
+<td>1.5225 to 2.9660</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-stale-only</code></td>
+<td>shift</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 40</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>shift</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.95</td>
+<td>0.9892 to 1.0090</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>ef 160</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit</code></td>
+<td>shift</td>
+<td>5 code distances over sq8 after churn</td>
+<td>0.99</td>
+<td>0.9804 to 1.0212</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.95</td>
+<td>ef 80; ef 160</td>
+<td>6 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>shift</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.95</td>
+<td>1.4946 to 2.7633</td>
+<td>1 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>shift</td>
+<td>4 reach after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td><code>q4-refit-only</code></td>
+<td>shift</td>
+<td>5 code distances over sq8-only after churn</td>
+<td>0.99</td>
+<td>not reached</td>
+<td>0 of 6</td>
+</tr>
+</tbody>
+</table>
+<p>What is not claimed: nothing about time, so nothing about the cost of a merge; nothing above 100,000 rows; nothing about deletes or rows in the tail before a merge. The difference between <code>stale</code> and <code>refit</code> is reported in <code>curve.tsv</code> and judged by no bar.</p>
 
 
 
