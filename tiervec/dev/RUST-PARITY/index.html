@@ -2040,7 +2040,7 @@
 <td>SQ8 build, <code>graph.sq8</code>, <code>compactEfSearch</code>, <code>tailQuant</code></td>
 <td>GraphIndex.java, Quant.java</td>
 <td>done</td>
-<td>The SQ8 codes of a sealed graph (<code>graph.sq8</code>, <code>GraphIndex.quantize</code>), equal to Java's. <code>compactEfSearch</code> is <code>SearchParams::compact_ef</code>. <code>tailQuant</code> is done (row <code>tail-write</code>). The fp16 copy (<a href="https://github.com/humemai/tiervec/issues/568">#568</a>, <code>graph.fp16</code>, section <code>VEC16</code>) is written and read by both builds, the same bytes; the Rust build widens it to fp32 on load, so there it halves the file and not the heap (a follow-up if the heap matters)</td>
+<td>The SQ8 codes of a sealed graph (<code>graph.sq8</code>, <code>GraphIndex.quantize</code>), equal to Java's. <code>compactEfSearch</code> is <code>SearchParams::compact_ef</code>. <code>tailQuant</code> is done (row <code>tail-write</code>). The fp16 copy (<a href="https://github.com/humemai/tiervec/issues/568">#568</a>, <code>graph.fp16</code>, section <code>VEC16</code>) is written and read by both builds, the same bytes; the Rust build keeps its half words on the heap as Java does (<a href="https://github.com/humemai/tiervec/issues/572">#572</a>) and widens a row when a distance reads it, so it halves the file and the heap</td>
 </tr>
 <tr>
 <td>Quantized codes</td>
