@@ -850,6 +850,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-fp16-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fp16 copy
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1923,6 +1934,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-fp16-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fp16 copy
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2363,7 +2385,7 @@
 <td><code>VEC</code></td>
 <td>f32</td>
 <td><code>n * dim</code></td>
-<td>The fp32 vectors (unit length when the metric is cosine). Required.</td>
+<td>The fp32 vectors (unit length when the metric is cosine). Required unless the segment has <code>VEC16</code>, which replaces it.</td>
 </tr>
 <tr>
 <td>5</td>
@@ -2420,6 +2442,13 @@
 <td>f32</td>
 <td><code>3 * n</code></td>
 <td><code>qbase</code>, then <code>qdelta</code>, then <code>qnorm</code>. Present with section 11, never alone.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>VEC16</code></td>
+<td>u16</td>
+<td><code>n * dim</code></td>
+<td>The vectors as IEEE 754 binary16 bit patterns (the fp16 copy), instead of <code>VEC</code>. Required, and present only when <code>VEC</code> is absent.</td>
 </tr>
 </tbody>
 </table>
@@ -2483,7 +2512,7 @@
 <tr>
 <td>48</td>
 <td>4</td>
-<td>flags: bit 0 is the SQ8 parameter flag</td>
+<td>flags: bit 0 is the SQ8 parameter flag, bit 1 is the fp16 copy flag (set exactly when the file has <code>VEC16</code>)</td>
 </tr>
 <tr>
 <td>52</td>
@@ -2506,7 +2535,18 @@
 <h3 id="locator">Locator<a class="headerlink" href="#locator" title="Permanent link">&para;</a></h3>
 <p>The last 32 bytes: magic <code>TVSEGEND</code> (8), footer offset u64, footer length u32, footer CRC32C u32, total file length u64. The locator is the last thing written. A file that was cut short, or that has bytes appended, does not end in a locator that agrees with its own length, and fails after reading 32 bytes.</p>
 <h3 id="sizes">Sizes<a class="headerlink" href="#sizes" title="Permanent link">&para;</a></h3>
-<p>The file holds the arrays of the in-memory graph, with <code>VERS</code> and <code>BYID</code> in place of the two sorted-id arrays the graph keeps, and no deletion bitmap. So, with <code>VERS</code> present and the vectors on the heap, the sum of the section lengths equals <code>SealedGraph.bytesHeld()</code> minus <code>8 * ceil(n / 64)</code> (the bitmap). The file length is <code>4096</code>, plus the sections each rounded up to the alignment, plus <code>64 + 40 * sections</code>, plus 32. <code>SegmentFormatTest</code> checks both for two dimensions, with and without SQ8.</p>
+<p>The file holds the arrays of the in-memory graph, with <code>VERS</code> and <code>BYID</code> in place of the two sorted-id arrays the graph keeps, and no deletion bitmap. So, with <code>VERS</code> present and the vectors on the heap, the sum of the section lengths equals <code>SealedGraph.bytesHeld()</code> minus <code>8 * ceil(n / 64)</code> (the bitmap). The file length is <code>4096</code>, plus the sections each rounded up to the alignment, plus <code>64 + 40 * sections</code>, plus 32. <code>SegmentFormatTest</code> checks both for two dimensions, with and without SQ8. With <code>VEC16</code> the vectors count <code>2 * n * dim</code> bytes, in the file and on the heap.</p>
+<h3 id="the-fp16-copy">The fp16 copy<a class="headerlink" href="#the-fp16-copy" title="Permanent link">&para;</a></h3>
+<p>A segment keeps its full-precision vectors in one of two forms, chosen when the segment is built (<a href="https://github.com/humemai/tiervec/issues/568">#568</a>, after the screen S34 of <a href="https://github.com/humemai/tiervec/issues/563">#563</a>): <code>VEC</code>, the fp32 copy, or <code>VEC16</code>, the fp16 copy. Exactly one of the two is in a file. The option is <code>graph.fp16</code>, <code>false</code> by default, so an index that does not set it changes in nothing. It is meant for a graph with <code>graph.sq8</code>: the walk runs on the SQ8 codes, the rerank reads the fp16 copy, and the copy takes half the bytes of the fp32 one. A segment without codes can have it too; its walk and its exact scans then read the fp16 values.</p>
+<ul>
+<li>An element of <code>VEC16</code> is the little-endian bit pattern of the fp16 value nearest to the fp32 value, ties to even (<code>Float.floatToFloat16</code> in Java). A value beyond 65,504 in magnitude becomes infinite and nothing checks for it; embeddings are far inside that range.</li>
+<li>A reader widens each element to fp32 exactly (<code>Float.float16ToFloat</code>), so the rerank, an exact scan, a merge, and the SQ8 codes that a later layout change makes all read the fp16 values. Rounding a widened value again gives the same bits, so a merge of fp16 segments into an fp16 segment changes no vector: a merge inserts the stored rows as they are (<code>GraphIndex.addStored</code>, <code>add_many</code> with <code>stored</code>), and does not normalize a cosine row a second time, which could move its last half-float bit. A row from the tail is normalized as before.</li>
+<li>The SQ8 codes and their parameters are made from the fp32 vectors that the build was given, before they are rounded. A file records them as they are, and a reader does not make them again.</li>
+<li>The footer flag bit 1 and the section agree. A file with both <code>VEC</code> and <code>VEC16</code>, with neither, or with the flag set and no <code>VEC16</code> (or the section and no flag) is <code>CorruptException</code>.</li>
+<li>A file with <code>VEC16</code> has minor version 1. A file with <code>VEC</code> is written with minor 0 as before, byte for byte. A reader that does not know section 13 refuses the file, because the section is marked required (<code>UnsupportedException</code>).</li>
+<li>Mapped vectors are for <code>VEC</code> only. A <code>VEC16</code> section is read into heap arrays whatever <code>vectorStorage</code> says: arrays of fp16 values in Java, and in Rust the values widened to fp32 on load (<a href="../RUST-PARITY/">RUST-PARITY.md</a>), so the Rust build halves the file and not the heap.</li>
+<li>Old segments: a file without <code>VEC16</code> is read as it always was, and an index opened with <code>graph.fp16=true</code> keeps such a segment as it is. A merge or a rebuild writes the form that the configuration of that moment asks for, as it does for <code>graph.sq8</code>.</li>
+</ul>
 <h2 id="integrity-rules">Integrity rules<a class="headerlink" href="#integrity-rules" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A reader reads the header block, the locator and the footer first, and checks the magic, the header CRC, the version, the byte-order probe, the locator against the real file length, and the footer CRC. This costs the same for a file of any size and happens before any section is read.</li>
@@ -2539,8 +2579,8 @@
 <tbody>
 <tr>
 <td>Segment</td>
-<td>1</td>
-<td>1</td>
+<td>1.0, or 1.1 with <code>VEC16</code></td>
+<td>1.0 and 1.1</td>
 </tr>
 <tr>
 <td>Tombstone file</td>
