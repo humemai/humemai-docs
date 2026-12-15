@@ -1410,6 +1410,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1432,7 +1443,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1471,7 +1482,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1510,7 +1521,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1692,6 +1703,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1714,7 +1736,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1753,7 +1775,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1792,7 +1814,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1881,6 +1903,10 @@
 </div>
 <p>All notable changes to tiervec are in this file. The layout follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>. The version rule and the steps of a release are in <a href="../RELEASING/">docs/RELEASING.md</a>. Until 1.0, a breaking change to the supported surface (<a href="../API/">docs/API.md</a>) needs a new minor version.</p>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A generation is one file (<a href="https://github.com/humemai/tiervec/issues/331">#331</a>, gate 7 of the small-memory gates): <code>manifest-&lt;generation&gt;.tvm</code> now holds the manifest, the tombstone section and the tail section (manifest major 3), written under a temporary name, flushed once, renamed, and followed by one directory flush. A changed checkpoint flushed five times (about 29 ms at every row count on the benchmark host, against a bar of 20 ms for a changed unload); it now flushes twice, and a checkpoint with nothing to record still flushes nothing (<code>UnchangedCheckpointTest</code>, the flush counter of the Java build; <code>a_changed_checkpoint_flushes_twice_and_an_unchanged_one_not_at_all</code> in Rust). The first generation of a directory also flushes the directory before the rename, so the names of its segment files are durable. Hard cut: there is no reader for major 1 or 2 (separate <code>tomb-</code> and <code>tail-</code> files); a directory of those is refused with <code>UnsupportedException</code>, and the cleanup deletes the old files. <code>FaultHook.Step</code> loses <code>TAIL_WRITTEN</code> and <code>DIR_SYNCED_AFTER_SEGMENTS</code>. Java and Rust change together.</li>
+</ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li>AUTO layout (<a href="https://github.com/humemai/tiervec/issues/573">#573</a>, from the review of #570): the choice never picks a layout that retains more vector heap. The compact layout of an fp16 tier is its heap layout (the copy is never mapped, and codes beside it add heap), so an fp16 segment is no longer converted to compact; compact is chosen only where it holds less heap per row. A resident segment is priced at the precision of its file in a running tier, as it already was at open in Rust (<a href="https://github.com/humemai/tiervec/issues/580">#580</a>): fp32 segments under <code>graph.fp16=true</code> count 4 bytes an element in both builds.</li>
@@ -1925,7 +1951,7 @@
 <li>The library chooses the storage and the codes by itself: the new default <code>vectorStorage=AUTO</code> keeps fp32 on the heap while the rows of the tier and one more build fit in the memory budget (the smaller of the host's budget and what the maximum heap leaves after the other tiers of the process), and else holds SQ8 codes on the heap with fp32 in mapped segment files, which needs a directory. A tier changes between the two without a graph rebuild or a reopen, and <code>open</code> reads a directory in the layout that fits. A rebuild or a merge that cannot fit in the smallest layout throws or records a <code>BuildRefusedException</code> that names the bytes needed. <code>HEAP</code> and <code>MAPPED</code> behave as before, except that a <code>MAPPED</code> rebuild asks for a permit again before each later segment. New gauges: <code>tiervec.segmentsMapped</code>, <code>tiervec.segmentsSq8</code>, <code>tiervec.segmentRowLimit</code>, and <code>tiervec.tailLimit</code> (<a href="https://github.com/humemai/tiervec/issues/325">issue #325</a>).</li>
 <li>With <code>vectorStorage=MAPPED</code>, a tier that has a directory (from <code>open</code> or a first <code>checkpoint</code>) writes each segment that a seal, a merge, or a rebuild builds into a segment file at once and maps its vectors, without a reopen. The next <code>checkpoint</code> names that file; a file that no manifest named is deleted when its segment is retired and at <code>close</code>. <code>rebuildFrom</code> then reads one segment of records at a time, and the build estimate and the automatic segment limit count one fp32 copy less. No change with <code>HEAP</code>, and no change of the file format (<a href="https://github.com/humemai/tiervec/issues/327">issue #327</a>).</li>
 <li>A size limit for segments that needs no setting. It follows the memory that the held data leaves free in the smaller of the JVM's maximum heap and the host's memory budget, is at least 100,000 rows, and is never more than one segment can hold (2,796,202 rows at 768 dimensions). <code>Config.maxSegmentRows</code> and <code>Config.withMaxSegmentRows</code> (configuration key <code>maxSegmentRows</code>, default 0: automatic) override it. A seal, a merge, or a rebuild whose rows do not fit builds several segments and publishes them in one swap, and the merge rules take only what fits, so the segment count can exceed <code>maxSegments</code>. Before, a result above about 2^31 floats failed after its graph was built, and a background merge was tried again. Nothing changes while all live rows fit in one segment; an index above the limit of its machine now keeps more segments than before. <code>mergeNow</code> builds nothing when that would neither drop a row nor leave fewer segments. Breaking for code that deconstructs the record <code>Config</code> in a pattern, which has one more component (<a href="https://github.com/humemai/tiervec/issues/322">issue #322</a>)</li>
-<li><code>checkpoint</code> accepts a tier whose tail is not empty and builds no segment for it: the rows go into a tail file (<code>tail-&lt;generation&gt;.tvt</code>) and <code>open</code> puts them back into the tail. The high-water id of a checkpoint now covers the tail, so a host replays only what it applied afterwards; <code>open</code> with a record source checks the tail ids too. <code>Capability.PERSISTED_TAIL</code> says that no seal is needed first. <strong>One-way format change:</strong> the manifest is major 2. Directories written before still open; 0.1.0 and 0.1.1 refuse a directory written by this version, with <code>UnsupportedException</code>, also on <code>checkpoint</code>, and also when the tail was empty. The cost of a checkpoint with a tail and of the open is not measured yet (<a href="../SEGMENT-FORMAT/#tail-file">docs/SEGMENT-FORMAT.md</a>, <a href="https://github.com/humemai/tiervec/issues/158">issue #158</a>).</li>
+<li><code>checkpoint</code> accepts a tier whose tail is not empty and builds no segment for it: the rows go into a tail file (<code>tail-&lt;generation&gt;.tvt</code>) and <code>open</code> puts them back into the tail. The high-water id of a checkpoint now covers the tail, so a host replays only what it applied afterwards; <code>open</code> with a record source checks the tail ids too. <code>Capability.PERSISTED_TAIL</code> says that no seal is needed first. <strong>One-way format change:</strong> the manifest is major 2. Directories written before still open; 0.1.0 and 0.1.1 refuse a directory written by this version, with <code>UnsupportedException</code>, also on <code>checkpoint</code>, and also when the tail was empty. The cost of a checkpoint with a tail and of the open is not measured yet (<a href="../SEGMENT-FORMAT/#tail-section">docs/SEGMENT-FORMAT.md</a>, <a href="https://github.com/humemai/tiervec/issues/158">issue #158</a>).</li>
 <li>The checksum that a manifest holds of its tombstone file now covers the content of that file. Before, it was taken over the whole file, which ends in its own checksum, so it came out the same for any content, and a tombstone file with the same generation, segments, and row counts but other marked rows opened. Part of manifest major 2; a directory of major 1 is checked as before (<a href="https://github.com/humemai/tiervec/issues/173">issue #173</a>).</li>
 <li><code>TieredIndex.VectorStorage</code> and <code>Config.withVectorStorage</code> (configuration key <code>vectorStorage</code>): with <code>MAPPED</code>, <code>open</code> leaves the fp32 vectors of every segment that it reads in the mapped segment file instead of copying them into the heap, and each distance copies its row first. <code>MAPPED</code> is not the default, because fp32 searches on mapped vectors were mostly measured slower (<a href="../BENCHMARKS/#the-cost-of-a-row-copy">docs/BENCHMARKS.md</a>). The library never unmaps; a retired segment file that Windows refuses to delete while it is mapped stays for a later checkpoint or open (<a href="../SEGMENT-FORMAT/#mapped-vectors">docs/SEGMENT-FORMAT.md</a>). <code>Capability.MAPPED_VECTORS</code> says that the option exists. <code>Config</code> has one more record component, and the constructors without it still exist (<a href="https://github.com/humemai/tiervec/issues/27">issue #27</a>).</li>
 <li>A partial result of a stopped search, on request: a <code>SearchContext</code> that returns true from the new default method <code>partialWanted()</code> finds in <code>SearchCancelledException.partialHits()</code> the best hits of the tails and segments that were read to the end. Without the request nothing changes (<a href="https://github.com/humemai/tiervec/issues/134">issue #134</a>).</li>
@@ -1938,7 +1964,7 @@
 <li>Benchmark harness: <code>--data</code> reads a real embedding set that <code>scripts/prep_real_dataset.py</code> converts from parquet (raw float32 files with exact answers), and <code>--engine jvector</code> builds and searches the same data with JVector at the same <code>M</code> and <code>efConstruction</code>, in the bench profile only (JVector is not a dependency of the library). A CI smoke runs both on a small generated set (<a href="../BENCHMARKS/">docs/BENCHMARKS.md</a>, <a href="https://github.com/humemai/tiervec/issues/108">issue #108</a>).</li>
 <li>Benchmark harness: <code>--quant int8</code> runs JVector on int8 vectors, with and without a float32 rerank, and <code>--quant sq8</code> builds the tier with SQ8 codes. <code>--targets</code> reports latency at matched recall, <code>--disk</code> the size of the written index, <code>--props</code> checks that a write is found by the next search and that a reused id never answers with its old vector, and <code>--shares</code> now works with the JVector arm. The bench profile moves to JVector 4.1.0-rc.1 (<a href="https://github.com/humemai/tiervec/issues/118">issue #118</a>).</li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Rust: <code>SealedIndex::search</code> ranks like Java after <a href="https://github.com/humemai/tiervec/issues/326">#326</a>: segments with SQ8 codes hand over their candidates by code distance and the tier rescores the best <code>ef</code> of all of them once in fp32 (ties by segment, then place), and the exact scan of a segment with codes ranks the passing rows on the codes and rescores the best 100. The interop job runs the Java side with its defaults, without the two screen switches (<a href="https://github.com/humemai/tiervec/issues/359">#359</a>).</li>
 <li>The default <code>graph.efSearch</code> is 200 instead of 100 (<a href="https://github.com/humemai/tiervec/issues/321">#321</a>), and a segment that walks on SQ8 codes (the compact layout) has a beam of its own, the new search-time key <code>compactEfSearch</code> (<code>Config.compactEfSearch</code>, <code>Config.withCompactEfSearch</code>, default 60; <code>reconfigure</code> accepts it, it is not in the fingerprint). At 1,000,000 rows and 768 dimensions with fp32 on the heap, the recall after the churn at <code>ef</code> 100 was 0.9337 on one segment and 0.9246 on three, below the bar of 0.95; at 200 it is 0.9637 and 0.9597, and a search takes about 1.7 times as long. In the compact layout the whole beam in every segment (#377) gave 0.9833 at 1,536 dimensions at <code>ef</code> 100 but made a search 2.9 times slower than before and failed the pace of the writes; at 60 the recall after the churn is 0.9740 at 1,536 dimensions and 0.9593 at 768 on the sweeps of 1,000,000 rows, and a search takes 0.68 times as long as at 100. A search that names its <code>ef</code> uses it in every segment. To keep the old beam, set <code>graph.efSearch</code> to 100, in <code>reconfigure</code> too.</li>
@@ -1984,7 +2010,7 @@
 </ul>
 <h2 id="011-2026-11-13">0.1.1 - 2026-11-13<a class="headerlink" href="#011-2026-11-13" title="Permanent link">&para;</a></h2>
 <p>The library code is unchanged from <code>0.1.0</code>: no source file changed. The changes are in the release workflow and the pom.</p>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Creating the GitHub release now publishes to Maven Central by itself and verifies the result (checksums, signatures, the built jars, a resolution from a fresh local repository), so the Publish click in the Central Portal is gone (<a href="../RELEASING/#the-publish-run">docs/RELEASING.md</a>).</li>
 </ul>
@@ -2006,7 +2032,7 @@
 <li>Maven Central publishing for <code>ai.humem:tiervec</code>: the metadata Central requires in <code>pom.xml</code>, a <code>release</code> profile (sources jar, javadoc jar, GnuPG signatures, upload to the Central Portal), and the workflow <code>release-central.yml</code> with a dry run (<a href="../RELEASING/#maven-central">docs/RELEASING.md</a>).</li>
 <li>The documentation is published as a release version with the alias <code>latest</code> when a version tag is pushed, and <code>dev</code> stays the label of <code>main</code>.</li>
 </ul>
-<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Package renamed from <code>com.humemai.vec</code> to <code>ai.humem.tiervec</code> (no other change). The system property that forces the scalar twins was renamed with it, from <code>humemai.vec.scalar</code> to <code>ai.humem.tiervec.scalar</code>.</li>
 </ul>
