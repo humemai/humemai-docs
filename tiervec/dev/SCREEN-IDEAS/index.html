@@ -3418,6 +3418,62 @@
 <td>The bars 1 to 5 of the <a href="#the-quantization-screens">quantization screens</a>, on both data sets with each of the seeds 1, 2, and 3</td>
 <td>passed with the rerank, parked without it: <code>q4</code>, <code>q4-stale</code> and <code>q4-refit</code> held every bar in each of the 6 runs (126 of 126 bar checks); <code>q4-only</code> and its churn arms held 40 of 126, reaching the 0.99 target in 0 of 30 cases (<a href="#s35-results">results</a>); revisit <code>q4-only</code> if a code without the rerank becomes a goal of its own</td>
 </tr>
+<tr>
+<td>S36</td>
+<td>Prefetch the rows of the unvisited neighbors before scoring them: gather first, score second. Glass does it with auto-tuned <code>po</code> and <code>pl</code> lookahead (<a href="https://github.com/zilliztech/pyglass/blob/d2296ec447/glass/searcher/graph_searcher.hpp">graph_searcher.hpp lines 162-220</a>); hnswlib (<a href="https://github.com/nmslib/hnswlib/blob/ca42672960/hnswlib/hnswalg.h">lines 288-313</a>), USearch (<a href="https://github.com/unum-cloud/usearch/blob/6c0fe56fa2/include/usearch/dense/ram_metric.hpp">quads with next-quad prefetch, lines 3421-3480</a>), FAISS (<a href="https://github.com/facebookresearch/faiss/blob/00469604c3/faiss/impl/HNSW.cpp"><code>distances_batch_4</code>, line 529</a>), and Lucene (<a href="https://github.com/apache/lucene/blob/e5684a3887/lucene/core/src/java/org/apache/lucene/util/hnsw/HnswGraphSearcher.java"><code>bulkScore</code>, line 336</a>) do the same. Item 1 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
+<td>Today the Rust walk (<code>rust/src/graph.rs:399</code>) and the Java walk (<code>SealedGraph.java:592</code>) score one neighbor at a time, and <code>rust/src</code> and <code>java/src/main</code> have no prefetch. Cited: Glass is in the VIBE top 3, and its author credits adaptive prefetching for its speed. Laptop mechanism check, not a result: at 768 dimensions, 100,000 random rows and 32 neighbors, Rust takes 209.7 ns per distance without a prefetch, 178.1 ns with a first-line prefetch (1.18x), and 124.2 ns with all 12 lines (1.69x). Java cannot prefetch; gather-then-touch gave 1.07x at 100,000 rows.</td>
+<td>The hits of the prefetch arm must equal those of the control in every cell, since a prefetch cannot change an answer. A screen has no timing, so the speed claim waits for a timed head-to-head on the mini through the Tower.</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>S37</td>
+<td>Walk with <code>ef</code>, then rescore only about <code>k</code> times a small factor in fp32, so the rerank count is decoupled from the beam. Glass does it with <code>reorder_mul</code> (<a href="https://github.com/zilliztech/pyglass/blob/d2296ec447/glass/searcher/refiner.hpp">refiner.hpp:46</a>), and JVector with <code>rerankK</code> separate from <code>topK</code> (<a href="https://github.com/datastax/jvector/blob/be97ed66ba/jvector-base/src/main/java/io/github/jbellis/jvector/graph/GraphSearcher.java">GraphSearcher.java</a>). Item 2 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
+<td>Today <code>SealedGraph.collect</code> (<code>SealedGraph.java:724</code>) rescores all <code>ef</code> code-ranked candidates in fp32 (<code>compactEfSearch</code> 60), and Rust <code>graph.rs:537</code> does the same. Inferred: up to <code>ef</code> minus the new rerank count fewer random fp32 or fp16 row reads per segment (3 KB each at 768 dimensions). The recall cost is not measured.</td>
+<td>recall@10 no lower than the control at every <code>ef</code> of the grid, with the fp32 rows read per query reported beside it. Speed waits for a timed run on the mini through the Tower.</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>S38</td>
+<td>More than one accumulator in the SQ8 walk kernel, as FAISS's four-accumulator inner product for its 8-bit quantizer does (<a href="https://github.com/facebookresearch/faiss/blob/00469604c3/faiss/impl/scalar_quantizer/sq-dispatch.h">sq-dispatch.h:379</a>). tiervec's flat path already has this (<code>dotF8x4</code>, <code>VKernels.java:116</code>). Item 3 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
+<td>Today <code>VKern.dotQ8</code> (<code>VKern.java:85</code>) and Rust <code>l8</code> (<code>kernel.rs:578</code>, <code>N</code> = 1) use one accumulator, a chain of dependent FMAs. The sum order is pinned across both builds and the conformance files. Laptop mechanism check, not a result: cache-resident at 768 dimensions, Java goes from 1 to 4 accumulators at 167.8 to 83.9 ns per call (2.00x), and Rust at 122.1 to 66.2 ns (1.84x). At 100,000 random rows the memory wait hides most of it: Java 1.32x, Rust 1.10x.</td>
+<td>Both builds agree bit for bit on conformance files regenerated with the new order, following the order spec in <code>docs/GRAPH-BUILD.md</code>. No timing here; the speed claim waits for a timed run on the mini through the Tower.</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>S39</td>
+<td>An int8 query and an integer dot in the walk (VNNI <code>dpbusd</code>, NEON <code>sdot</code>). The Glass author credits VNNI for the NeurIPS'23 wins (<a href="https://arxiv.org/abs/2409.17424">report</a>); ScaNN has <a href="https://github.com/google-research/google-research/tree/master/scann"><code>avx512_vnni.h</code></a>; Lucene (<code>NativeVectorUtilSupport</code>) and JVector (<code>jvector-native</code>) have native paths, and whether they use VNNI was not checked; <a href="https://github.com/ashvardanian/NumKong">NumKong</a> has <code>dot/sierra.h</code>. Item 4 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
+<td>Today a float query is scored against widened codes (<code>VKern.java:85</code>, <code>kernel.rs:425</code>). Laptop mechanism check, not a result: Rust with AVX-VNNI at 768 dimensions goes from 122.1 ns (current form) to 24.1 ns cache-resident (5.07x), and from 223.0 to 71.8 ns at 100,000 random rows (3.11x). The recall loss from quantizing the query is not measured. Integer sums are exact, so bit parity between the builds is easy here.</td>
+<td>recall@10 at matched <code>ef</code> against the float-query walk, with the bar written before the run. Timing only after that recall screen passes; on the JVM the pure-Java integer dot <code>VKernels.dotI8</code> (<code>VKernels.java:86</code>, <code>jdk.incubator.vector</code>) runs it, and whether the JIT emits VNNI for it is not checked.</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>S40</td>
+<td>1-bit codes with a random rotation, a centroid, and an unbiased estimator with an error bound (RaBitQ and extended RaBitQ), as in <a href="https://github.com/VectorDB-NTU/RaBitQ-Library/tree/74330c8072">RaBitQ-Library</a> and <a href="https://arxiv.org/abs/2411.12229">SymphonyQG</a>; papers <a href="https://arxiv.org/abs/2405.12497">2405.12497</a> (SIGMOD 2024) and <a href="https://arxiv.org/abs/2409.09913">2409.09913</a>. Item 5 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>. It overlaps <a href="#s20-and-s21-results">S20 and S21</a>, which screened rotated one-bit codes with exact rescoring at 100,000 vectors.</td>
+<td>Today: a per-dimension mean threshold and Hamming distance, on the flat index only (<code>FlatIndex.java:46</code>). On sift128 its recall fell from 0.9859 at 100k to 0.8990 at 1M vectors (<code>docs/RELATED-WORK.md</code>). Cited: the papers claim better recall at equal bits. Not microchecked.</td>
+<td>recall@10 at equal bits against the current one-bit scan, at 100k and 1M vectors, with the bar written before the run. Counts only; the cost is high, so it comes after the cheaper items.</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>S41</td>
+<td>4-bit product quantization with a SIMD lookup (fast scan) for the IVF index, as FAISS <code>fast_scan</code>, ScaNN LUT16, and <a href="https://github.com/NGT-labs/NGT">NGT-QG</a> do. Item 6 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
+<td>Today the IVF index scans SQ8 codes by default or fp32 with <code>Quant.NONE</code> (<code>IvfIndex.java:80</code>); a 4-bit fast scan would replace the SQ8 path only. Cited only: VIBE says all top clustering methods use it. The IVF index is not a segment type of the tier, so the effect on the tier is nil.</td>
+<td>Not screened. Revisit if IVF becomes a segment type of the tier; <a href="#s32-results">S32</a> is the IVF screen.</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>S42</td>
+<td>Neighbor codes stored with the adjacency list (fused), with delta-compressed links, as JVector does with fused PQ and ASH, Qdrant with <code>CompressedWithVectors</code> (<a href="https://github.com/qdrant/qdrant/tree/f3b7a4fba9/lib/segment/src/index/hnsw_index/graph_links">graph_links</a>), and SymphonyQG do. Item 7 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
+<td>Today the arrays <code>codes</code>, <code>qbase</code>, <code>qdelta</code>, <code>qnorm</code>, <code>ids</code>, <code>sortedIds</code>, <code>sortedRows</code>, <code>level</code>, <code>off0</code>, and <code>edges0</code> (<code>SealedGraph.java:25-33</code>) hold about 12 + 8 + 12 + 5 bytes per row of metadata and 128 bytes of layer-0 edges at <code>M</code> 16, beside 768 bytes of codes at 768 dimensions. Inferred: this is part of why memory is above JVector's (<a href="https://github.com/humemai/tiervec/issues/121">#121</a>). Bytes per row by array were not measured.</td>
+<td><code>bytesHeldPerRow</code> at equal recall against the current layout. A format change first needs its decision in <code>docs/SEGMENT-FORMAT.md</code>.</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>S43</td>
+<td>A flat graph without upper layers, as FlatNav does (<a href="https://arxiv.org/abs/2412.01940">arXiv 2412.01940</a>, in VIBE). Item 8 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
+<td>Today the upper layers are <code>upIdx</code>, <code>upOff</code>, and <code>upEdges</code> (<code>SealedGraph.java:29</code>). Cited: about equal recall with less memory in high dimensions. Here the saving is small, since only about 1 in 16 rows has an upper list, and it is not measured.</td>
+<td>recall@10 at matched <code>ef</code> against the layered graph, with <code>bytesHeldPerRow</code>. Equal recall is the bar; the memory saving is expected to be small here.</td>
+<td>not run</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>

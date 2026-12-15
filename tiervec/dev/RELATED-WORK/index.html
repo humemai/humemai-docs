@@ -2043,10 +2043,11 @@
 <p>tiervec cannot claim to be the best vector index for agent memory, and it cannot claim that its whole design follows the state of the art.</p>
 <ul>
 <li>Its overall shape is established practice: an exact buffer for new rows, immutable index segments, delete markers, background merges, and the host's rows as the source of truth.</li>
-<li>It is behind on filtered search, on memory per vector, and on the update rules of graphs that live through deletes. At the time of the review it was also behind on batch visibility under a steady stream of commits; a search now reads one version (<a href="https://github.com/humemai/tiervec/issues/163">#163</a>).</li>
+<li>It is behind on filtered search, on memory access in the walk, on memory per vector, and on the update rules of graphs that live through deletes. At the time of the review it was also behind on batch visibility under a steady stream of commits; a search now reads one version (<a href="https://github.com/humemai/tiervec/issues/163">#163</a>).</li>
 <li>Under churn, only counts are measured so far: the <a href="../SCREEN-IDEAS/">screen</a> scores recall and distance computations over streams of updates and deletes. There is no latency under writes against another library. Thousands of small collections have been measured since this review, against tiervec itself only (<a href="../BENCHMARKS/#many-small-collections">the study</a>).</li>
 <li>The largest open design question is whether segments beat one graph that is updated in place. Published work argues both ways. A screen compares them by counts (<a href="../SCREEN-IDEAS/#segments-against-one-graph-results">results</a>); no timed measurement does.</li>
 </ul>
+<p><strong>Graph walk and memory access.</strong> The layer-0 walk is a sound HNSW, but it does not match the leaders on memory access. Every implementation the <a href="https://github.com/humemai/tiervec/issues/607">#607 review</a> read that leads a benchmark prefetches the rows of unvisited neighbors or scores them in batches. tiervec scores one neighbor at a time and issues no prefetch, so the walk is behind on this point. The evidence is <a href="https://arxiv.org/abs/2505.17810">VIBE</a> (JDMLR 2026: 22 implementations, 11 in-distribution datasets, several at 768 and 1024 dimensions), the <a href="https://arxiv.org/abs/2409.17424">Big ANN NeurIPS'23 report</a>, and the source code of Glass, hnswlib, FAISS, Lucene, and USearch. <a href="https://ann-benchmarks.com">ann-benchmarks</a> was not usable for ranking: it publishes plots only, its README says it is no longer actively maintained, and its datasets stop at 960 dimensions.</p>
 <table>
 <thead>
 <tr>
@@ -2336,6 +2337,7 @@
 <h2 id="where-tiervec-is-not-best-today">Where tiervec is not best today<a class="headerlink" href="#where-tiervec-is-not-best-today" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Filtered search has no filter-aware walk and untested thresholds.</li>
+<li>The walk scores one neighbor at a time, with no prefetch or batching, while every leading implementation read in the <a href="https://github.com/humemai/tiervec/issues/607">#607 review</a> prefetches or batches the neighbor rows.</li>
 <li>Memory per vector is bound by fp32, and was higher than JVector's in the one posted comparison.</li>
 <li>Restart time is measured only per small tier (<a href="../BENCHMARKS/#many-small-collections">the study</a>).</li>
 <li>The default merge rewrites whole graphs, and the default merge policy searches several segments.</li>
