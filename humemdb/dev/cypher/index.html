@@ -2495,7 +2495,7 @@
 <li>PostgreSQL's <code>::type</code> cast of a value that is not a vector (<code>created::date</code>, <code>id::text</code>) is not read: HumemDB's SQL is SQLite's, which has no such cast. A statement that fails on it is refused with the SQLite form: <code>date(x)</code>, <code>datetime(x)</code>, <code>CAST(x AS INTEGER)</code>, <code>CAST(x AS REAL)</code> or <code>CAST(x AS TEXT)</code> (#618).</li>
 <li>The operators have no precedence of their own: the statement is rewritten before SQLite reads it, so each operand is one name, parameter, literal, function call, or parenthesised expression. An operand beside <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>||</code>, or beside another distance operator (<code>a &lt;=&gt; b &lt;=&gt; c</code>) is refused with the fix: wrap it in parentheses. A distance compares like a number: <code>WHERE a &lt;=&gt; ? &lt; 0.5</code>.</li>
 <li>One difference from pgvector: the cosine distance of a zero vector is 1 here (pgvector gives NaN), so a zero vector ranks as far from every query without breaking the sort. A vector of the wrong length is an error in both.</li>
-<li><code>CREATE INDEX ... USING hnsw (embedding vector_cosine_ops)</code> is not read: the index statement is <code>CREATE VECTOR INDEX</code> above.</li>
+<li>pgvector's index statement is read as <code>CREATE VECTOR INDEX</code> (#617): <code>CREATE INDEX [IF NOT EXISTS] name ON table USING hnsw (embedding vector_cosine_ops)</code>, or <code>USING ivfflat</code>, or <code>vector_l2_ops</code>. SQLite's <code>CREATE INDEX</code> has no <code>USING</code>, so no SQLite statement changes its answer. The method word is an alias: it chooses no algorithm, and the index is HumemDB's own (a <code>vec1</code> table today), which is what the catalog shows (<code>humemdb_vec_&lt;name&gt;</code>, declared <code>USING vec1</code>) and never <code>hnsw</code>. The operator class sets the metric: <code>vector_cosine_ops</code> is <code>'cosine'</code> and <code>vector_l2_ops</code> is <code>'l2'</code>. A <code>WITH (m = 16, ef_construction = 64)</code> or <code>WITH (lists = 100)</code> list is refused with the fix (drop the <code>WITH</code> clause: HumemDB picks its own parameters), never ignored. <code>vector_ip_ops</code> is refused too, since no index ranks by the inner product (<code>&lt;#&gt;</code> runs as an exact scan), as is any other operator class or method word.</li>
 </ul>
 <p>What the index changes and what it does not:</p>
 <ul>
@@ -2540,7 +2540,7 @@
 </tr>
 </tbody>
 </table>
-<p>pgvector's <code>&lt;=&gt;</code> is not accepted: SQLite cannot parse it, and HumemDB has no SQL parser yet (<a href="https://github.com/humemai/humemdb/issues/566">#566</a>). <code>vec1</code>'s own table-valued search stays usable as <a href="#keyword-and-vector-search">the Cypher index above</a> creates it, but this is the form to write.</p>
+<p><code>vec1</code>'s own table-valued search stays usable as <a href="#keyword-and-vector-search">the Cypher index above</a> creates it, but this is the form to write.</p>
 
 
 
