@@ -1624,6 +1624,13 @@
 <td>the comparison arm of <a href="../AGENT-MEMORY-BENCHMARK/#the-lucene-arm">the agent-memory benchmark</a>: it drives an <code>IndexWriter</code> through the public API, with a codec built from Lucene's public vector format classes. It is a dependency of the benchmark, not of the library. No Lucene code is copied; one method of the arm restates the rule by which Lucene gives a segment a graph, to count those segments.</td>
 </tr>
 <tr>
+<td>SQLite <code>vec1</code> (<code>ext/vec1/vec1.c</code>, SQLite 3.55.0, <code>VEC1_VERSION</code> 0.8)</td>
+<td>3.55.0</td>
+<td>public domain (the SQLite blessing in the file header)</td>
+<td>the comparison harness only (<code>bench/vec1</code>), compiled into its binary, byte for byte as released (<code>bench/vec1/vec1/PIN</code> holds the SHA-256)</td>
+<td>the comparison arm of <a href="https://github.com/humemai/tiervec/issues/502">#502</a>: the file is vendored so that <code>vec1</code> and tiervec run on one SQLite build. It is a dependency of the harness, not of the library.</td>
+</tr>
+<tr>
 <td>Sivic and Zisserman, inverted file (paper)</td>
 <td>ICCV 2003</td>
 <td>n/a (paper)</td>
