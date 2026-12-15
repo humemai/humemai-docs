@@ -927,6 +927,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Vector search in SQL">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pgvector-operators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgvector operators
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1305,6 +1322,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Vector search in SQL">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pgvector-operators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgvector operators
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2353,7 +2387,7 @@
 </tr>
 <tr>
 <td><code>vector_distance(a, b, metric)</code></td>
-<td>the exact distance between two vectors: <code>1 - cos</code> for <code>'cosine'</code> (the number of <code>vec1_cos_distance</code>), and the Euclidean distance for <code>'l2'</code> (the square root of <code>vec1_l2_distance</code>). A smaller number is nearer. Each vector is a float32 blob (<code>dimensions * 4</code> bytes) or a JSON array as text such as <code>'[0.1, 0.9]'</code>; null gives null</td>
+<td>the exact distance between two vectors: <code>1 - cos</code> for <code>'cosine'</code> (the number of <code>vec1_cos_distance</code>), and the Euclidean distance for <code>'l2'</code> (the square root of <code>vec1_l2_distance</code>). the negative inner product for <code>'ip'</code> (no index serves it). A smaller number is nearer. Each vector is a float32 blob (<code>dimensions * 4</code> bytes) or a JSON array as text such as <code>'[0.1, 0.9]'</code>; null gives null</td>
 </tr>
 <tr>
 <td><code>SELECT ... FROM t ORDER BY vector_distance(column, ?, 'metric') [ASC] LIMIT k</code></td>
@@ -2401,6 +2435,67 @@
 <a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>[(3,)]
 <a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>SQLite: vector_distance: the vectors differ in length (3 and 2 floats): the query vector must have the dimensions of the column
 </code></pre></div>
+<h3 id="pgvector-operators">pgvector operators<a class="headerlink" href="#pgvector-operators" title="Permanent link">&para;</a></h3>
+<p>An agent or a user who writes pgvector's SQL gets the same answers. The three distance operators are read as <code>vector_distance</code> with pgvector's definitions, so <code>ORDER BY embedding &lt;=&gt; ? LIMIT 10</code> is answered from the index exactly as the <code>vector_distance</code> form is, and an operator works in a <code>SELECT</code> list and a <code>WHERE</code> too.</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>pgvector's meaning</th>
+<th>Same as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a &lt;=&gt; b</code></td>
+<td>cosine distance, <code>1 - cos</code></td>
+<td><code>vector_distance(a, b, 'cosine')</code>, index-served</td>
+</tr>
+<tr>
+<td><code>a &lt;-&gt; b</code></td>
+<td>Euclidean (L2) distance</td>
+<td><code>vector_distance(a, b, 'l2')</code>, index-served</td>
+</tr>
+<tr>
+<td><code>a &lt;#&gt; b</code></td>
+<td>the negative inner product (a smaller number is a larger inner product, so an ascending <code>ORDER BY</code> ranks by the inner product, largest first)</td>
+<td><code>vector_distance(a, b, 'ip')</code>, an exact scan: no index ranks by it</td>
+</tr>
+</tbody>
+</table>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">humemdb</span>
+<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a><span class="n">db</span> <span class="o">=</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="n">db</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span>
+<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="sd">    CREATE TABLE memory(id INTEGER PRIMARY KEY, embedding BLOB);</span>
+<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="sd">    INSERT INTO memory VALUES</span>
+<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a><span class="sd">        (1, vec1_from_json('[1, 0]')),</span>
+<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a><span class="sd">        (2, vec1_from_json('[0, 2]')),</span>
+<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a><span class="sd">        (3, vec1_from_json('[3, 4]'));</span>
+<a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a><span class="sd">    """</span>
+<a id="__codelineno-42-12" name="__codelineno-42-12" href="#__codelineno-42-12"></a><span class="p">)</span>
+<a id="__codelineno-42-13" name="__codelineno-42-13" href="#__codelineno-42-13"></a><span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-42-14" name="__codelineno-42-14" href="#__codelineno-42-14"></a>    <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<a id="__codelineno-42-15" name="__codelineno-42-15" href="#__codelineno-42-15"></a>        <span class="s2">"SELECT id, round(embedding &lt;=&gt; ?1, 4), round(embedding &lt;-&gt; ?1, 4), round(embedding &lt;#&gt; ?1, 4) "</span>
+<a id="__codelineno-42-16" name="__codelineno-42-16" href="#__codelineno-42-16"></a>        <span class="s2">"FROM memory WHERE embedding &lt;-&gt; ?1 &lt; 4 ORDER BY embedding &lt;#&gt; ?1 LIMIT 2"</span><span class="p">,</span>
+<a id="__codelineno-42-17" name="__codelineno-42-17" href="#__codelineno-42-17"></a>        <span class="p">(</span><span class="s2">"[3, 4]"</span><span class="p">,),</span>
+<a id="__codelineno-42-18" name="__codelineno-42-18" href="#__codelineno-42-18"></a>    <span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<a id="__codelineno-42-19" name="__codelineno-42-19" href="#__codelineno-42-19"></a><span class="p">)</span>
+<a id="__codelineno-42-20" name="__codelineno-42-20" href="#__codelineno-42-20"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-42-21" name="__codelineno-42-21" href="#__codelineno-42-21"></a>    <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT id FROM memory ORDER BY embedding &lt;=&gt; ?1::halfvec LIMIT 1"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"[3, 4]"</span><span class="p">,))</span>
+<a id="__codelineno-42-22" name="__codelineno-42-22" href="#__codelineno-42-22"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">ProgrammingError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<a id="__codelineno-42-23" name="__codelineno-42-23" href="#__codelineno-42-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>[(3, 0.0, 0.0, -25.0), (2, 0.2, 3.6056, -8.0)]
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>misuse: `::halfvec` is not supported: HumemDB vectors are float32, pgvector's `vector`: drop the cast, or write `::vector`
+</code></pre></div>
+<ul>
+<li>Write the query vector as a parameter bound to a float32 blob or to a JSON array text, as a text literal <code>'[1,2,3]'</code>, or as <code>vec1_from_json(?)</code>. A <code>::vector</code> or <code>::vector(3)</code> cast after an operand is dropped, since a text or blob is a vector as it is; any other cast (<code>::halfvec</code>, <code>::sparsevec</code>) is refused with the fix named.</li>
+<li>The operators have no precedence of their own: the statement is rewritten before SQLite reads it, so each operand is one name, parameter, literal, function call, or parenthesised expression. An operand beside <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>||</code>, or beside another distance operator (<code>a &lt;=&gt; b &lt;=&gt; c</code>) is refused with the fix: wrap it in parentheses. A distance compares like a number: <code>WHERE a &lt;=&gt; ? &lt; 0.5</code>.</li>
+<li>One difference from pgvector: the cosine distance of a zero vector is 1 here (pgvector gives NaN), so a zero vector ranks as far from every query without breaking the sort. A vector of the wrong length is an error in both.</li>
+<li><code>CREATE INDEX ... USING hnsw (embedding vector_cosine_ops)</code> is not read: the index statement is <code>CREATE VECTOR INDEX</code> above.</li>
+</ul>
 <p>What the index changes and what it does not:</p>
 <ul>
 <li>The result is the same with and without the index (the test that guards it compares ids and distances on 200 rows, for integer and text keys, and both metrics). The index changes the time, not the answer. The statement is recognised by its shape and nothing more: one <code>SELECT</code> over one table (an alias is fine), <code>ORDER BY vector_distance(...)</code> as the only sort key with <code>ASC</code> or no direction, and a <code>LIMIT</code> that is a number or a parameter. A query vector may be a parameter, a JSON text, or a call such as <code>vec1_from_json(?)</code>, but not a column. Any other statement runs as SQLite runs it, which is the exact scan.</li>
