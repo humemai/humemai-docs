@@ -978,7 +978,7 @@
 <td>works</td>
 </tr>
 <tr>
-<td>DuckDB for analytics: the maintained copy and a routed read (<code>Database::query_on</code>, cargo feature <code>analytics</code>, off by default) run a read on DuckDB only when SQLite's answer is certain to be the same, and say which engine ran it. Not built yet: the translation that keeps SQLite's meaning for more statements (<a href="https://github.com/humemai/humemdb/issues/49">#49</a>), automatic choice of the engine, the Python call. tiervec</td>
+<td>DuckDB for analytics: the maintained copy and and the automatic choice of the engine (<code>Database::query</code>, cargo feature <code>analytics</code>, off by default) run a read on DuckDB only when SQLite's answer is certain to be the same and the predicted saving beats the catch-up wait; <code>query_routed</code> says which engine ran it and why. Not built yet: the translation that keeps SQLite's meaning for more statements (<a href="https://github.com/humemai/humemdb/issues/49">#49</a>), the Python call. tiervec</td>
 <td>not built</td>
 </tr>
 </tbody>
