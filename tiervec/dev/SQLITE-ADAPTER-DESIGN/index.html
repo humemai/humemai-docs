@@ -1782,7 +1782,7 @@
 <tbody>
 <tr>
 <td>Every call that writes</td>
-<td>Runs inside <code>SAVEPOINT tv_atomic</code> (<code>atomically</code>, <code>atomically_unless</code>). Inside the host's transaction the savepoint is a nested one, so the host's <code>COMMIT</code> or <code>ROLLBACK</code> decides. On an idle connection the savepoint opens a transaction of its own, which the <code>RELEASE</code> commits (autocommit semantics, as for any single statement). A failure rolls the savepoint back, or the whole opened transaction; if even that fails the error is <code>Cleanup</code> and says to roll the host's transaction back</td>
+<td>Runs inside <code>SAVEPOINT tv_atomic</code> (<code>atomically</code>, <code>atomically_unless</code>). Inside the host's transaction the savepoint is a nested one, so the host's <code>COMMIT</code> or <code>ROLLBACK</code> decides. On an idle connection a call that writes begins <code>BEGIN IMMEDIATE</code> and ends with <code>COMMIT</code> (autocommit semantics, as for any single statement; slice 2, departure 2 below), and a call that only reads opens a deferred savepoint. A failure rolls the savepoint back, or the whole opened transaction; if even that fails the error is <code>Cleanup</code> and says to roll the host's transaction back</td>
 <td>191-246</td>
 </tr>
 <tr>
@@ -1850,7 +1850,7 @@
 <p>Where today's adapter departs from the direction, or has not shown that it meets it:</p>
 <ol>
 <li><strong>No crash test.</strong> Nothing kills the process in a transaction that holds an index change. The file tier has one (<code>rust/tests/crash.rs</code>: kill loop, injected faults, power-cut orders). The SQLite adapter has rollback and reopen tests (<code>rust/tests/sqlite.rs:170</code>, <code>:231</code>) but no process kill and no fault injection. Slice 1 of this page adds the kill test. The SQLite file system itself is the host's, so a power-cut model of the page cache is a test of SQLite, not of the adapter; the adapter's claim is only "every write is in the host's transaction".</li>
-<li><strong>Deferred savepoint, read then write.</strong> <code>atomically</code> and <code>atomically_unless</code> open <code>SAVEPOINT</code> (deferred). <code>publish</code> and <code>publish_merge</code> read first (<code>check_instance</code>, <code>manifest_version</code>) and write afterwards. In WAL mode a connection that read, and whose snapshot another connection's commit has since made old, gets <code>SQLITE_BUSY_SNAPSHOT</code> at its first write, and the busy handler does not wait for it. The plan check would have answered <code>Ok(false)</code> ("prepare again"); the caller gets an error instead. Suspected from the SQLite rules and not yet reproduced: the first test of slice 2 reproduces it. The fix is <code>BEGIN IMMEDIATE</code> when the adapter owns the transaction, and, when it runs inside the host's, a documented requirement that the host's transaction is a write transaction before it calls <code>publish</code>.</li>
+<li><strong>Deferred savepoint, read then write (fixed in slice 2).</strong> <code>atomically</code> and <code>atomically_unless</code> opened <code>SAVEPOINT</code> (deferred) on an idle connection, and <code>publish</code> and <code>publish_merge</code> read first (<code>check_instance</code>, <code>manifest_version</code>) and wrote afterwards. In WAL mode a connection that read, and whose snapshot another connection's commit has since made old, gets <code>SQLITE_BUSY_SNAPSHOT</code> at its first write, and the busy handler does not wait for it, so a publish could end as <code>database is locked</code> where the plan check would have answered <code>Ok(false)</code>. Reproduced by <code>a_publish_on_an_idle_wal_connection_is_not_a_busy_snapshot_error</code> (<code>rust/tests/sqlite_txn.rs</code>): an authorizer on connection A fires when A prepares its first write, after its read, and there connection B commits; before the fix the publish returned <code>Err("sqlite: database is locked")</code>. Fix: a call that writes begins with <code>BEGIN IMMEDIATE</code> when the connection is idle (and ends with <code>COMMIT</code>), so it holds the write lock from its first statement; a call that only reads (<code>reading</code>: <code>open</code>, <code>search</code>, <code>prepare_seal</code>, <code>prepare_merge</code>) keeps the deferred form and never blocks a writer. Inside the host's transaction the adapter nests a <code>SAVEPOINT</code> as before and cannot choose: a host whose transaction began deferred and has read, after another connection committed, gets the busy error at the adapter's first write, as it would at its own. The host begins its transaction with <code>BEGIN IMMEDIATE</code> when it will call the adapter's writes (documented on <code>begin_scope</code>). No retry loop: the error stays an error.</li>
 <li><strong>Whole images, read whole, in heap.</strong> An image is one value of up to 256 MB per part, written once per seal or merge (write amplification of a merge is the size of its inputs) and read entirely on the first search after open, and again when a merge or a seal publishes a segment that the connection has not cached. There is no read of a part of an image, no <code>mmap</code>, and no sharing of the loaded bytes between connections of one process (each handle has its own cache). Cold start after a reopen is O(index bytes). This is the cost of keeping the segment format identical to the file tier. A host with a large index needs paged access (section 4, slice 4).</li>
 <li><strong>Only structural checks at open.</strong> <code>open</code> checks the manifest. A segment row without image parts, or the other way round, is found by the first search that loads it (<code>read_image</code>: "has no image rows"). The segment image has the checks of the segment format at parse. There is no <code>check</code> call that a host can run at startup or after an unclean shutdown. SQLite's own journal already guarantees that the manifest, segment rows, and images of a committed transaction are all there or none is, so this is a guard against a bug, not against a crash.</li>
 <li><strong><code>hidden_bits</code> is rebuilt at every search</strong>, one scan of <code>_tv_del</code> per segment (1502). The cost grows with the marks, not with the query.</li>
@@ -1955,19 +1955,19 @@
 <td>1</td>
 </tr>
 <tr>
-<td>Kill at each named step of a publish</td>
-<td>a child with an env var that aborts at step k of the seal (after the manifest bump, after the segment row, after each image part, before commit), for seal and merge, own-vector and host column; parent asserts the previous state, whole</td>
+<td>Kill at each named step of a publish (<code>sqlite_crash.rs</code>, feature <code>kill-points</code>)</td>
+<td>a child with <code>TIERVEC_KILL_AT</code> ends itself with SIGKILL at a named step: seal at <code>seal.bumped</code>, <code>seal.segment_row</code>, <code>seal.image_part.K</code> (K = 0..3, images are several parts under a 2048-byte value limit), <code>seal.end</code> (all written, not committed); merge at <code>merge.bumped</code>, <code>merge.inputs_removed</code>, <code>merge.segment_row.0</code>, <code>merge.image_part.K</code>, <code>merge.rows_moved</code>, <code>merge.end</code>. Run for own-vector and host column, a seal on an idle connection and inside the host's transaction. The parent asserts <code>integrity_check</code> ok, segment rows equal image rows, no deleted hit, and the state (count, tail, segments, parts, manifest version, hits) equal to the one before the call; then the call runs to its end</td>
 <td>2</td>
 </tr>
 <tr>
-<td>Rollback matrix</td>
-<td>rollback after each of add, delete, seal, merge, <code>drop_index</code>, <code>create</code>, and a host-column write; then search and <code>len</code> equal the pre-transaction values; savepoint rollback of the host inside a seal</td>
-<td>2 (partly exists, <code>sqlite.rs:170</code>)</td>
+<td>Rollback matrix (<code>sqlite_txn.rs</code>)</td>
+<td>host <code>BEGIN</code> or <code>BEGIN IMMEDIATE</code>, then add, delete, replace, seal, or add, delete, seal together (own-vector, and host-column writes), <code>ROLLBACK</code>; the answers of the index (count, tail, segments, manifest version, hits of 50 queries) equal those before the <code>BEGIN</code>, on the same handle, on a second connection, and after a reopen. Merge is refused inside a transaction, so it is not in the matrix; <code>create</code>, <code>drop_index</code>, and the savepoint rollback of the host inside a seal stay with the existing tests (<code>sqlite.rs:170</code>, <code>:231</code>)</td>
+<td>2</td>
 </tr>
 <tr>
-<td>BUSY_SNAPSHOT</td>
-<td>two connections in WAL: A reads, B commits, A publishes; today an error (departure 2), after the fix <code>Ok(false)</code></td>
-<td>2</td>
+<td>BUSY_SNAPSHOT (<code>sqlite_txn.rs</code>)</td>
+<td>two connections in WAL: A reads, B tries to commit between A's read and A's write; before the fix an error (departure 2), after it A holds the lock and B waits; a stale plan gives <code>Ok(false)</code></td>
+<td>2, done</td>
 </tr>
 <tr>
 <td>Fault injection</td>
@@ -1998,8 +1998,8 @@
 </table>
 <h2 id="4-slices-in-order">4. Slices, in order<a class="headerlink" href="#4-slices-in-order" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Kill test (this PR).</strong> <code>rust/tests/sqlite_crash.rs</code> and its CI line. No change to <code>sqlite.rs</code>. Result: it passes today (6 kills in 0.5 s), so the atomicity of the adapter under <code>kill -9</code> is now tested, not only claimed.</li>
-<li><strong>Reproduce and fix the busy upgrade (departure 2), named-step kills, rollback matrix.</strong> Small changes in <code>atomically*</code>: <code>BEGIN IMMEDIATE</code> when the connection is idle; a documented precondition when it is not.</li>
+<li><strong>Kill test (done).</strong> <code>rust/tests/sqlite_crash.rs</code> and its CI line. No change to <code>sqlite.rs</code>. Result: it passes today (6 kills in 0.5 s), so the atomicity of the adapter under <code>kill -9</code> is now tested, not only claimed.</li>
+<li><strong>Busy upgrade (departure 2), named-step kills, rollback matrix. Done.</strong> <code>atomically*</code> begin with <code>BEGIN IMMEDIATE</code> on an idle connection; read-only calls use <code>reading</code>; the three test groups of section 3 are <code>sqlite_txn.rs</code> and the <code>steps</code> module of <code>sqlite_crash.rs</code>.</li>
 <li><strong><code>check</code> call and rebuild path; fault injection</strong> if a VFS hook is available.</li>
 <li><strong>Paged images.</strong> Read a segment by parts or by page (<code>sqlite3_blob_open</code> incremental I/O) and keep one parsed copy per process, so reopen is not O(index bytes). Needs the segment reader to take a positioned read; a larger change to <code>segment.rs</code>, gated on a measurement of cold start from slice 3.</li>
 <li><strong>Incremental <code>hidden_bits</code></strong> (cache by <code>manifest.version</code> and the mark count), and the host-column triggers' cost under a bulk update.</li>
