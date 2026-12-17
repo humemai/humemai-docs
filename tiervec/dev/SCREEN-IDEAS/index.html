@@ -1523,6 +1523,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The construction precision screen">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#s46-the-rust-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S46: the Rust form
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2570,6 +2587,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The construction precision screen">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#s46-the-rust-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S46: the Rust form
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3598,6 +3632,13 @@
 <td>The three bars of the <a href="#the-construction-precision-screen">construction precision screen</a>, on <code>dbpedia768</code> and <code>dbpedia1536</code> with each of the seeds 1, 2, and 3</td>
 <td>both arms miss bar 2 (build time); recall and bytes held, also at 768 and with the fp16 widening vectorized; see <a href="#s45-results">S45 results</a> and <a href="#s45-rerun">S45 rerun</a></td>
 </tr>
+<tr>
+<td>S46</td>
+<td>The Rust form of S45, with the instructions that the CPU has for int8 and fp16: arms <code>fp32</code> (today), <code>fp16</code> (rows widened with F16C), <code>sq8</code> (today's asymmetric SQ8 kernel), and <code>sq8sym</code> (the query row quantized like the rows, and an int8 dot product with AVX-VNNI <code>vpdpbusd</code>, AVX2 <code>vpmovsxbw</code> and <code>vpmaddwd</code>, or NEON <code>sdot</code>, with a portable form that every SIMD form equals exactly); <a href="https://github.com/humemai/tiervec/issues/642">#642</a>, step 2 (the plan of its <a href="https://github.com/humemai/tiervec/issues/642#issuecomment-7809833321">comment of 2026-12-17</a>)</td>
+<td>The Java <code>sq8</code> arm was no faster than <code>fp32</code> because its distance does more arithmetic per code than the fp32 one. An integer dot product does less, so <code>sq8sym</code> is expected to build faster than <code>fp32</code>; that is the question, not a given.</td>
+<td>The three bars of <a href="#the-construction-precision-screen">S45</a>, unchanged, on <code>dbpedia768</code> and <code>dbpedia1536</code> with each of the seeds 1, 2, and 3, judged for each architecture (x86-64 and Arm runners) on its own; the rules are those of the plan comment</td>
+<td>not run; the program is <code>rust/examples/build642.rs</code>, and the workflow is <code>quant-recall.yml</code> with <code>study=build-rust</code></td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3989,6 +4030,8 @@
 <li>Data, queries, and seeds as in the <a href="#the-quantization-screens">quantization screens</a>: <code>dbpedia768</code> and <code>dbpedia1536</code>, 100,000 rows in a random order drawn from the seed, 1,000 queries, cosine, <code>k</code> 10, default parameters with SQ8 codes, rows added one at a time in one thread. Every arm is searched by the library the same way (SQ8 walk, fp32 rerank) at <code>ef</code> 10, 20, 30, 40, 60, 80, 100, 140, 200, 280, 400, 560, and 800; the truth is an exact scan in fp32. Each arm runs in its own JVM. Build time is wall time on a shared runner, with the arms one after the other in the same job.</li>
 </ul>
 <p><strong>Bars of S45</strong>, judged for <code>fp16</code> and for <code>sq8</code> against <code>fp32</code>, in each run: (1) the largest recall@10 deficit to <code>fp32</code> over the grid is at most 0.005; (2) the build time is at most 2.0 times that of <code>fp32</code>; (3) the bytes per vector that construction reads are at most 0.51 times (<code>fp16</code>, arithmetic 0.50) and 0.30 times (<code>sq8</code>, arithmetic 0.25 at both dimensions) those of <code>fp32</code>. The first <code>ef</code> that reaches recall 0.95 and 0.99, the heap after the build, and the heap peak are reported and not judged. A pass leads to step 2 (the fp16 copy at 1M on Wikipedia Cohere 768 and Caselaw 1536) and step 3 (peak memory of the largest merge) for that arm, and changes no default. A miss parks the arm with the measured gap as its revisit condition; a miss of bar 2 alone, caused by the scalar widening loop of the <code>fp16</code> arm, would be revisited with a vectorized widening. A smoke of the program on generated vectors (20,000 rows, 128 dimensions, not data of the screen) ran before the bound of bar 2 was set to 2.0; it showed build times of about 2.2 times (<code>fp16</code>) and 1.7 times (<code>sq8</code>) with no recall difference.</p>
+<h3 id="s46-the-rust-form">S46: the Rust form<a class="headerlink" href="#s46-the-rust-form" title="Permanent link">&para;</a></h3>
+<p>Screen S46 is the Rust form of the construction precision screen. Its rules are the ones of the <a href="https://github.com/humemai/tiervec/issues/642#issuecomment-7809833321">plan of #642</a>, written on 2026-12-17 before any run; this section does not restate or change them. Arms: <code>fp32</code>, <code>fp16</code>, <code>sq8</code>, and <code>sq8sym</code>; data, rows, seeds, <code>ef</code> grid, and the three bars as in S45. The Rust crate has the option <code>GraphParams::build_precision</code> (<code>BuildPrecision::Fp32</code>, <code>Fp16</code>, <code>Sq8</code>, <code>Sq8Sym</code>), whose default is the build of before, bit for bit (a test holds its graph hashes). The program is <code>rust/examples/build642.rs</code> (one process per arm); it reads the data and draws the row order as <code>BuildPrecisionScreen</code> does, writes <code>arm.tsv</code> and <code>curve.tsv</code> in the same columns with the columns <code>arch</code>, <code>kernel</code> (the kernel that ran: <code>avxvnni</code>, <code>avx2</code>, <code>neon-dotprod</code>, <code>f16c</code>, <code>avx2-fma</code>, <code>neon</code>, or <code>portable</code>) and <code>cpu</code> after them, and <code>results/642/report.py</code> judges them, per architecture. The <code>sq8sym</code> arm reads the sum of the codes of each row beside the codes, base, delta, and norm, so its bytes per vector are <code>dim + 16</code>. It is run by <code>gh workflow run quant-recall.yml --ref &lt;branch&gt; -f study=build-rust -f seeds=1,2,3</code> on an x86-64 and an Arm GitHub runner (12 jobs); a shared runner has whatever CPU it has, and the <code>kernel</code> and <code>cpu</code> columns say which path a result measured. Nothing here is a timed run.</p>
 <h2 id="the-size-threshold-screen">The size-threshold screen<a class="headerlink" href="#the-size-threshold-screen" title="Permanent link">&para;</a></h2>
 <p>Screen S26, rank 3 of the <a href="../TIER-POLICY/">tier policy</a>: the sweep of <code>smallLimit</code> and <code>tailLimit</code> that <a href="https://github.com/humemai/tiervec/issues/4">#4</a> asks for, and the seal by age that the policy read from <code>TieredIndex.sealDue</code> (once the tier holds <code>smallLimit</code> live rows, a non-empty tail older than <code>tailAgeMs</code> is sealed, one row included). These rules were written on 2026-11-30, before the first run on CI. Before them the harness had compiled and run one local smoke (shape <code>p2000</code>, one turnover, seed 1) to check the setup and the run time; it is not read as a result. It times nothing and changes no default and no public API.</p>
 <ul>
