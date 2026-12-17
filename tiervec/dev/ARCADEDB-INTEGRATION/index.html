@@ -775,6 +775,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Packaging">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resource-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resource layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-jvm-picks-and-loads-the-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the JVM picks and loads the library
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#graalvm-native-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraalVM native image
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1676,6 +1715,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Packaging">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resource-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resource layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-jvm-picks-and-loads-the-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the JVM picks and loads the library
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#graalvm-native-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraalVM native image
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1829,6 +1907,79 @@
 <h2 id="packaging">Packaging<a class="headerlink" href="#packaging" title="Permanent link">&para;</a></h2>
 <p>One JAR carries a native library per platform, as sqlite-jdbc and zstd-jni do. The platforms are the seven that <code>release-bindings.yml</code> already builds for the Python and Node packages: Linux x86-64 and aarch64 (glibc and musl), macOS arm64 and x86-64, and Windows x64. The C library joins that build matrix. The JVM loads the library for its platform at start, and the native-image build links it beside the binary.</p>
 <p>Each library carries the portable kernels and the SIMD ones, picked at run time from the CPU (see <a href="../QUANTIZATION/">QUANTIZATION.md</a>), so one library per platform covers old and new CPUs. No build is tied to one CPU.</p>
+<h3 id="resource-layout">Resource layout<a class="headerlink" href="#resource-layout" title="Permanent link">&para;</a></h3>
+<p>The workflow <code>native-library.yml</code> builds <code>rust/c</code> for the seven platforms and uploads one artifact per platform (<code>native-&lt;platform&gt;</code>); merged, they are the resource tree of the JAR. The header is the artifact <code>tiervec-header</code> (<code>rust/c/include/tiervec.h</code>). No build sets <code>target-cpu</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Platform folder</th>
+<th>Library file</th>
+<th>Built on</th>
+<th>Linked against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>native/linux-x86_64/</code></td>
+<td><code>libtiervec.so</code></td>
+<td><code>ubuntu-latest</code></td>
+<td>glibc 2.17 or newer (cargo-zigbuild)</td>
+</tr>
+<tr>
+<td><code>native/linux-aarch64/</code></td>
+<td><code>libtiervec.so</code></td>
+<td><code>ubuntu-24.04-arm</code></td>
+<td>glibc 2.17 or newer</td>
+</tr>
+<tr>
+<td><code>native/linux-x86_64-musl/</code></td>
+<td><code>libtiervec.so</code></td>
+<td><code>ubuntu-latest</code></td>
+<td>musl, dynamic (<code>-C target-feature=-crt-static</code>)</td>
+</tr>
+<tr>
+<td><code>native/linux-aarch64-musl/</code></td>
+<td><code>libtiervec.so</code></td>
+<td><code>ubuntu-24.04-arm</code></td>
+<td>musl, dynamic</td>
+</tr>
+<tr>
+<td><code>native/macos-aarch64/</code></td>
+<td><code>libtiervec.dylib</code></td>
+<td><code>macos-15</code></td>
+<td>system</td>
+</tr>
+<tr>
+<td><code>native/macos-x86_64/</code></td>
+<td><code>libtiervec.dylib</code></td>
+<td><code>macos-15-intel</code></td>
+<td>system</td>
+</tr>
+<tr>
+<td><code>native/windows-x86_64/</code></td>
+<td><code>tiervec.dll</code></td>
+<td><code>windows-latest</code></td>
+<td>MSVC runtime</td>
+</tr>
+</tbody>
+</table>
+<p>Every job checks the library it built: each <code>tv_</code> function of the header is exported, and a flat index adds 100 vectors and finds one, through ctypes (<code>rust/c/tests/smoke.py</code>; on Alpine for the musl platforms) and, except on musl, through the Java loader on JDK 25 (<code>java-ffm/</code>). The JAR job itself (collect the artifacts, write the JAR, run the loader test from the JAR) is the rest of <a href="https://github.com/humemai/tiervec/issues/652">#652</a>.</p>
+<h3 id="how-the-jvm-picks-and-loads-the-library">How the JVM picks and loads the library<a class="headerlink" href="#how-the-jvm-picks-and-loads-the-library" title="Permanent link">&para;</a></h3>
+<p><code>java-ffm/src/ai/humem/tiervec/ffm/TiervecNative.java</code> has no dependencies and needs JDK 22 or newer (FFM is final).</p>
+<ol>
+<li>The platform folder is <code>&lt;os&gt;-&lt;cpu&gt;[-musl]</code>. <code>os</code> comes from <code>os.name</code> (<code>linux</code>, <code>macos</code>, <code>windows</code>), <code>cpu</code> from <code>os.arch</code> (<code>amd64</code> and <code>x86_64</code> give <code>x86_64</code>; <code>aarch64</code> and <code>arm64</code> give <code>aarch64</code>; anything else is refused with a message naming the value). On Linux the suffix <code>-musl</code> is added when <code>/lib</code> holds <code>ld-musl-*</code> and there is no glibc loader (<code>/lib64/ld-linux-x86-64.so.2</code>, <code>/lib/ld-linux-aarch64.so.1</code>), so a glibc system with musl installed beside it stays glibc.</li>
+<li>The resource <code>/native/&lt;platform&gt;/&lt;file&gt;</code> is read from the class path.</li>
+<li>Its SHA-256 (first 16 hex digits) names a folder <code>tiervec-native-&lt;hash&gt;</code> under <code>java.io.tmpdir</code>. The file is written there once (to a temporary name, then moved atomically), so two JVMs, or a restart, reuse it and a changed library never collides with an old one.</li>
+<li><code>SymbolLookup.libraryLookup(path, Arena.global())</code> opens it, and <code>Linker.nativeLinker()</code> makes the downcall handles. <code>NativeSmoke</code> shows <code>tv_api_version</code> and a flat search.</li>
+<li>The system property <code>tiervec.native.path</code> names a library file to load instead of the resource (development, and the native image below).</li>
+</ol>
+<p>The loader reports the platform (<code>TiervecNative.platform()</code>). It does not yet report the kernel path (portable, AVX2, AVX-VNNI, <code>sdot</code>), because the C interface has no call that names it; that call is part of #652.</p>
+<h3 id="graalvm-native-image">GraalVM native image<a class="headerlink" href="#graalvm-native-image" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Native image links no JAR resource at run time: the library file sits beside the binary and is loaded by path (<code>tiervec.native.path</code>, set to that file). The build copies the file of the build platform from the artifact tree.</li>
+<li>FFM downcalls are supported by default from GraalVM 25 (Linux and Windows x64, macOS and Linux AArch64). Each downcall shape has to be known at image build time: the <code>FunctionDescriptor</code>s are constants in the code that the build can see, and a <code>reachability-metadata.json</code> entry (<code>"foreign": {"downcalls": [...]}</code>) lists any shape it does not find. There are no upcalls (the design never calls back into Java), so no upcall stubs are registered.</li>
+<li>Run with <code>--enable-native-access=ALL-UNNAMED</code> on HotSpot. The native-image case is not built here yet: it is the second bullet of #652.</li>
+</ul>
 <h2 id="why-the-rust-core">Why the Rust core<a class="headerlink" href="#why-the-rust-core" title="Permanent link">&para;</a></h2>
 <p>Rust reaches the CPU's int8 dot product (AVX-VNNI, Arm <code>sdot</code>) and F16C. Java's Vector API has no int8 dot product operation (it is still incubating in JDK 26, JEP 529; the request from the Lucene developers is JDK-8377386, open). Elasticsearch closed the same gap with native C++ kernels called through Panama (its <code>simdvec</code> library).</p>
 <h2 id="what-the-prototype-measures-first">What the prototype measures first<a class="headerlink" href="#what-the-prototype-measures-first" title="Permanent link">&para;</a></h2>
