@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -624,6 +624,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -715,7 +743,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -2109,6 +2137,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
+<p>All the studies on this page ran on the Java implementation, which was removed on 2026-12-17 (last state: branch <code>java-final</code>), unless a row says Rust. The commands name Java classes that are no longer on <code>main</code>; they are kept because the tables below are checked against them and against the result files. A claim for the Rust build needs its own runs (<a href="https://github.com/humemai/tiervec/issues/321">#321</a>).</p>
 <p>This page lists the studies behind what the repository says about tiervec: the question, what the result does and does not claim, the commit it ran on, the command, and the result files. The files hold numbers only, and the tables here are printed from them by <a href="https://github.com/humemai/tiervec/blob/main/scripts/evidence_tables.py"><code>scripts/evidence_tables.py</code></a>:</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv run scripts/evidence_tables.py --check
 </code></pre></div>
@@ -2358,7 +2387,7 @@
 </tr>
 <tr>
 <td>Command</td>
-<td>Check out the commit, compile the harness as in <a href="../BENCHMARKS/#run-it">Run it</a>, then run one of the commands <a href="#commands">below</a>.</td>
+<td>Check out the commit, compile the harness as in <a href="../BENCHMARKS/#run-it-the-java-harness-removed">Run it</a>, then run one of the commands <a href="#commands">below</a>.</td>
 </tr>
 <tr>
 <td>Order</td>
@@ -2890,7 +2919,7 @@
 </tr>
 <tr>
 <td>Command</td>
-<td>Check out the commit, compile the harness as in <a href="../BENCHMARKS/#run-it">Run it</a>, put the prepared data under <code>data/</code>, then run one of the commands <a href="#commands-on-real-data">below</a>. The runs were pinned to cores 12 to 17 from outside the command.</td>
+<td>Check out the commit, compile the harness as in <a href="../BENCHMARKS/#run-it-the-java-harness-removed">Run it</a>, put the prepared data under <code>data/</code>, then run one of the commands <a href="#commands-on-real-data">below</a>. The runs were pinned to cores 12 to 17 from outside the command.</td>
 </tr>
 <tr>
 <td>Order</td>

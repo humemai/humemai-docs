@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -629,6 +629,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -720,7 +748,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -1821,21 +1849,21 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>The graph that a seal or a merge builds, as a specification: what a second implementation has to do to build the graph that the Java build builds (<a href="https://github.com/humemai/tiervec/blob/main/java/src/main/java/ai/humem/tiervec/GraphIndex.java"><code>GraphIndex</code></a> and <code>TieredIndex.build</code>). The file that results is described in <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>. The Rust build (<a href="https://github.com/humemai/tiervec/blob/main/rust/src/build.rs"><code>rust/src/build.rs</code></a>) was written from this page, and the points that the page did not settle before (<a href="https://github.com/humemai/tiervec/issues/431">#431</a>) were read in the Java source and are written here.</p>
+<p>The graph that a seal or a merge builds, as a specification: what an implementation has to do to build the graph that <a href="https://github.com/humemai/tiervec/blob/main/rust/src/build.rs"><code>rust/src/build.rs</code></a> builds. The file that results is described in <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>. The page was first written from the Java build, which was removed on 2026-12-17 (last state: branch <code>java-final</code>), and the segment files of the <a href="../CONFORMANCE/">conformance set</a> were written by that build; the Rust builder reproduces them byte for byte. The points that the page did not settle before (<a href="https://github.com/humemai/tiervec/issues/431">#431</a>) are written here.</p>
 <h2 id="what-is-deterministic">What is deterministic<a class="headerlink" href="#what-is-deterministic" title="Permanent link">&para;</a></h2>
-<p>A build with one thread is a function of its input: the rows in the order in which they are added (id and vector), the parameters, and the order in which the float kernels add. Two implementations that follow this page give the same arrays, so the same segment file, byte for byte. The conformance set checks that in CI (<a href="../CONFORMANCE/#graphs-that-no-build-reproduces">CONFORMANCE.md</a>).</p>
-<p>A build with more than one thread is not: <code>buildThreads</code> threads each insert a range of the rows into one graph at the same time, and which row sees which links depends on the schedule. Java uses <code>min(buildThreads, rows / 256 + 1)</code> threads, so a build of fewer than 256 rows is sequential whatever the setting. Only recall and structure can be checked for a graph of several threads.</p>
+<p>A build with one thread is a function of its input: the rows in the order in which they are added (id and vector), the parameters, and the order in which the float kernels add. Two implementations that follow this page give the same arrays, so the same segment file, byte for byte. The conformance set checks that in CI (<a href="../CONFORMANCE/#graphs-that-are-not-reproducible">CONFORMANCE.md</a>).</p>
+<p>A build with more than one thread is not: <code>build_threads</code> threads each insert a range of the rows into one graph at the same time, and which row sees which links depends on the schedule. The builder uses <code>min(build_threads, rows / 256 + 1)</code> threads, so a build of fewer than 256 rows is sequential whatever the setting. Only recall and structure can be checked for a graph of several threads.</p>
 <h2 id="input">Input<a class="headerlink" href="#input" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>dim</code>, <code>metric</code> and the parameters <code>M</code>, <code>efConstruction</code>, <code>alpha</code>, <code>seed</code>, <code>sq8</code> (<a href="../DESIGN/#graph-index">DESIGN.md</a>, and the <code>GraphIndex.Params</code> defaults in <a href="../DESIGN/">Config</a>). <code>outsideDraws</code> is 0 (off) except in <a href="#the-outside-slot">The outside slot</a>.</li>
-<li>The rows, in the order of the build. A seal takes the live rows of the frozen tail in the order of their versions, which is the order in which they arrived. A merge takes the live rows of its inputs in the order that <code>TieredIndex.merge</code> gives. Each id occurs once.</li>
-<li>The float kernels <code>dot</code> and <code>l2</code> (squared) in the summation order of the process (the scalar twins, or the lanes of the JVM: <a href="../DESIGN/">DESIGN.md</a>). The build and the search of one segment use the same order. The files of the conformance set are built with the scalar twins.</li>
+<li><code>dim</code>, <code>metric</code> and the parameters <code>M</code>, <code>efConstruction</code>, <code>alpha</code>, <code>seed</code>, <code>sq8</code> (<a href="../DESIGN/#segment-graphs">DESIGN.md</a>, and the <code>GraphParams::defaults</code> in <a href="../DESIGN/">Config</a>). <code>outsideDraws</code> is 0 (off) except in <a href="#the-outside-slot">The outside slot</a>.</li>
+<li>The rows, in the order of the build. A seal takes the live rows of the frozen tail in the order of their versions, which is the order in which they arrived. A merge takes the live rows of its inputs in the order that the merge gives (<code>rust/src/tiered/merge.rs</code>). Each id occurs once.</li>
+<li>The float kernels <code>dot</code> and <code>l2</code> (squared) in the summation order of the process (<code>SumOrder</code>, see <a href="../DESIGN/#kernels-and-the-portable-form">Kernels</a>). The build and the search of one segment use the same order. The files of the conformance set are built with the scalar order (<code>SumOrder::Scalar</code>).</li>
 </ul>
 <h2 id="row-form">Row form<a class="headerlink" href="#row-form" title="Permanent link">&para;</a></h2>
 <p>A row is stored once, in the form the graph uses.</p>
 <ul>
 <li>Under cosine the vector is normalized: the sum of <code>v[i] * v[i]</code> in <code>double</code>, <code>inv = (float) (1.0 / sqrt(sum))</code>, every component multiplied by <code>inv</code> in <code>float</code>; a vector of norm 0 stays as it is. The tail has normalized the vector already, so a sealed row is normalized twice, and the file holds the result of the second normalization. A reader that compares the vectors of a file with the vectors it fed in has to apply both.</li>
-<li>With <code>sq8</code> the row also gets its codes and three numbers (<code>quantize</code>): <code>lo</code> and <code>hi</code>, the smallest and the largest component; <code>delta = (hi - lo) / 255f</code>, or <code>1f</code> when that is not above 0; <code>base = lo + 128f * delta</code>; each code is <code>round((x - lo) / delta)</code> clamped to 0 to 255, minus 128, stored as a signed byte, where <code>round</code> is <code>Math.round(float)</code> (halves go up); <code>norm</code> is the <code>float</code> of the <code>double</code> sum of <code>xr * xr</code> with <code>xr = base + delta * (code - 128)</code> in <code>float</code>. The numbers go into the three arrays of the file in the order <code>base</code>, <code>delta</code>, <code>norm</code>.</li>
+<li>With <code>sq8</code> the row also gets its codes and three numbers (<code>quantize</code>): <code>lo</code> and <code>hi</code>, the smallest and the largest component; <code>delta = (hi - lo) / 255f</code>, or <code>1f</code> when that is not above 0; <code>base = lo + 128f * delta</code>; each code is <code>round((x - lo) / delta)</code> clamped to 0 to 255, minus 128, stored as a signed byte, where <code>round</code> rounds to the nearest integer and halves go up (<code>round_half_up</code> in <code>build.rs</code>); <code>norm</code> is the <code>float</code> of the <code>double</code> sum of <code>xr * xr</code> with <code>xr = base + delta * (code - 128)</code> in <code>float</code>. The numbers go into the three arrays of the file in the order <code>base</code>, <code>delta</code>, <code>norm</code>.</li>
 </ul>
 <h2 id="level-of-a-row">Level of a row<a class="headerlink" href="#level-of-a-row" title="Permanent link">&para;</a></h2>
 <p>The <code>n</code>-th row added, counting from 0, gets the level that a hash of the seed and <code>n</code> gives:</p>
@@ -1845,7 +1873,7 @@
 <li><code>u = ((z &gt;&gt;&gt; 11) + 1) * 2^-53</code>, a double in (0, 1].</li>
 <li><code>level = min(15, (int) (-ln(u) * mL))</code> with <code>mL = 1 / ln(max(2, M))</code>.</li>
 </ol>
-<p>The natural logarithm is the one place where two math libraries can differ by a unit in the last place. The conformance set found no case where they differ (the Java and Rust builds agree on every level of every segment of the set).</p>
+<p>The natural logarithm is the one place where two math libraries can differ by a unit in the last place. The conformance set found no case where they differ (the Rust builder agrees with the files of the set on every level of every segment).</p>
 <h2 id="insert">Insert<a class="headerlink" href="#insert" title="Permanent link">&para;</a></h2>
 <p>Row <code>o</code> with level <code>L</code> is inserted into a graph that holds rows <code>0 .. o - 1</code>. A graph keeps, per row and per layer <code>0 .. level</code>, an ordered list of neighbor rows, and for layer 0 a count of how many lists hold the row (<code>indeg</code>).</p>
 <ol>
@@ -1866,20 +1894,20 @@
 <p><strong>forceInto(x, o).</strong> If the layer 0 list of <code>x</code> holds <code>o</code>, nothing. If it has fewer than <code>2 * M</code> rows, append <code>o</code>. Otherwise replace the last row whose <code>indeg</code> is above 1 by <code>o</code>, and when there is none append <code>o</code> (the list is then <code>2 * M + 1</code> long).</p>
 <h2 id="the-outside-slot">The outside slot<a class="headerlink" href="#the-outside-slot" title="Permanent link">&para;</a></h2>
 <p>With <code>outsideDraws</code> above 0 (DESIGN.md, <a href="../DESIGN/#the-outside-slot">The outside slot</a>) every row has a slot for one more layer 0 entry, the outside entry, empty at first (a row copied from a segment starts with it empty). The entry is beyond the cap <code>2 * M</code>: a new row has it at the end of its list, and a reverse link that finds room leaves it where it is, and the segment file holds it as an ordinary neighbor.</p>
-<p><code>pickOutside(x, list)</code>: let <code>hi</code> be the number of rows allocated so far (the new row included). Make up to <code>64 * outsideDraws</code> tries; every try takes the next number <code>n</code> of a counter that starts at 0 and counts every try of the build, rejected or not: <code>z = (seed ^ 0x5851F42D4C957F2D) + n * 0x9E3779B97F4A7C15</code>, then the mixing of the level hash (steps 2 of <a href="#level-of-a-row">Level of a row</a>), and the row <code>floorMod(z, hi)</code> with <code>z</code> as a signed 64-bit number. A row that is <code>x</code>, is deleted, or was drawn already in this call is skipped; any other is drawn, and the call stops after <code>outsideDraws</code> draws. Of the drawn rows that <code>list</code> does not hold, the nearest to <code>x</code> is the result (the first of equal distances), or none.</p>
+<p><code>pickOutside(x, list)</code>: let <code>hi</code> be the number of rows allocated so far (the new row included). Make up to <code>64 * outsideDraws</code> tries; every try takes the next number <code>n</code> of a counter that starts at 0 and counts every try of the build, rejected or not: <code>z = (seed ^ 0x5851F42D4C957F2D) + n * 0x9E3779B97F4A7C15</code>, then the mixing of the level hash (steps 2 of <a href="#level-of-a-row">Level of a row</a>), and the row <code>z.rem_euclid(hi)</code> with <code>z</code> as a signed 64-bit number. A row that is <code>x</code>, is deleted, or was drawn already in this call is skipped; any other is drawn, and the call stops after <code>outsideDraws</code> draws. Of the drawn rows that <code>list</code> does not hold, the nearest to <code>x</code> is the result (the first of equal distances), or none.</p>
 <ul>
 <li>Insert: after the selection of layer 0 and before the lists are set, the result of <code>pickOutside(o, fwd[0])</code> is appended to the list of the new row and recorded as its outside entry. A row that becomes the entry point of an empty or fully deleted graph gets none.</li>
 <li>Reverse link: the outside entry of <code>x</code> is taken out of the list before the list is counted against the cap and before the selection, and put back at the end of the new list (dropped when its row has been removed). The test for room is on the list without it. When there is room, <code>o</code> is appended to the whole list and the outside entry stays where it was (<code>[a, outside]</code> becomes <code>[a, outside, o]</code>); only the selection moves it to the end.</li>
 <li>Forced link: the room test ignores the outside entry, and the entry is never the one that is replaced.</li>
 <li>Repair of a list with a deleted row (layer 0 only): when the outside entry is live it is kept and the candidates exclude it. When it is empty or deleted and no other entry of the list is deleted, the regular entries stay as they are, the deleted outside entry is removed, and the result of <code>pickOutside(x, regular entries)</code> is appended when a draw succeeds (<code>[a, outside, b]</code> becomes <code>[a, b, new]</code>, or <code>[a, b]</code>). Otherwise the list is repaired as without the slot, and the outside entry is the kept one, or, when there is none, the result of <code>pickOutside(x, new list)</code>, appended.</li>
 </ul>
-<p>With several build threads the counter is shared (an atomic that every try takes the next number of, as Java's <code>outsideSeq</code>), <code>hi</code> is the highest ordinal whose insert has started, plus one (Rust: an atomic <code>fetch_max</code>; Java: <code>nextOrd</code>), a row whose insert has not published it is not drawn, and the outside entry of a row is written only under the lock of that row, together with its list. So the draws depend on the schedule, as the rest of the graph does; with one thread nothing changes and the graph is the one of Java.</p>
+<p>With several build threads the counter is shared (an atomic that every try takes the next number of, as <code>outside_seq</code> in <code>build.rs</code>), <code>hi</code> is the highest ordinal whose insert has started, plus one (an atomic <code>fetch_max</code>), a row whose insert has not published it is not drawn, and the outside entry of a row is written only under the lock of that row, together with its list. So the draws depend on the schedule, as the rest of the graph does; with one thread nothing changes and the graph is the one in the conformance files.</p>
 <h2 id="end-of-the-build">End of the build<a class="headerlink" href="#end-of-the-build" title="Permanent link">&para;</a></h2>
-<p>Before the arrays are read, one repair runs (<code>repairOrphans</code>): a breadth-first walk over the layer 0 lists from the entry point marks the reached rows. For each row <code>o</code> in ascending order that was not reached: <code>cur = greedy</code> from the entry point down to layer 1 with the distance <code>d0</code> of the entry point at every layer (as in the insert), then <code>beam(cur, d(cur), min(efConstruction, 64), 0)</code>, and the first two result rows that are not <code>o</code> and were reached in the walk get a forced link to <code>o</code>. The marks are those of the walk before the repair; a row linked by the repair does not count as reached for the next one.</p>
+<p>Before the arrays are read, one repair runs (<code>repair_orphans</code>): a breadth-first walk over the layer 0 lists from the entry point marks the reached rows. For each row <code>o</code> in ascending order that was not reached: <code>cur = greedy</code> from the entry point down to layer 1 with the distance <code>d0</code> of the entry point at every layer (as in the insert), then <code>beam(cur, d(cur), min(efConstruction, 64), 0)</code>, and the first two result rows that are not <code>o</code> and were reached in the walk get a forced link to <code>o</code>. The marks are those of the walk before the repair; a row linked by the repair does not count as reached for the next one.</p>
 <h2 id="arrays">Arrays<a class="headerlink" href="#arrays" title="Permanent link">&para;</a></h2>
 <p>Rows are numbered in the order of the build, so the row number is the position. <code>IDS</code> is the id of each row. <code>LEVEL</code> the level. <code>L0_OFF</code>, <code>L0_EDGES</code> hold the layer 0 lists in row order. <code>UP_IDX[r]</code> is -1 for a row of level 0; otherwise it is the position in <code>UP_OFF</code> where the row starts, which holds the start in <code>UP_EDGES</code> of layer 1, then the end of layer 1 (the start of layer 2), and so on to the end of layer <code>level</code>, so a row of level <code>L</code> takes <code>L + 1</code> entries. The entry row is the entry point; <code>maxLevel</code> its level. <code>BYID</code> is the rows sorted by id. The footer records <code>M</code>, <code>efConstruction</code>, <code>efSearch</code>, <code>alpha</code>, <code>seed</code> and the <code>sq8</code> flag of the parameters, and the smallest and largest version of the rows.</p>
 <h2 id="points-that-earlier-text-left-open">Points that earlier text left open<a class="headerlink" href="#points-that-earlier-text-left-open" title="Permanent link">&para;</a></h2>
-<p>The page was written from the Java source, and the Rust build that follows it matches the Java files byte for byte (every segment of the conformance set). Three points that decide the graph are easy to get wrong and are not in <a href="../DESIGN/">DESIGN.md</a>: the order of equal keys in the heap, <code>greedy</code> using one <code>curD</code> for all upper layers (and the repair using the distance of the entry point at every layer), and the first pass of <code>select</code> marking candidates for the second only when they fail at alpha 1 but not at <code>alphaEff</code>. The source is the reference when this page and it differ, and then the page is fixed first (<a href="../RUST-WRITE-PATH-DESIGN/#method">RUST-WRITE-PATH-DESIGN.md</a>).</p>
+<p>The page was written from the Java source, and the Rust builder that follows it matches the files of the conformance set byte for byte (every segment of the set). Three points that decide the graph are easy to get wrong and are not in <a href="../DESIGN/">DESIGN.md</a>: the order of equal keys in the heap, <code>greedy</code> using one <code>curD</code> for all upper layers (and the repair using the distance of the entry point at every layer), and the first pass of <code>select</code> marking candidates for the second only when they fail at alpha 1 but not at <code>alphaEff</code>. The source (<code>rust/src/build.rs</code>) is the reference when this page and it differ, and then the page is fixed first (<a href="../RUST-WRITE-PATH-DESIGN/#method">RUST-WRITE-PATH-DESIGN.md</a>).</p>
 
 
 

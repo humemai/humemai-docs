@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -579,10 +579,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kills-under-many-threads" class="md-nav__link">
+  <a href="#crashes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Kills under many threads
+        Crashes
       
     </span>
   </a>
@@ -627,17 +627,6 @@
     <span class="md-ellipsis">
       
         What does not exist yet
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#import-notes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Import notes
       
     </span>
   </a>
@@ -775,6 +764,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -866,7 +883,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -1684,10 +1701,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kills-under-many-threads" class="md-nav__link">
+  <a href="#crashes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Kills under many threads
+        Crashes
       
     </span>
   </a>
@@ -1732,17 +1749,6 @@
     <span class="md-ellipsis">
       
         What does not exist yet
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#import-notes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Import notes
       
     </span>
   </a>
@@ -1821,193 +1827,87 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>Experimental. The sources come from the first experiment and were imported unchanged except for the test wrappers and the small edits listed under "Import notes". The scripts, rules and reports of the experiment are in <a href="https://github.com/humemai/tiervec/tree/main/research/earlier-studies"><code>research/earlier-studies/</code></a>; its raw run logs are not published. The harness for new measurements of the tier is in the repository (<a href="../BENCHMARKS/">BENCHMARKS.md</a>). The studies run for this repository keep their rules and result files under <code>results/</code>, listed with what they do not claim in <a href="../EVIDENCE/">EVIDENCE.md</a>, and the screens are in <a href="../SCREEN-IDEAS/">SCREEN-IDEAS.md</a>, failed ideas included. The timed studies compare two arms (two versions of the code, or two settings) on one machine and give ratios between them, not absolute speeds.</p>
-<p><strong>Next release.</strong> <code>0.1.1</code> is the newest release. There is no further release until the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass: the published large sizes of two real data sets (10,000,000 rows of Cohere Wikipedia at 768 dimensions, all 7,414,023 vectors of the Caselaw single-vector set at 1,536 dimensions), one large shared memory and thousands of small ones, on default settings. They do not pass today (<a href="#what-does-not-exist-yet">what does not exist yet</a>), and the work is listed in <a href="../ROADMAP/#the-next-release">ROADMAP.md</a>.</p>
+<p>Experimental. The crate is in <code>rust/</code> (<a href="https://github.com/humemai/tiervec/blob/main/rust/README.md">rust/README.md</a>). The scripts, rules and reports of the first experiment are in <a href="https://github.com/humemai/tiervec/tree/main/research/earlier-studies"><code>research/earlier-studies/</code></a>; its raw run logs are not published. The studies run for this repository keep their rules and result files under <code>results/</code>, listed with what they do not claim in <a href="../EVIDENCE/">EVIDENCE.md</a>, and the screens are in <a href="../SCREEN-IDEAS/">SCREEN-IDEAS.md</a>, failed ideas included. The timed studies compare two arms (two versions of the code, or two settings) on one machine and give ratios, not a platform's speed. The first experiment and the screens up to S45 ran on an earlier Java implementation, which was removed on 2026-12-17 (last state: branch <code>java-final</code>); the figures from those runs say so, and they are to be proven again on Rust.</p>
+<p><strong>Next release.</strong> There is no further release until the Rust build passes the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a>: the published large sizes of two real data sets (10,000,000 rows of Cohere Wikipedia at 768 dimensions, all 7,414,023 vectors of the Caselaw single-vector set at 1,536 dimensions), one large shared memory and thousands of small ones, on default settings. They are not run on Rust yet (<a href="#what-does-not-exist-yet">what does not exist yet</a>), and the work is listed in <a href="../ROADMAP/#the-next-release">ROADMAP.md</a>.</p>
 <h2 id="what-exists">What exists<a class="headerlink" href="#what-exists" title="Permanent link">&para;</a></h2>
-<p>Each part has the test programs of the experiment, wrapped as JUnit 5 tests that CI runs on JDK 21 and 25 (see <a href="../#build-and-test">README</a>). The fast tests also run on arm64: Linux with JDK 21 and 25, macOS with JDK 21 (none of these jobs is a required check). They also run on Windows x64 with JDK 21 (<code>fast tests (Windows x64, JDK 21)</code>, a required check). The slow tests run on x86-64 Linux; on Windows x64 only the two slow crash tests run, <code>TierHaltLongTest</code> and <code>TierKillLongTest</code> (<code>slow crash tests (Windows x64, JDK 21)</code>).</p>
+<p>CI (<code>rust.yml</code>, <code>conformance.yml</code>) runs the tests below on every pull request that changes the crate, on Linux x86-64 and arm64; the directory lock tests also run on macOS and Windows. The conformance set (<a href="../CONFORMANCE/">CONFORMANCE.md</a>) checks that the crate reads the golden index directories that the Java build wrote, and answers as it did.</p>
 <table>
 <thead>
 <tr>
 <th>Part</th>
 <th>What exists</th>
-<th>Tests</th>
+<th>Tests (<code>rust/tests</code>, and tests in <code>rust/src</code>)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Flat tier</td>
-<td><code>FlatIndex</code> with <code>NONE</code>, <code>SQ8</code>, and <code>BINARY</code> scans, compaction, <code>serialize</code> and <code>load</code>, scalar twin kernels</td>
-<td>Correctness program, threaded program (5 s fast, 20 s and 60 s slow), correctness again with the scalar twins</td>
+<td><code>FlatIndex</code> with exact, SQ8 and binary scans, compaction, <code>serialize</code> and <code>load</code></td>
+<td>unit tests in <code>src/flat.rs</code></td>
 </tr>
 <tr>
-<td>Kernels on the JVM</td>
-<td>With the Vector API, x86-64 vectorizes the fp32 dot and squared L2, the int8 dot, the SQ8 dots, and block16. On aarch64 the fp32 kernels use <code>VKernels</code> and those other four use the 128-bit forms of <code>NKernels</code> (<code>Kernels.JVM_NARROW</code>), because <code>VKernels</code> has no fast form for 128-bit lanes (its int8 dot ran 138 times slower than scalar in CI). Hamming is scalar. A JVM with 128-bit lanes that is not aarch64 uses the scalar twins for those four. Not done: AVX-512 and SVE</td>
-<td><code>JvmQuantRoutingTest</code> (the routing and the agreement with the scalar twins), <code>KernDiffTest</code>; the smoke mode <code>jvm-vector</code> on arm64 Linux checks the routing and fails when the int8 dot takes more than 10 times the scalar twin (<a href="https://github.com/humemai/tiervec/issues/52">#52</a>)</td>
+<td>Kernels</td>
+<td>fp32 dot and squared L2 and the SQ8 dot, in a fixed summation order, chosen at run time: portable, AVX2 with FMA, NEON (<a href="../QUANTIZATION/">QUANTIZATION.md</a>). Not done: AVX-512 and SVE. int8 and fp16 kernels are on <code>main</code> (<a href="https://github.com/humemai/tiervec/pull/650">PR #650</a>)</td>
+<td><code>src/kernel.rs</code> (every form against the portable form), <code>tests/conformance.rs</code></td>
 </tr>
 <tr>
 <td>Graph tier</td>
-<td><code>GraphIndex</code> (concurrent HNSW, delete, <code>consolidate</code>, optional SQ8), <code>SealedGraph</code>, <code>seal</code> and <code>fromSealed</code> in memory, <code>SealedGraph.serialize</code> and <code>load</code> (one segment file, CRC32C per section)</td>
-<td>Functional program (quick mode), threaded program with background consolidate (5 s fast, 60 s slow for fp32 and SQ8), latency during consolidate (slow), segment round trip and damage tests, the functional, threaded, and segment programs again with the scalar twins, a differential test of the vector and scalar graph kernels, and a test that builds and searches a tier in a JVM without the Vector API module</td>
+<td>HNSW build and search over sealed segments, delete, consolidate, optional SQ8 codes, SQ8-only mode, optional fp16 copy, mapped vectors, one segment file with a CRC32C per section</td>
+<td><code>tests/graph_build_parallel.rs</code>, <code>tests/sq8_only.rs</code>, <code>tests/fp16_copy.rs</code>, <code>tests/mapped.rs</code>, <code>tests/small_segments.rs</code></td>
 </tr>
 <tr>
 <td>IVF</td>
-<td><code>IvfIndex</code> as a standalone index: lazy training, background retrain with atomic swap, drift detection, compaction</td>
-<td>Single-threaded program at n = 6000 (fast, vector and scalar) and n = 20000 (slow), drift program (slow), threaded program (5 s fast, 10 s slow)</td>
+<td><code>IvfIndex</code> as a standalone index: lazy training, retrain, drift, compaction</td>
+<td>unit tests in <code>src/ivf.rs</code></td>
 </tr>
 <tr>
 <td>Tier</td>
-<td><code>TieredIndex</code>: exact tail, sealed graph segments, merge, tombstones marked on the rows with the version that hid them, <code>apply(batch)</code> and <code>awaitCapacity</code>, <code>rebuildFrom</code> (also with an epoch and a snapshot position), <code>checkpoint</code> and <code>open</code> (segments, tombstones, the tail, and a manifest per generation, <a href="../SEGMENT-FORMAT/">format</a>), and <code>open</code> with a record source (epoch check, durable prefix, liveness check, replay)</td>
-<td>The tier program, one test at a time (fast), the 10 s threaded test (slow), reopen, manifest and crash-step tests (fast), the persisted tail, its damage tests, and both directions with the jar of 0.1.1 (fast), the record-id reuse tests (see below), the batch tests (see below)</td>
+<td><code>TieredIndex</code>: exact tail, sealed graph segments, seal, merge (rebuild and insert), tombstones marked on the rows with the version that hid them, <code>apply(batch)</code>, <code>rebuild_from_snapshot</code>, <code>checkpoint</code> and <code>open</code> (segments, tombstones, the tail, and a manifest per generation, <a href="../SEGMENT-FORMAT/">format</a>), and <code>open_records</code> with a record source (epoch check, durable prefix, liveness check, replay), the background worker, the memory budget and layout</td>
+<td><code>tests/model.rs</code>, <code>tests/merge_insert.rs</code>, <code>tests/worker.rs</code>, <code>tests/maintain.rs</code>, <code>tests/budget.rs</code>, <code>tests/layout.rs</code>, <code>tests/host.rs</code>, <code>tests/record_source.rs</code>, <code>tests/open_probe.rs</code>, <code>tests/crash.rs</code></td>
 </tr>
 <tr>
-<td>Native image</td>
-<td>Two image variants, built by the <a href="https://github.com/humemai/tiervec/blob/main/.github/workflows/native-image.yml">workflow</a>, none a required check. The scalar image (job <code>native image smoke</code>, <code>native image smoke (arm64 Linux)</code> on arm64 Linux, and <code>native image smoke (macOS arm64)</code> on macOS arm64, GraalVM Community 21.0.2): the library and the program <code>NativeSmoke</code> (in <code>java/src/smoke</code>) are compiled, run once on a JVM without the Vector API module, built into a native image, and the image is run; the program checks that the scalar kernels are in use and that no <code>jdk.incubator.vector</code> class is present. The vector image (jobs <code>native image smoke (vector, x86-64 Linux)</code>, <code>(vector, arm64 Linux)</code>, and <code>(vector, macOS arm64)</code>, plus <code>native image smoke (vector, Windows x64)</code>, GraalVM Community 25.0.2, built with <code>--add-modules jdk.incubator.vector -H:+VectorAPISupport</code>): in an image every kernel with a Vector API form (the fp32 dot and squared L2, the int8 dot, the SQ8 dots, and block16) uses it through <code>NKernels</code>, with a species fixed at build time (256 bits on x86-64, 128 bits on aarch64), and hamming, which has no Vector API form, stays scalar; the program checks that <code>Kernels.VECTOR</code> and <code>Kernels.NATIVE_VECTOR</code> are true in the image, that <code>NKernels</code> was initialized at build time, the lanes, and that every kernel returns the bits of its <code>NKernels</code> method and agrees with its scalar twin. Results in an image can differ from the JVM by rounding. Both variants print informational <code>SPEED</code> lines, one per kernel. In both the program builds a flat index (three metrics in fp32, and SQ8 with each of its four kernels), an IVF index, a graph index, and a tier (fp32 and SQ8), and compares every answer with an exact scan after adds, background seals, a tail, deletes, <code>sealNow</code>, id reuse, <code>mergeNow</code>, and deletes after the merge</td>
-<td><code>NativeSmoke</code> in the jobs; a failed check, a recall below the bar (0.9 for fp32, 0.8 for SQ8, 1.0 for the exact flat scan), or a failed image build fails the job</td>
+<td>Search context</td>
+<td>deadline and cancellation, partial results</td>
+<td><code>tests/search_context.rs</code></td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>the publish core under loom and shuttle schedules, and Miri on the safe core</td>
+<td><code>tests/loom.rs</code>, <code>tests/shuttle.rs</code>, the <code>miri</code> job</td>
+</tr>
+<tr>
+<td>SQLite adapter</td>
+<td>an index stored in the tables of a SQLite database, with seal, merge, maintain and store-once <code>create_over</code></td>
+<td><code>tests/sqlite.rs</code>, <code>tests/sqlite_host.rs</code>, <code>tests/sqlite_merge.rs</code></td>
+</tr>
+<tr>
+<td>Bindings and C interface</td>
+<td><code>rust/c</code> (C interface and header), <code>rust/py</code> (Python), <code>rust/node</code> (Node)</td>
+<td>their own tests in CI</td>
 </tr>
 </tbody>
 </table>
-<p>The wrappers assert two things per program: zero failed checks, and at least the number of checks the program reported in earlier runs of the experiment. The program code itself is not changed in a way that weakens an assertion.</p>
 <h2 id="record-id-reuse-and-tombstones">Record-id reuse and tombstones<a class="headerlink" href="#record-id-reuse-and-tombstones" title="Permanent link">&para;</a></h2>
-<p>A host database frees a record id and later gives it to a new record, so the tier sees <code>delete(id)</code> followed by <code>add(id, newVector)</code>. <code>TieredIndex</code> marks every older copy of an id in its segments as hidden, with the version at which it was hidden, so the old copies stay hidden while the new vector is visible. Tests cover this (<a href="https://github.com/humemai/tiervec/issues/5">#5</a>). They use a model that holds the current vector of every id and keeps the older vectors, so a resurrected vector is recognised by its score.</p>
-<p>Cases, each on a fresh index:</p>
-<table>
-<thead>
-<tr>
-<th>Case</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>a_tail</code></td>
-<td>The old copy sits in the active tail: delete 30 percent, re-add 80 percent of them with new vectors, delete and re-add again, then seal</td>
-</tr>
-<tr>
-<td><code>a2_tail_and_segments</code></td>
-<td>The old copies sit in one segment and in the tail: delete, re-add, seal, merge</td>
-</tr>
-<tr>
-<td><code>b_sealed</code></td>
-<td>The old copies sit in sealed segments: replace some ids, delete, re-add (the new vector in the tail, the old one hidden), seal beside the old copies, delete and re-add again, seal, merge</td>
-</tr>
-<tr>
-<td><code>c1_reuse_in_merge</code></td>
-<td>Re-add, and delete then re-add, inside a running merge of the segments that hold the old copies; then again after the merge</td>
-</tr>
-<tr>
-<td><code>c2_delete_in_merge</code></td>
-<td>Delete, delete then re-add, delete then re-add then delete, replace, and brand-new ids, all inside a running merge; no delete may be lost when the merged segment is swapped in</td>
-</tr>
-<tr>
-<td><code>e_floor_chain</code></td>
-<td>One set of ids goes through four generations, each in its own segment, so an id has hidden copies in several segments; then a merge</td>
-</tr>
-<tr>
-<td><code>s_seal_window</code></td>
-<td>Operations inside the publish window of a seal, with the frozen tail holding every old copy (before the swap) and right after the swap, using <code>setSealHooks</code></td>
-</tr>
-<tr>
-<td><code>f_fuzz_background</code></td>
-<td>Slow variant only: the background worker seals and merges while one writer reuses, replaces and deletes ids and one reader searches all the time; a hit counts only for an id that was untouched for the whole search</td>
-</tr>
-</tbody>
-</table>
-<p>Every checkpoint searches plain, with the id alone allowed, and under <code>Freshness.SEALED_ONLY</code>, with the current vector and with an older vector of the id as the query. A deleted id, an older vector's score, a repeated id, a wrong score, or a reused id at rank 1 for its old vector fails the run. <code>size()</code> and <code>stats().live()</code> are compared with the model, and no hidden row may be left (<code>stats().floorEntries()</code> is 0) after a full merge in the deterministic cases. A merge window or seal window that is not reached fails the run, it is never skipped.</p>
-<p>The tests are <code>RidReuseTest</code> (fast: n = 3000, dimension 32 and 128, two seeds, all deterministic cases, no reader thread; an ordinary pull request runs one of the four runs, dimension 32 with seed 11, and <code>main</code> and a release pull request run all four), <code>RidReuseLongTest</code> and <code>RidReuseBigLongTest</code> (slow: all cases including the background case, with a concurrent reader that counts a hit only for an id untouched while the search ran; n = 3000 with three seeds on three configurations, and n = 20000), <code>RidReuseSwapRaceTest</code> (fast, about one second: a search paused inside its allow predicate while <code>mergeNow()</code> swaps), <code>RebuildSwapRaceTest</code> (fast: two searches paused inside their allow predicate while <code>rebuildFrom</code> swaps the rebuilt state in), and <code>RidReuseMutantTest</code> and <code>RidReuseMutantLongTest</code>. The probe itself is <code>RidReuseProbe</code>.</p>
-<p>The probe found a race between a search and a merge swap (<a href="https://github.com/humemai/tiervec/issues/26">#26</a>): a search that started before the swap could return an id that was deleted before it started, or an older vector of an id that was deleted and added again, because the merge removed the entries of a shared map (the version floor) that the old segments still needed. <code>rebuildFrom</code> had the same race on the recovery path (<a href="https://github.com/humemai/tiervec/issues/28">#28</a>). Both were fixed by keeping the entries while a search ran on an old view. Since <a href="https://github.com/humemai/tiervec/issues/163">#163</a> there is no shared map: each hidden row of a segment carries its own mark, a segment keeps its marks for as long as a search holds it, and a new segment gets the marks that were set while it was built. So no search counts itself on a view, and nothing waits to be cleaned up. <code>RidReuseSwapRaceTest</code> holds a search inside the first call of its filter, runs <code>mergeNow()</code>, lets the search go on, and checks the answer. <code>RebuildSwapRaceTest</code> holds one search with the vector of a deleted id and one with the older vector of an id that was added again, runs <code>rebuildFrom</code> with the live records, lets both go on, and checks the answers.</p>
-<p>A probe that cannot fail is not a test, so the mutant tests check that it fails on a broken tier. The test reads <code>TieredIndex.java</code>, applies one single-line change (the anchor must occur exactly once), compiles the copy with the JDK compiler API into a temporary directory, and runs the probe in a class loader that prefers that directory. <code>TieredIndex.java</code> itself has no test hook. This needs a JDK, not a JRE: without a compiler the mutant tests are skipped with a message, and they fail when the <code>CI</code> environment variable is set.</p>
-<table>
-<thead>
-<tr>
-<th>Mutant</th>
-<th>Change</th>
-<th>The probe must report</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>X0</td>
-<td>none (control)</td>
-<td>a clean run</td>
-</tr>
-<tr>
-<td>M1</td>
-<td><code>add</code> leaves the older copies in the segments visible</td>
-<td><code>staleHits</code> above 0, in <code>b_sealed</code></td>
-</tr>
-<tr>
-<td>M2</td>
-<td><code>delete</code> takes a version but marks no copy in a segment</td>
-<td><code>lostDeletes</code> above 0, in <code>b_sealed</code></td>
-</tr>
-<tr>
-<td>M3</td>
-<td>a merge does not carry the marks that were set while it ran onto its segment</td>
-<td>a wrong answer in <code>c2_delete_in_merge</code></td>
-</tr>
-<tr>
-<td>M4</td>
-<td>a seal does not mark the rows of its segment that were hidden while it ran</td>
-<td>a wrong answer in <code>s_seal_window</code></td>
-</tr>
-</tbody>
-</table>
+<p>A host database frees a record id and later gives it to a new record, so the tier sees <code>delete(id)</code> followed by <code>add(id, new_vector)</code>. <code>TieredIndex</code> marks every older copy of an id in its segments as hidden, with the version at which it was hidden, so the old copies stay hidden while the new vector is visible (<a href="https://github.com/humemai/tiervec/issues/5">#5</a>). The tests use a model that holds the current vector of every id and keeps the older vectors, so a resurrected vector is recognised by its score (<code>tests/model.rs</code>, <code>tests/merge_insert.rs</code>). A deleted id, an older vector's score, a repeated id, a wrong score, or a reused id at rank 1 for its old vector fails the run.</p>
+<p>A race that the first experiment found (<a href="https://github.com/humemai/tiervec/issues/26">#26</a>, <a href="https://github.com/humemai/tiervec/issues/28">#28</a>) was fixed by giving each hidden row of a segment its own mark instead of a shared map (<a href="https://github.com/humemai/tiervec/issues/163">#163</a>), and the Rust design has no shared map. A search reads one version of the tier when it starts and answers from it, so a search never waits for a write or a merge.</p>
 <h2 id="id-epoch-and-replay">Id epoch and replay<a class="headerlink" href="#id-epoch-and-replay" title="Permanent link">&para;</a></h2>
-<p>The host names its numbering of ids with an epoch (<a href="https://github.com/humemai/tiervec/issues/7">#7</a>, <a href="../ID-EPOCH-AND-REPLAY/">ID-EPOCH-AND-REPLAY.md</a>). <code>rebuildFrom(Supplier&lt;Snapshot&gt;, long)</code> rebuilds from the host's snapshot without the write lock: the library records the writes that arrive during the build and applies them after the swap, adds at or below the snapshot position skipped. <code>checkpoint</code> stores the epoch and the high-water id (the largest id a segment holds) in the manifest, which already had the two fields, so the format version is the same. <code>open(dir, dim, metric, config, RecordSource)</code> discards persisted state of another epoch (a cold index), drops held ids above the id the host recovered and makes that durable before it returns, hides ids that the host no longer holds, and adds the host's live records above the high-water id to the tail.</p>
-<p>The tests use <code>FakeHost</code>, a host that holds the records, mints increasing ids, and forgets its unflushed transactions in a simulated crash: <code>EpochReplayTest</code> (deterministic, fast), <code>EpochReplayStressTest</code> (a crash and reopen loop with random fault points, and a host thread that writes while the tier is rebuilt; three seeds, fast), and <code>EpochReplayLongTest</code> (the same, longer, slow). Not covered: power loss, a crash inside the replay itself, a crash inside the publish that <code>open</code> makes when it drops rows, a check of the id order, and a delete that the library persisted and the host then forgot (the host flushes its deletes before it lets the library checkpoint).</p>
-<h2 id="kills-under-many-threads">Kills under many threads<a class="headerlink" href="#kills-under-many-threads" title="Permanent link">&para;</a></h2>
-<p><code>TierStressKillTest</code> (fast) and <code>TierStressKillLongTest</code> (slow) check crash recovery while the tier is busy (<a href="https://github.com/humemai/tiervec/issues/60">#60</a>). A child JVM runs 4 writer threads (add, replace, delete, apply), 3 reader threads (searches with and without filters), a thread that checkpoints, and a thread that calls <code>sealNow</code>, <code>mergeNow</code>, and <code>rebuildFrom</code>, beside the background seals and merges. The parent kills it at a random moment, during the recovering open, between checkpoints, inside one, or after a named publish step, checks a copy of the directory against the journals of the child, and starts the next child on the directory as the kill left it.</p>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>What recovery is</th>
-<th>What is checked after the kill</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>TIER</code></td>
-<td><code>open(dir, config)</code>, writers without a lock of their own</td>
-<td>the index holds exactly the state of one moment of the run, no older than the start of the last checkpoint that returned, and no half of a batch</td>
-</tr>
-<tr>
-<td><code>HOST</code></td>
-<td><code>open</code> with a record source, a host that journals each batch before <code>apply</code> and sometimes loses the end of its log</td>
-<td>the index holds exactly the records of the host, without a fallback to a rebuild when a generation was published</td>
-</tr>
-</tbody>
-</table>
-<p>In both modes every search, beside the writers and after the open, may return only ids that were live while it ran, with the score of a vector that was current then, and returns <code>k</code> hits when <code>k</code> rows qualify. The recovered directory then takes more writes, a checkpoint, and another open. The seed fixes the settings, the calls that the writers draw, and the kill plan, not the interleaving of the threads. A failure prints the command that runs its seed again and keeps the files in <code>java/target/surefire-reports/tier-stress</code>. The fast test runs 10 kills per mode on every pull request, also on Windows. The slow test takes new seeds on every run on GitHub, and <code>-Dtiervec.stress.minutes</code> makes it longer. Not covered: power loss, damaged files (other tests), a host that persisted a delete and then forgot it, two tiers of one process that write one directory (<a href="https://github.com/humemai/tiervec/issues/247">#247</a>), and indexes larger than about 2,000 rows.</p>
+<p>The host names its numbering of ids with an epoch (<a href="https://github.com/humemai/tiervec/issues/7">#7</a>, <a href="../ID-EPOCH-AND-REPLAY/">ID-EPOCH-AND-REPLAY.md</a>). <code>rebuild_from_snapshot</code> rebuilds from the host's snapshot while writes go on: the library records the writes that arrive during the build and applies them after the swap. <code>checkpoint</code> stores the epoch and the high-water id in the manifest, and <code>open_records</code> discards persisted state of another epoch, drops held ids above what the host has, and replays the host's log (<code>tests/record_source.rs</code>). Not covered: power loss, a crash inside the replay itself, and a delete that the library persisted and the host then forgot (the host flushes its deletes before it lets the library checkpoint).</p>
+<h2 id="crashes">Crashes<a class="headerlink" href="#crashes" title="Permanent link">&para;</a></h2>
+<p><code>tests/crash.rs</code> kills a process at each publish step and at random moments while writers and searchers run, also with mapped vectors, and compares the reopened directory with an exact model. Every search may return only ids that were live while it ran, with the score of a vector that was current then.</p>
 <h2 id="atomic-batches">Atomic batches<a class="headerlink" href="#atomic-batches" title="Permanent link">&para;</a></h2>
-<p><code>TieredIndex.apply(batch)</code> applies the adds and then the deletes of one host transaction under one hold of the write lock, and a search sees all of the batch or none of it (<a href="https://github.com/humemai/tiervec/issues/10">#10</a>). Applying the same batch again changes nothing visible. <code>awaitCapacity(deadlineNanos)</code> is the separate back pressure check: <code>apply</code> never waits for the worker and does not look at the hard tail limit, so one batch can take the tail above it.</p>
-<p>A search reads one version of the tier when it starts and answers from it (<a href="https://github.com/humemai/tiervec/issues/163">#163</a>, <a href="../DESIGN/#batches">DESIGN.md</a>). A batch is published as one version, so a search that started before it answers without it, and no search waits for a write, scans again, or can be starved. The query path takes no lock and creates no thread: one volatile read of the view. On a tier that receives no writes, the p50 of a single-thread search was nowhere more than 3% above that of the code before the versions (<a href="../BENCHMARKS/#the-cost-of-reading-a-version">BENCHMARKS.md</a>). The time of searches while writes run has not been measured against the earlier scheme, in which a search waited while a batch was applied and scanned again when one overlapped its scan.</p>
-<p>The tests are <code>ApplyBatchTest</code>, <code>SnapshotSearchTest</code>, and <code>FlatSnapshotTest</code> (fast) and <code>ApplyStressTest</code> (slow). <code>ApplyBatchTest</code> checks that the whole batch is visible after <code>apply</code> returns, that a batch with a bad vector changes nothing, that applying a batch again changes nothing visible (also after a seal), that a search held inside its first allow call while a batch is applied answers from the state before the batch (once with the old id in the tail and once with the old id in a segment), that <code>apply</code> does not wait for a worker that is inside a seal, and the behavior of <code>awaitCapacity</code> at the hard tail limit. <code>SnapshotSearchTest</code> holds searches inside their scan (in the active tail, in a frozen tail whose seal runs, and in segments) while writes, seals, merges, and rebuilds go on, and compares each answer, ids and scores, with the state of a model at the start of the search. It also runs a search from inside a batch, applies batches back to back while searches whose scan spans at least two batches have to finish within one scan, and checks with searches beside a writer that every answer is exactly one state that the writer produced, no older than the last write that had returned when the search started. <code>FlatSnapshotTest</code> checks the tail scan as of a version. <code>ApplyStressTest</code> runs updater threads that move groups of ids from one generation to the next in batches while searcher threads check that a group always shows exactly its ids of one generation, on a tail and on a tier that seals and merges all the time.</p>
+<p><code>apply(batch)</code> applies the adds and then the deletes of one host transaction under one hold of the write lock, and a search sees all of the batch or none of it (<a href="https://github.com/humemai/tiervec/issues/10">#10</a>). Applying the same batch again changes nothing visible. <code>await_capacity</code> is the separate back-pressure check: <code>apply</code> never waits for the worker.</p>
 <h2 id="deadline-and-cancellation">Deadline and cancellation<a class="headerlink" href="#deadline-and-cancellation" title="Permanent link">&para;</a></h2>
-<p>The <code>TieredIndex.search</code> overloads that take a <code>SearchContext</code> stop when it says so and throw <code>SearchCancelledException</code> (<a href="https://github.com/humemai/tiervec/issues/11">#11</a>). A context that returns true from <code>partialWanted()</code> finds in the exception the best hits of the tails and segments that were read to the end, from the state at the start of the search (<a href="https://github.com/humemai/tiervec/issues/134">#134</a>, <code>PartialResultTest</code>). Without that request the exception carries no hits. The context is polled at the start, before each tail and each segment, and at least once every 1024 candidates inside them. While it never expires, a search answers like one without a context. The standalone indexes (<code>FlatIndex</code>, <code>GraphIndex</code>, <code>IvfIndex</code>) take no context. The tests are in <code>SearchContextTest</code> (fast). The harness for the cost of polling is described in <a href="../BENCHMARKS/#the-cost-of-polling">BENCHMARKS.md</a>.</p>
+<p>The search calls that take a <code>SearchContext</code> stop when it says so (<a href="https://github.com/humemai/tiervec/issues/11">#11</a>). A context that asks for partial results finds in the error the best hits of the tails and segments that were read to the end. The context is polled at the start, before each tail and each segment, and every <code>POLL_INTERVAL</code> candidates inside them (<code>tests/search_context.rs</code>).</p>
 <h2 id="graph-self-search-recall">Graph self-search recall<a class="headerlink" href="#graph-self-search-recall" title="Permanent link">&para;</a></h2>
-<p>The graph index is approximate, so a search for a vector that is equal to an inserted one can miss it (<a href="https://github.com/humemai/tiervec/issues/38">#38</a>). Measured at the default <code>ef</code> (100): at 100,000 to 200,000 vectors the graph index misses a query equal to an inserted vector at about 1.2e-4 to 4.0e-4 per probe (1,600,000 probes in each of four modes, 188 to 636 misses per mode). Every one of the 1,260 misses that were diagnosed was reachable from the entry point on layer 0, and a search at <code>ef</code> 1000 found 1,254 of them. At the size of the threaded program (below 67,000 vectors) there was 1 miss in 112 runs of 3,360 probes. These are measurements of the default <code>ef</code>, not a guarantee, and the rate rises with the size of the index.</p>
-<p>The threaded program (<code>GraphConcurrencyTest</code>) therefore checks read-your-writes in two parts. Exact membership: right after <code>add</code> returned, the id must be in the index, with no tolerance. It is read through the id-to-ordinal map and the node state (<code>GraphIndex.containsForTest</code>, a package-private accessor for tests), not through a search. Self-search: a recall check that searches for the vector just inserted at ten times the default <code>ef</code> (1000) and fails on more than 1 miss per run (3,360 probes in the 60 s program). Each run prints one line, <code>RYW membership checks=N missing=0 selfSearchMisses=K of M</code>. <code>GraphReadYourWritesTest</code> (fast) covers both parts on 3,000 vectors with a tolerance of 0, and checks that the probe reports an id that is not in the index.</p>
+<p>The graph index is approximate, so a search for a vector that is equal to an inserted one can miss it (<a href="https://github.com/humemai/tiervec/issues/38">#38</a>). Measured on the Java build at the default <code>ef</code> (100): at 100,000 to 200,000 vectors a query equal to an inserted vector was missed at about 1.2e-4 to 4.0e-4 per probe (1,600,000 probes in each of four modes). Every one of the 1,260 misses that were diagnosed was reachable from the entry point on layer 0, and a search at <code>ef</code> 1000 found 1,254 of them. These are measurements of the default <code>ef</code>, not a guarantee, and the same probe is not run on Rust yet. A host that needs read-your-writes without tolerance reads the id through the tail, which is exact.</p>
 <h2 id="what-does-not-exist-yet">What does not exist yet<a class="headerlink" href="#what-does-not-exist-yet" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The gate sizes: 10,000,000 rows at 768 dimensions and 7,414,023 at 1,536. Nothing is measured at those sizes, and no release gate of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> has been run at 1 million, 3 million, or the large size.</li>
-<li>Serialization of IVF and of the flat tail. <code>FlatIndex</code> has its own <code>serialize</code> and <code>load</code>. The graph segments and the tier have the first cut (<a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>): reads copy the fp32 vectors into the heap while they fit in the memory budget (<code>vectorStorage</code> <code>AUTO</code>, the default), and else only the vector section is memory-mapped (<a href="../SEGMENT-FORMAT/#mapped-vectors">Mapped vectors</a>), no log of the writes between two checkpoints, every section verified at open. When <code>open</code> fails, the host falls back to <code>rebuildFrom</code>.</li>
-<li>Engine integration. The Rust crate has a SQLite adapter that stores an index inside a SQLite file (<a href="https://github.com/humemai/tiervec/issues/576">#576</a>, <a href="https://github.com/humemai/tiervec/issues/587">#587</a>, <a href="https://github.com/humemai/tiervec/issues/595">#595</a>). It is not wired into HumemDB or ArcadeDB yet. What ArcadeDB's index interface asks of a new index type is in <a href="../ARCADEDB-INTEGRATION/">ARCADEDB-INTEGRATION.md</a>. The comparison of tiervec's merges with JVector's compactor is done (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>). Not wired yet. Decided 2026-12-09: the Java build is the ArcadeDB integration (<a href="https://github.com/humemai/tiervec/issues/78">#78</a>), and the Rust build is for SQLite and HumemDB (<a href="https://github.com/humemai/tiervec/issues/499">#499</a>, <a href="https://github.com/humemai/tiervec/issues/500">#500</a>, <a href="https://github.com/humemai/tiervec/issues/502">#502</a>); both are designed to store inside the host database, each vector once. The SQLite mode of <code>create_over</code> (<a href="https://github.com/humemai/tiervec/issues/577">#577</a>) does that for SQLite; for HumemDB it is a goal under design (<a href="https://github.com/humemai/tiervec/issues/499">#499</a>), not built. The SQLite adapter comes first. Nothing goes to ArcadeData/arcadedb.</li>
-<li>A Rust implementation with the read path and the write path built, parity in progress. <a href="https://github.com/humemai/tiervec/blob/main/rust/README.md"><code>rust/</code></a> reads the sealed segments that this library writes and returns the same ids and scores (<a href="https://github.com/humemai/tiervec/pull/241">#241</a>); the CI job <code>rust (...)</code> checks that on x86-64 and arm64. A harness compares it with the native image (<a href="https://github.com/humemai/tiervec/pull/259">#259</a>), and the job <code>comparison harness smoke (...)</code> runs that chain untimed on small generated cells. The write path is built (the tail, seal, checkpoint, merge, the SQLite adapter's merge and maintain, and <code>create_over</code>); the rest of the Java build is being ported, with the aim of full parity (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>, decided 2026-12-08); <a href="../RUST-PARITY/">RUST-PARITY.md</a> says what exists, and the conformance set (<a href="../CONFORMANCE/">CONFORMANCE.md</a>) that both builds read in CI decides it: a row is done when its cases pass.</li>
+<li>The gate sizes: 10,000,000 rows at 768 dimensions and 7,414,023 at 1,536 on the Rust build. Nothing is measured at those sizes on Rust, and no release gate of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> has been run on it (the gates ran on the Java build, and the third run of the 10M gate missed its recall bar, <a href="https://github.com/humemai/tiervec/issues/627">#627</a>).</li>
+<li>Serialization of IVF as a tier segment and of the flat tail. The graph segments and the tier have the format of <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>: reads copy the full vectors into the heap while they fit in the memory budget, and else only the vector section is memory-mapped, with no log of the writes between two checkpoints and every section verified at open. When <code>open</code> fails, the host falls back to a rebuild.</li>
+<li>Engine integration beyond SQLite. The SQLite adapter stores an index inside a SQLite file (<a href="https://github.com/humemai/tiervec/issues/576">#576</a>, <a href="https://github.com/humemai/tiervec/issues/587">#587</a>, <a href="https://github.com/humemai/tiervec/issues/595">#595</a>). HumemDB storage is under design (<a href="https://github.com/humemai/tiervec/issues/499">#499</a>), drop-in for <code>vec1</code> is <a href="https://github.com/humemai/tiervec/issues/500">#500</a>, and ArcadeDB through the C interface is <a href="https://github.com/humemai/tiervec/issues/649">#649</a> (<a href="../ARCADEDB-INTEGRATION/">ARCADEDB-INTEGRATION.md</a>). The comparison of tiervec's merges with JVector's compactor is done (<a href="https://github.com/humemai/tiervec/issues/249">#249</a>).</li>
 <li>IVF as a segment type of the tier. <code>IvfIndex</code> is standalone.</li>
-<li>Native-image coverage beyond the smoke job. The program does not write or read segment files (<code>checkpoint</code>, <code>open</code>), does not call <code>rebuildFrom</code>, and uses no concurrent writers; the image is built on Linux (x86-64 and arm64) and on macOS arm64 in CI, and on Windows x64 in the vector job only (there is no scalar image job on Windows), and it is not published.</li>
-<li>A stable API. <code>0.1.0</code> is the first release. Until 1.0 a breaking change to the supported surface needs a new minor version (<a href="../API/#stability-policy-for-0x">API.md</a>). The version rule, the steps and the Maven Central details are in <a href="../RELEASING/">RELEASING.md</a>.</li>
-<li>Absolute speed figures. The scripts and reports of the experiment's own measurements are in <code>research/earlier-studies/</code>, and its raw run logs are not published. The harness <code>Bench</code> (<a href="../BENCHMARKS/">BENCHMARKS.md</a>) is in the repository and the CI job <code>bench smoke</code> runs it at 10,000 vectors. The committed result files (<a href="../EVIDENCE/">EVIDENCE.md</a>) are recall results, counting screens, measured memory, and timed comparisons of two arms on one machine, which give ratios, not a platform's speed.</li>
-<li>The longer mode of the graph test program (a recall curve at n = 20000) is not wired into the JUnit tests.</li>
-</ul>
-<h2 id="import-notes">Import notes<a class="headerlink" href="#import-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>The Java package is <code>ai.humem.tiervec</code>, the name of the library. It was renamed from the package of the first import before the first release, so it is not a breaking change. The system property that forces the scalar twins is <code>ai.humem.tiervec.scalar</code>.</li>
-<li>Comments and Javadoc in the sources were rewritten in plain words: the experiment-internal names (requirement ids, fix numbers, rule names) are gone, and no code changed in that edit.</li>
-<li>The graph test helper <code>T</code> was renamed <code>GraphT</code>, because the flat tests have their own <code>T</code> and both now live in one module and one package.</li>
-<li>The test helpers got an <code>exitOnFailure</code> flag (default true, so a program run alone still ends the JVM on failure), and the end of each program's <code>main</code> is guarded by it. A JUnit wrapper sets it to false and reads the counters instead, because a <code>System.exit</code> would end the surefire JVM.</li>
-<li>The micro-benchmark <code>FlatMicro</code> and the benchmark harness of the experiment are not part of this repository. <code>Bench</code> and <code>NativeSmoke</code> are new programs written for it, not imports.</li>
-<li>One edit to a main source, <code>GraphIndex.java</code> (issue <a href="https://github.com/humemai/tiervec/issues/3">#3</a>, found by the slow CI job): <code>consolidate()</code>, <code>repairOrphans</code> and <code>seal()</code> size their bitsets and arrays from a snapshot of <code>nextOrd</code>, and a concurrent <code>add</code> can publish a node allocated after the snapshot as the entry point (or, in <code>repairOrphans</code>, return one from its search), so the node index fell past the end. <code>bit</code> now reads an index past the end as not set, <code>repairOrphans</code> sizes its arrays to cover the entry point, and <code>seal()</code> ignores an entry point from after its snapshot. <code>GraphConsolidateRaceTest</code> builds that view without threads. It was pushed alone first and failed the fast job on the unfixed code.</li>
+<li>A stable API. Until 1.0 a breaking change to the supported surface needs a new minor version (<a href="../API/#stability-policy-for-0x">API.md</a>). The version rule and the release steps are in <a href="../RELEASING/">RELEASING.md</a>.</li>
+<li>Absolute speed figures. The harness is in the repository (<a href="../BENCHMARKS/">BENCHMARKS.md</a>). The committed result files (<a href="../EVIDENCE/">EVIDENCE.md</a>) are recall results, counting screens, measured memory, and timed comparisons of two arms on one machine, which give ratios, not a platform's speed.</li>
 </ul>
 
 

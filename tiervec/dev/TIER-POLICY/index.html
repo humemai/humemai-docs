@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -624,6 +624,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -715,7 +743,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -2485,7 +2513,7 @@
 <p><code>open</code> reads a checkpointed tier. With <code>vectorStorage</code> <code>HEAP</code> (the default before <a href="https://github.com/humemai/tiervec/issues/325">#325</a>; it is <code>AUTO</code> now, which chooses between this and <code>MAPPED</code> with SQ8 codes from the memory budget) the fp32 vectors are copied into the heap, and with <code>MAPPED</code> they stay in the mapped segment file, while the graph, the ids, and the SQ8 codes stay heap arrays (<a href="../SEGMENT-FORMAT/#mapped-vectors">SEGMENT-FORMAT.md</a>). With <code>MAPPED</code>, a tier with a directory also writes and maps each segment that it seals, merges, or rebuilds (<a href="https://github.com/humemai/tiervec/issues/327">#327</a>); a segment built without a directory stays on the heap until the next <code>open</code>.</p>
 <p>Evidence: a walk of fp32 vectors took 0.92 to 1.40 times as long on mapped rows (<a href="../BENCHMARKS/#the-cost-of-a-row-copy">BENCHMARKS.md</a>). At 100,000 rows of 768 dimensions, mapped vectors without codes held 266 to 271 bytes per live row and with SQ8 codes 1,178 to 1,184 (<a href="../SCREEN-IDEAS/#s14-results">S14</a>). A cold open plus the first search of an idle tier took 1.2 to 6.6 ms at p50 for 20 to 2,000 rows, and a <code>checkpoint</code> 26.1 to 26.6 ms, measured before an unchanged checkpoint stopped writing (<a href="../BENCHMARKS/#many-small-collections">BENCHMARKS.md</a>, <a href="https://github.com/humemai/tiervec/issues/226">#226</a>). Neither setting is recommended yet: resident memory and time are unmeasured (<a href="../SEGMENT-FORMAT/#sq8-codes-with-mapped-vectors-not-measured-yet">SEGMENT-FORMAT.md</a>).</p>
 <h3 id="filtered-search">Filtered search<a class="headerlink" href="#filtered-search" title="Permanent link">&para;</a></h3>
-<p>The tails are always scanned exactly. In a segment, a <code>SizedIdFilter</code> that allows at most <code>ef</code> ids is scanned exactly; otherwise the walk runs with a budget of <code>max(50 * ef, rows / 20)</code> visits, and a walk that its budget stops is replaced by an exact scan (<a href="../DESIGN/#graph-index">DESIGN.md</a>). With <code>filterScanBelow</code> above 0 (default 0.02 since <a href="https://github.com/humemai/tiervec/pull/272">#272</a>; 0 is off), a walk that has asked the filter more than 5 times <code>ef</code> and has not ended takes a sample of 256 rows, and a sampled share at or below the threshold is scanned exactly (walk first, since <a href="https://github.com/humemai/tiervec/issues/298">#298</a>). A segment with hidden rows takes this path even without a filter.</p>
+<p>The tails are always scanned exactly. In a segment, a <code>SizedIdFilter</code> that allows at most <code>ef</code> ids is scanned exactly; otherwise the walk runs with a budget of <code>max(50 * ef, rows / 20)</code> visits, and a walk that its budget stops is replaced by an exact scan (<a href="../DESIGN/#segment-graphs">DESIGN.md</a>). With <code>filterScanBelow</code> above 0 (default 0.02 since <a href="https://github.com/humemai/tiervec/pull/272">#272</a>; 0 is off), a walk that has asked the filter more than 5 times <code>ef</code> and has not ended takes a sample of 256 rows, and a sampled share at or below the threshold is scanned exactly (walk first, since <a href="https://github.com/humemai/tiervec/issues/298">#298</a>). A segment with hidden rows takes this path even without a filter.</p>
 <table>
 <thead>
 <tr>

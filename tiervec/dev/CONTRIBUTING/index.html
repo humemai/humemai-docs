@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -624,6 +624,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -715,7 +743,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -1499,17 +1527,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-ci-runs-and-when" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What CI runs, and when
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#workflow-files" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1747,17 +1764,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-ci-runs-and-when" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What CI runs, and when
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#workflow-files" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1867,7 +1873,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>tiervec is a Java library of vector-index algorithms that is meant to run inside a database engine. It is experimental: the first release is <code>0.1.0</code> and the API is not stable yet (see <a href="../STATUS/">docs/STATUS.md</a>). Small, focused contributions are welcome.</p>
+<p>tiervec is a Rust library of vector-index algorithms that is meant to run inside a database engine. It is experimental: the first release is <code>0.1.0</code> and the API is not stable yet (see <a href="../STATUS/">docs/STATUS.md</a>). Small, focused contributions are welcome.</p>
 <h2 id="licence">Licence<a class="headerlink" href="#licence" title="Permanent link">&para;</a></h2>
 <p>tiervec is licensed under the <a href="https://github.com/humemai/tiervec/blob/main/LICENSE">Apache License 2.0</a>. When you submit a contribution, you agree that it is licensed under the same terms (Section 5 of the licence). You keep your copyright. There is no separate contributor agreement.</p>
 <p>Do not copy code or text into the repository unless its licence is compatible with Apache 2.0. Papers and libraries that the work builds on are listed in <a href="../THIRD_PARTY/">THIRD_PARTY.md</a>. The library has no run-time dependencies, and a new one needs a strong reason.</p>
@@ -1879,12 +1885,12 @@
 <li>Read <a href="../DESIGN/">docs/DESIGN.md</a> and <a href="../PROVIDER-CONTRACT/">docs/PROVIDER-CONTRACT.md</a>. They say what the library does and what it promises to a host database.</li>
 </ul>
 <h2 id="build-and-test">Build and test<a class="headerlink" href="#build-and-test" title="Permanent link">&para;</a></h2>
-<p>You need JDK 21 or newer and Maven 3.9 or newer. The Java build is in <code>java/</code>; run Maven from the root of the repository with <code>-f java/pom.xml</code>, or from <code>java/</code> without it.</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mvn -B -ntp -f java/pom.xml verify            # all fast tests: Vector API kernels, then the scalar twins
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mvn -B -ntp -f java/pom.xml verify -Ppr       # the fast tests of an ordinary pull request (without the tag "postmerge")
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mvn -B -ntp -f java/pom.xml verify -Pslow     # the long concurrency and stress tests (tag "slow")
+<p>The crate is in <code>rust/</code>. Run from there:</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cargo fmt --check
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cargo clippy --workspace --all-targets --locked -- -D warnings
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cargo test --release --locked
 </code></pre></div>
-<p>The fast tests run on every pull request that changes a file they read, on JDK 21 and 25. An ordinary pull request leaves out the few of them that carry the tag <code>postmerge</code>. The slow tests take about 40 minutes per JDK, so they do not run on an ordinary pull request either: see <a href="#what-ci-runs-and-when">What CI runs, and when</a>. You do not have to run them on your own machine.</p>
+<p>The Java implementation was removed on 2026-12-17; its last state is the branch <code>java-final</code>.</p>
 <h3 id="build-the-documentation">Build the documentation<a class="headerlink" href="#build-the-documentation" title="Permanent link">&para;</a></h3>
 <p>The site at <a href="https://docs.humem.ai/tiervec/dev/">https://docs.humem.ai/tiervec/dev/</a> is built with MkDocs Material from the README, the other Markdown files in the repository root, and <code>docs/</code>. The hook <code>docs-site/hooks.py</code> turns the root files into pages and rewrites relative links: a link to another page stays a link to that page, and a link to any other file in the repository becomes a link to it on GitHub. The design system in <code>docs/brand</code> is a vendored copy. Do not edit it: change it in <a href="https://github.com/humemai/design-system">humemai/design-system</a> and vendor it again. <code>bash docs/brand/verify.sh</code> checks the copy. To build the site as the check does:</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv run --no-project --python 3.12 --with-requirements docs-site/requirements.txt mkdocs build --strict
@@ -1902,98 +1908,7 @@
 <p>Commit messages start with the area, then a short summary and the issue number, for example <code>Tests: replace absolute throughput floors in concurrency tests with an overlap proof (#59)</code>.</p>
 <p>Pull requests are squash-merged into <code>main</code>, so the history is linear.</p>
 <h3 id="checks-that-must-pass">Checks that must pass<a class="headerlink" href="#checks-that-must-pass" title="Permanent link">&para;</a></h3>
-<p>Five checks are required before a merge:</p>
-<ul>
-<li><code>fast tests (JDK 21)</code> (passes when its four parallel shards, <code>fast shard N (JDK 21)</code>, pass; the same for the other two)</li>
-<li><code>fast tests (JDK 25)</code></li>
-<li><code>fast tests (Windows x64, JDK 21)</code></li>
-<li><code>Ensure SHA pinned actions</code></li>
-<li><code>docs build (strict)</code></li>
-</ul>
-<p>The other jobs (the benchmark smoke, and the arm64 and native image jobs where they run) are not required. A failure there is read like any other failure.</p>
-<p>A fast test check shows as skipped when the pull request changes no file the fast tests read. A skipped check is not a failure, and it is not a pass either: no test ran.</p>
-<h3 id="what-ci-runs-and-when">What CI runs, and when<a class="headerlink" href="#what-ci-runs-and-when" title="Permanent link">&para;</a></h3>
-<p>The checks of an ordinary pull request should end in about 10 minutes, counted as the time in which at least one of its jobs runs (waiting for a runner is not counted), and never take more than 15 (<a href="https://github.com/humemai/tiervec/issues/154">#154</a>, <a href="https://github.com/humemai/tiervec/issues/285">#285</a>). A test or a job that would make them longer runs on <code>main</code> after the merge, on a schedule, or on request instead.</p>
-<table>
-<thead>
-<tr>
-<th>When</th>
-<th>What runs</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Every pull request</td>
-<td>The documentation build, which also checks that the tables of <code>docs/EVIDENCE.md</code> and the scale row of the README are what the result files say (<code>scripts/evidence_tables.py --check</code>), and the workflow check. The fast tests (x86-64 Linux on JDK 21 and 25, Windows x64) without the tests tagged <code>postmerge</code>, and the benchmark smoke on JDK 21, each when the pull request changes a file it reads (below). The Maven Central dry run and the measurement workflows start only when the files they cover change (<code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> run on <code>main</code> instead). <code>scale-gates.yml</code>, the smoke of the <a href="../BENCHMARKS/#the-release-gates">release gates</a>, starts on a pull request and on a push to <code>main</code> that change its program or its bars.</td>
-</tr>
-<tr>
-<td>A pull request that changes <code>java/src/smoke</code>, <code>META-INF/native-image</code>, <code>Kern.java</code>, <code>Kernels.java</code>, <code>NKernels.java</code> or <code>native-image.yml</code></td>
-<td>The same, and the two x86-64 Linux native image jobs, <code>native image smoke</code> and <code>native image smoke (vector, x86-64 Linux)</code>. The five others (arm64 Linux, macOS arm64, Windows x64) run on <code>main</code>, on a pull request from a <code>release/</code> branch, and on one with the label <code>ci:slow</code>.</td>
-</tr>
-<tr>
-<td>A pull request or a push to <code>main</code> that changes <code>rust/</code>, <code>java/src/main</code>, <code>java/pom.xml</code> or <code>rust.yml</code></td>
-<td>The same, and the Rust jobs on x86-64 and arm64 Linux: format, lints, the tests of the crate (the model test of the write path included), and the <a href="https://github.com/humemai/tiervec/blob/main/rust/README.md#test">test in which Java writes and Rust reads</a>; and on Linux, macOS, and Windows the job <code>directory lock</code>: a Java process holds the lock of an index directory and Rust must be refused, and the other way round (<a href="https://github.com/humemai/tiervec/issues/254">issue #254</a>); and the jobs <code>loom</code>, <code>shuttle</code> and <code>miri</code> on the write path (<a href="https://github.com/humemai/tiervec/issues/426">issue #426</a>).</td>
-</tr>
-<tr>
-<td>A pull request or a push to <code>main</code> that changes <code>SmallMemoryGate.java</code>, <code>results/331/bars.properties</code> or <code>small-memory-gates.yml</code></td>
-<td>The same, and the job <code>small-memory gates smoke (JDK 21)</code> (about 3 minutes; not required). The rehearsal at 768 and 1,536 dimensions starts by hand only.</td>
-</tr>
-<tr>
-<td>A pull request or a push to <code>main</code> that changes <code>java/src/main</code>, <code>MemoryPerRow.java</code>, <code>results/memory-per-row/bars.properties</code> or <code>memory-per-row.yml</code></td>
-<td>The same, and the job <code>bytes per row (JDK 21)</code> of <code>memory-per-row.yml</code> (about 3 minutes; not required): the bytes per row of the live graph and the tier at 20, 200, and 2,000 rows, with 1,024 and with 64 slots in a chunk. The heap at 100,000 rows with <code>vectorStorage</code> AUTO starts by hand only.</td>
-</tr>
-<tr>
-<td>A pull request or a push to <code>main</code> that changes <code>java/src/main</code>, <code>AgeSealCheck.java</code>, <code>results/297/bars.properties</code> or <code>age-seal-work.yml</code></td>
-<td>The same, and the job <code>age seal work (JDK 21)</code> (about 1 minute; not required): the graph rows that a tier builds per row written for a slow writer, against the same tier without the seal by age (<a href="https://github.com/humemai/tiervec/issues/297">issue #297</a>).</td>
-</tr>
-<tr>
-<td>A pull request or a push to <code>main</code> that changes <code>research/</code>, <code>results/106</code>, <code>results/321</code>, <code>results/331</code> or <code>research-check.yml</code></td>
-<td>The same, and the job <code>research records</code> of <code>research-check.yml</code> (under a minute, not required): the scripts of <code>research/</code> parse and pass pyflakes, the JSON files parse, the tables that <code>read_results.py</code> prints for <a href="https://github.com/humemai/tiervec/issues/106">#106</a> are the published ones, and every gate run folder has its files (<code>uv run --no-project python -I research/check.py</code> does the same by hand, <a href="https://github.com/humemai/tiervec/issues/390">#390</a>).</td>
-</tr>
-<tr>
-<td>A pull request from a <code>release/</code> branch</td>
-<td>The same with all fast tests, the benchmark smoke on JDK 25 too, and the fast tests on arm64 Linux and arm64 macOS.</td>
-</tr>
-<tr>
-<td>A pull request with the label <code>ci:slow</code></td>
-<td>The same, the benchmark smoke on JDK 25 too (from the next push), the slow tests on JDK 21 and 25 (about 40 minutes each), and the two slow crash tests on Windows x64. When the label is added, also the release gates on runners at 100,000 rows (<code>release-gates-runner.yml</code>, below).</td>
-</tr>
-<tr>
-<td>A push to <code>main</code></td>
-<td>The documentation build and the workflow check. Every job of <code>ci.yml</code> (all fast tests, the arm64 fast tests, the benchmark smoke on JDK 21 and 25), unless the push changes only text or the results of past runs. The slow tests when it changes <code>java/src/main</code>, <code>java/src/test</code>, <code>java/pom.xml</code> or <code>slow-tests.yml</code>. All seven native image jobs when it changes <code>java/src/main</code>, <code>java/src/smoke</code> or their workflow file. <code>mapped-rows.yml</code>, <code>poll-cost.yml</code>, <code>jvector-lost-rows.yml</code>, and <code>compactor-merges.yml</code> when it changes their harness or their workflow file.</td>
-</tr>
-<tr>
-<td>Every day at 19:17 UTC</td>
-<td>The slow tests, on the head of <code>main</code>.</td>
-</tr>
-<tr>
-<td>Every day at 04:31 UTC (100,000 rows), every day at 05:17 UTC (1,000,000 rows), and a push to <code>main</code> that changes <code>java/src/main</code>, the harness, <code>results/321/gates.properties</code>, <code>bench/vectors</code>, or <code>release-gates-runner.yml</code></td>
-<td>The release gates on runners at 100,000 rows, 768 and 1,536 dimensions (<code>release-gates-runner.yml</code>): the 32 checks of the gates that do not depend on timing, on the published data. Not required, and never on the pull request check list. A red run on <code>main</code> or on the schedule opens the issue "Release gates on runners failed (100k)", which a person closes.</td>
-</tr>
-<tr>
-<td>By hand only (<code>workflow_dispatch</code>)</td>
-<td>The recall sweep over <code>ef</code> (<code>ef-sweep.yml</code>, issue <a href="https://github.com/humemai/tiervec/issues/372">#372</a>): the recall of the d768 gate at 100,000 rows with churn, at each <code>graph.efSearch</code> given, one job per seed (10 by default, 2 to 4 minutes each, in parallel), and a table of the minimum, median, and maximum over the seeds. It changes no bar and no default: <code>gh workflow run ef-sweep.yml -f efs=100,120,150,200 -f seeds=10</code>.</td>
-</tr>
-<tr>
-<td>By hand only (<code>workflow_dispatch</code>)</td>
-<td>The recall studies of the quantized codes (<code>quant-recall.yml</code>, issues <a href="https://github.com/humemai/tiervec/issues/73">#73</a> and <a href="https://github.com/humemai/tiervec/issues/72">#72</a>), all jobs at once, and a table from the result lines. <code>study=binary</code>: the recall@10 of <code>FlatIndex</code> with <code>Quant.BINARY</code> over <code>rerankFactor</code> on sift128 (up to 1,000,000 rows), dbpedia768, and dbpedia1536, one job per data set. <code>study=sq8</code>: one sealed graph of 100,000 rows, fp32 and with SQ8 codes, recall at <code>ef</code> 20 to 400 and the heap after the build, one job per data set and seed. <code>study=f16</code> and <code>study=q4</code> run the quantization screens S34 and S35 (<a href="https://github.com/humemai/tiervec/issues/563">#563</a>, <a href="https://github.com/humemai/tiervec/issues/564">#564</a>; the rules are in <code>docs/SCREEN-IDEAS.md</code>, "The quantization screens"): <code>-f study=f16 -f seeds=1,2,3</code>, <code>-f study=q4 -f seeds=1,2,3</code>, one job per data set (<code>dbpedia768</code>, <code>dbpedia1536</code>) and seed. Nothing is timed, and no bar or default changes: <code>gh workflow run quant-recall.yml -f study=binary</code>, <code>gh workflow run quant-recall.yml -f study=sq8 -f seeds=1,2,3</code>.</td>
-</tr>
-</tbody>
-</table>
-<p>The organization can run a limited number of jobs at once, so a job runs only when it can say something new (<a href="https://github.com/humemai/tiervec/issues/205">#205</a>). On a pull request the job <code>changed files</code> of <code>ci.yml</code> decides:</p>
-<ul>
-<li>Neither the fast tests nor the benchmark smoke read text (<code>docs/</code>, <code>docs-site/</code>, the Markdown files in the root), <code>research/</code>, <code>results/</code>, <code>rust/</code>, <code>java/src/smoke/</code>, or the other workflows. The one exception is <code>docs/API.md</code>, which a fast test reads.</li>
-<li>The benchmark smoke alone reads <code>java/src/bench/</code>, <code>scripts/</code> and <code>.github/scripts/</code>. The fast tests alone read <code>java/src/test/</code>.</li>
-<li>Every other file, <code>java/src/main/</code>, <code>java/pom.xml</code> and <code>ci.yml</code> included, runs both. So does a pull request from a <code>release/</code> branch, and a failure of the job <code>changed files</code>.</li>
-</ul>
-<p>When you add a test or a benchmark step that reads a file from one of the places a job does not read, change the rules in <code>ci.yml</code> in the same pull request.</p>
-<p>Slow tests of pushes to <code>main</code> run one at a time. A run in progress is never cancelled; the newest push waits for it and replaces an older push that was still waiting, which then shows as cancelled. A release commit (message starting with <code>Release</code>) has a run of its own.</p>
-<p>The tag <code>postmerge</code> is for a test of the fast set that takes long and that a pull request can merge without, because a cheaper run of the same check stays in the pull request. Today these are three of the four runs of <code>RidReuseTest</code>, about a minute each on a runner; the fourth runs on every pull request. To run all fast tests on a branch before the merge, use <code>gh workflow run ci.yml --ref &lt;branch&gt;</code> (it needs write access). On Linux the label <code>ci:slow</code> covers the same ground: <code>RidReuseLongTest</code> has those configurations and seeds, with every case of the probe.</p>
-<p>To ask for the slow tests on a pull request, add the label <code>ci:slow</code>. If you cannot set labels, ask for it in the pull request and the maintainer adds it. The slow tests start when the label is added and run again on every later push to that pull request. Ask for them when a change touches what they cover: concurrent readers and writers, seals and merges, record-id reuse, or the batch paths. On a pull request without the label, the slow tests show as one skipped check, which is not a failure.</p>
-<p>The slow tests also run by hand on any branch: <code>gh workflow run slow-tests.yml --ref &lt;branch&gt;</code>.</p>
-<p>The screen of the agent-memory benchmark runs only by hand: <code>gh workflow run screen.yml --ref &lt;branch&gt;</code> compares variants of the index without timing anything (<a href="../AGENT-MEMORY-BENCHMARK/#the-screen">The screen</a>). An idea for the index is listed in <a href="../SCREEN-IDEAS/">docs/SCREEN-IDEAS.md</a> before its first run.</p>
-<p>The arm64 fast tests and the arm64, macOS, and Windows native image jobs do not run on an ordinary pull request. When a change can behave differently on arm64 or in a native image (a kernel, for example), start them on the branch before the merge: <code>gh workflow run ci.yml --ref &lt;branch&gt;</code> (every job of <code>ci.yml</code>) and <code>gh workflow run native-image.yml --ref &lt;branch&gt;</code>. This needs write access, so ask the maintainer if you do not have it. When one of these jobs is red on <code>main</code>, the workflow opens the issue "arm64 tests are red on main" or "Native image jobs are red on main", or comments on it when it is already open.</p>
-<p>When a fast test job on x86-64 Linux or Windows is red on <code>main</code>, the workflow opens the issue "Fast tests are red on main", and when a slow run on <code>main</code> is red, the issue "Slow tests are red on main"; it comments on the issue when that is already open. The slow tests are in <code>.github/workflows/slow-tests.yml</code>; the other tests are in <code>ci.yml</code>.</p>
+<p>Which checks are required is set in the repository settings (branch protection of <code>main</code>). The workflow <code>rust.yml</code> runs the crate checks, <code>conformance.yml</code> the shared conformance set, <code>ci.yml</code> the Python style (ruff), <code>lint-workflows.yml</code> the pinning of actions to a commit SHA, and <code>build-docs.yml</code> the documentation build. A check shows as skipped when the pull request changes no file it reads. A skipped check is not a failure, and it is not a pass either.</p>
 <h3 id="workflow-files">Workflow files<a class="headerlink" href="#workflow-files" title="Permanent link">&para;</a></h3>
 <p>Every action in <code>.github/workflows/</code> is pinned to a full commit SHA, with the version as a comment. A floating tag fails the check <code>Ensure SHA pinned actions</code>.</p>
 <h3 id="measurements">Measurements<a class="headerlink" href="#measurements" title="Permanent link">&para;</a></h3>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -624,6 +624,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -715,7 +743,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -3157,6 +3185,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
+<p>New screens run on the Rust build from S46 on (the Java implementation was removed on 2026-12-17, <a href="https://github.com/humemai/tiervec/issues/649">#649</a>); S1 to S45 ran on Java and stay as recorded.</p>
 <p>Every idea for the index is listed here before its first run, with its source, what it is expected to do, and the bar it has to pass. The result is added after the run. An idea that misses its bar stays in the list as parked, with its numbers and a condition under which to try it again.</p>
 <p>The ideas are tested in two stages (<a href="https://github.com/humemai/tiervec/issues/159#issuecomment-7222822816">plan on #159</a>): many quick rounds on the <a href="../AGENT-MEMORY-BENCHMARK/#the-screen">screen</a>, at small sizes, and then a confirmation at larger sizes only for the ideas that pass, under rules written before that run. A screen has no timing, and its sizes and data are small and generated, so no default changes on a screen result alone.</p>
 <p>Since 2026-12-01 (<a href="https://github.com/humemai/tiervec/issues/270#issuecomment-7284245156">decision on #270</a>), every screen also runs on one real-data pool, to start with the DBpedia pool of <a href="#the-outside-slot-on-real-embeddings">S23</a>, and reports the share of graph edges between clusters next to its verdict. The verdicts of S1 to S18 and S22 rest on generated data only and stay as recorded, as generated-data verdicts, and a library change that rested on one of them is checked again on the pool when it is next touched.</p>

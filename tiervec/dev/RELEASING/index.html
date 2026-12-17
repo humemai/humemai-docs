@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -624,6 +624,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -715,7 +743,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -1425,89 +1453,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#maven-central" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Maven Central
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Maven Central">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#secrets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Secrets
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-signing-key" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The signing key
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#dry-run" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dry run
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-publish-run" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The publish run
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verify-on-maven-central" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify on Maven Central
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#reminder-the-central-token-expires" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reminder: the Central token expires
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#python-and-node-bindings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1801,89 +1746,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#maven-central" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Maven Central
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Maven Central">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#secrets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Secrets
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-signing-key" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The signing key
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#dry-run" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dry run
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-publish-run" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The publish run
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verify-on-maven-central" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify on Maven Central
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#reminder-the-central-token-expires" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reminder: the Central token expires
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#python-and-node-bindings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2011,17 +1873,15 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>This page is the rule for version numbers and the steps of a release. The first release is <code>0.1.0</code>. Between releases the version on <code>main</code> is the next <code>-SNAPSHOT</code>.</p>
+<p>This page is the rule for version numbers and the steps of a release. tiervec ships as a Rust crate on crates.io, a Python package on PyPI, and a Node package on npm, all built from the one tag. The first release, <code>0.1.0</code>, and <code>0.1.1</code> were Java artifacts on Maven Central: they stay there, the Java implementation was removed on 2026-12-17 (last state: branch <code>java-final</code>), and nothing new goes to Maven Central.</p>
 <h2 id="when-a-release-is-cut">When a release is cut<a class="headerlink" href="#when-a-release-is-cut" title="Permanent link">&para;</a></h2>
 <p>The next release, <code>0.2.0</code>, is cut only when the release gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass: the published large sizes of two real data sets (10,000,000 rows of Cohere Wikipedia at 768 dimensions, all 7,414,023 vectors of the Caselaw single-vector set at 1,536 dimensions), one large shared memory and thousands of small ones, on default settings. The pass bars are written on the issue before the runs they apply to. This holds for a patch release too: there is no further release before the gates pass. There is no date.</p>
 <h2 id="version-numbers">Version numbers<a class="headerlink" href="#version-numbers" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A release version is <code>0.MINOR.PATCH</code> while the API is not stable. At 1.0 it becomes <code>MAJOR.MINOR.PATCH</code>.</li>
 <li>A breaking change to the supported surface needs a new MINOR version. A release that has none can be a new PATCH version. The rule and the meaning of "breaking" are in <a href="../API/#stability-policy-for-0x">API.md</a>.</li>
-<li>Between releases <code>main</code> carries a <code>-SNAPSHOT</code> version, as Maven expects. After <code>0.1.0</code>, <code>main</code> is <code>0.1.1-SNAPSHOT</code>. When the first breaking change lands, <code>main</code> moves to <code>0.2.0-SNAPSHOT</code>.</li>
-<li>There is no <code>.devN</code>, <code>aN</code>, <code>bN</code> or <code>rcN</code> form. Maven does not order <code>0.1.0-dev1</code> before <code>0.1.0</code>: it sorts an unknown qualifier after the release. A pre-release is a <code>-SNAPSHOT</code>.</li>
-<li>A tag is the bare version, for example <code>0.1.0</code>, with no <code>v</code>.</li>
-<li>The version has one source: the <code>&lt;version&gt;</code> line in <code>java/pom.xml</code>.</li>
+<li>A tag is the bare version, for example <code>0.2.0</code>, with no <code>v</code>. Between releases the five version fields hold the development version (<code>0.0.0.dev0</code> in PEP 440, <code>0.0.0-dev.0</code> in npm), which <code>scripts/check_release_version.py</code> accepts when no tag is given.</li>
+<li>The version has five places: <code>rust/Cargo.toml</code>, <code>rust/py/Cargo.toml</code>, <code>rust/node/Cargo.toml</code>, <code>rust/py/pyproject.toml</code> and <code>rust/node/package.json</code>. All five are exactly the tag at a release.</li>
 </ul>
 <h2 id="what-a-release-has">What a release has<a class="headerlink" href="#what-a-release-has" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2029,8 +1889,7 @@
 <li>A section in <a href="../CHANGELOG/">CHANGELOG.md</a> with the version and the date.</li>
 <li>A GitHub release whose notes are that section.</li>
 <li>A documentation version <code>&lt;version&gt;</code> with the alias <code>latest</code> at <a href="https://docs.humem.ai/tiervec/">https://docs.humem.ai/tiervec/</a>. The tag push publishes it (workflow <code>deploy-docs.yml</code>). A push to <code>main</code> publishes only <code>dev</code>.</li>
-<li>The artifact <code>ai.humem:tiervec:&lt;version&gt;</code> on Maven Central: the jar, a sources jar and a javadoc jar, each signed. Publishing the GitHub release starts everything (workflow <code>release-central.yml</code>): the upload, the publication by the Central Portal, and a check of the result on <code>repo1.maven.org</code>. Nobody presses a button in the portal. The details are in the section "Maven Central" below (<a href="https://github.com/humemai/tiervec/issues/62">#62</a>).</li>
-<li>The crate <code>tiervec</code> on crates.io, from <code>rust/</code>. The same tag starts it (workflow <code>release-crate.yml</code>), and it waits for the maintainer's approval. The section "Rust crate" below has the steps (<a href="https://github.com/humemai/tiervec/issues/71">#71</a>).</li>
+<li>The crate <code>tiervec</code> on crates.io (workflow <code>release-crate.yml</code>), the wheels and the sdist on PyPI as <code>tiervec</code>, and the Node packages on npm as <code>tiervec</code> (workflow <code>release-bindings.yml</code>). Each publish job waits for the maintainer's approval.</li>
 </ul>
 <h2 id="the-changelog">The changelog<a class="headerlink" href="#the-changelog" title="Permanent link">&para;</a></h2>
 <p><a href="../CHANGELOG/">CHANGELOG.md</a> follows the "Keep a Changelog" layout: a section <code>Unreleased</code> at the top, then one section per release, newest first. The groups in a section are <code>Added</code>, <code>Changed</code>, <code>Removed</code>, <code>Fixed</code> and <code>Security</code>.</p>
@@ -2038,128 +1897,26 @@
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <p>Only the maintainer tags and publishes a release.</p>
 <ol>
-<li>Check that the release gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass (<a href="#when-a-release-is-cut">When a release is cut</a>). Then check that <code>main</code> is green. Do not release from a red or running <code>main</code>. A push starts <code>ci.yml</code> (with the arm64 fast tests), <code>slow-tests.yml</code> and <code>native-image.yml</code> only when it changes a file they read (<a href="../CONTRIBUTING/#what-ci-runs-and-when">CONTRIBUTING.md</a>), so the latest commit may not have them all. Check that the newest run on <code>main</code> of each of the three ended green (a skipped check is fine): <code>gh run list --workflow &lt;file&gt; --branch main --limit 1</code>. Every check of the latest commit must be <code>SUCCESS</code> or skipped too.</li>
+<li>Check that the release gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass (<a href="#when-a-release-is-cut">When a release is cut</a>). Then check that <code>main</code> is green. Do not release from a red or running <code>main</code>.</li>
 <li>Create the branch <code>release/&lt;version&gt;</code> from that commit.</li>
-<li>In <code>java/pom.xml</code>, change <code>&lt;version&gt;</code> to the release version (no <code>-SNAPSHOT</code>).</li>
+<li>Set the version, with no suffix, in the five places above. Run <code>cargo update --workspace</code> in <code>rust/</code> so <code>Cargo.lock</code> follows (the builds use <code>--locked</code>), and check them: <code>uv run --no-project python -I scripts/check_release_version.py &lt;version&gt;</code>.</li>
 <li>In <code>CHANGELOG.md</code>, rename <code>Unreleased</code> to <code>&lt;version&gt; - YYYY-MM-DD</code>, add an empty <code>Unreleased</code> above it, and read the entry once against <code>git log &lt;previous tag&gt;..HEAD</code>.</li>
-<li>Update <code>docs/STATUS.md</code> and the README status table where the release changes what they say (for example the line "A release: none").</li>
-<li>Run the Central dry run on the branch and read its result (see "Maven Central" below):</li>
+<li>Update <code>docs/STATUS.md</code> and the README status table where the release changes what they say, and remove the line "It is not published" from <code>rust/README.md</code>.</li>
+<li>Open a pull request named <code>Release &lt;version&gt;</code>. The workflows <code>release-crate.yml</code> and <code>release-bindings.yml</code> run their builds and the crate dry run on it and publish nothing. Merge it when every check is green.</li>
+<li>Tag the merge commit and push the tag:</li>
 </ol>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gh workflow run release-central.yml --ref release/&lt;version&gt; -f dry-run=true
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git tag &lt;version&gt; &lt;merge-sha&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git push origin &lt;version&gt;
 </code></pre></div>
-<ol>
-<li>Open a pull request named <code>Release &lt;version&gt;</code> and add the label <code>ci:slow</code> to it, so that the slow tests run on it (a pull request without the label skips them). The arm64 fast tests run on it too, and every fast job runs all fast tests (the tests tagged <code>postmerge</code> included), because the branch name starts with <code>release/</code>. Wait for green, the two slow jobs and the three arm64 jobs included, and merge it.</li>
-<li>The merge is a push to <code>main</code> that changes <code>java/pom.xml</code>, so it starts the slow tests on the merge commit, which is the commit of the release. Keep <code>Release &lt;version&gt;</code> as the start of the commit message: such a run is not replaced by a later push. Wait for that run to end green (<code>gh run list --workflow slow-tests.yml --commit &lt;merge-sha&gt;</code>). Then tag the merge commit and push the tag. The tag is the bare version:</li>
-</ol>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git tag &lt;version&gt; &lt;merge-sha&gt;
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git push origin &lt;version&gt;
+<p>The tag push starts <code>Release crate</code>, <code>Release bindings</code> and <code>Deploy docs</code>.
+8. Open the runs, check that every build is green, and approve the environments <code>crates-io</code>, <code>pypi</code> and <code>npm</code>.
+9. Check the result: <code>cargo add tiervec</code> in a fresh project, <code>uv add tiervec</code> in a fresh project, and <code>npm install tiervec</code> with <code>node -e "require('tiervec')"</code> in a fresh directory.
+10. Publish the GitHub release. The notes are the changelog section of this version:</p>
+<div class="language-text highlight"><pre><span></span><code>```
+gh release create &lt;version&gt; --title &lt;version&gt; --notes-file &lt;file with the section&gt;
+```
 </code></pre></div>
-<p>The tag push starts the workflow <code>Deploy docs</code>. It publishes the documentation as <code>&lt;version&gt;</code> with the alias <code>latest</code>, and <code>latest</code> is the default of the site.</p>
-<ol>
-<li>Publish the GitHub release. The notes are the changelog section of this version:</li>
-</ol>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gh release create &lt;version&gt; --title &lt;version&gt; --notes-file &lt;file with the section&gt;
-</code></pre></div>
-<p>Publishing the release is the last manual act. It starts the workflow <code>Release to Maven Central</code>, which does the rest.</p>
-<ol>
-<li>
-<p>Wait for the workflow <code>Release to Maven Central</code> to finish green:</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>gh run list --workflow release-central.yml --limit 1
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>gh run watch &lt;run-id&gt; --exit-status
-</code></pre></div>
-<p>It builds from the tag, signs, uploads the bundle, lets the Central Portal publish it, waits for the files on <code>repo1.maven.org</code> and verifies them (the section "The publish run" below has the list). There is nothing to press in the portal. A green run means that <code>ai.humem:tiervec:&lt;version&gt;</code> resolves from Maven Central, which is the done-when of issue <a href="https://github.com/humemai/tiervec/issues/62">#62</a>: the first green run comments on that issue and closes it. A red run is read in its log; "The publish run" says what each failure means.
-11. In a second pull request, set <code>&lt;version&gt;</code> on <code>main</code> to the next <code>-SNAPSHOT</code> (see above).</p>
-</li>
-</ol>
-<p>A tag is never moved or deleted. A mistake in a release is fixed by the next PATCH release, and the changelog says so. A version on Maven Central cannot be changed or removed once it is published.</p>
-<h2 id="maven-central">Maven Central<a class="headerlink" href="#maven-central" title="Permanent link">&para;</a></h2>
-<p>The artifact is <code>ai.humem:tiervec</code>. The namespace <code>ai.humem</code> is verified on the Central Portal (<a href="https://central.sonatype.com">https://central.sonatype.com</a>), account <code>taewoon@humem.ai</code>. Central accepts the artifact only with a complete <code>java/pom.xml</code> (name, description, url, license, developers, scm), a sources jar, a javadoc jar and a GnuPG signature on every file. The profile <code>release</code> in <code>java/pom.xml</code> builds and signs all of that, and the plugin <code>central-publishing-maven-plugin</code> uploads one bundle. The profile does not publish by default: the property <code>central.autoPublish</code> is <code>false</code> in <code>java/pom.xml</code>, so a local build and the dry run stop at <code>VALIDATED</code> or before. Only the publish run of the workflow passes <code>-Dcentral.autoPublish=true -Dcentral.waitUntil=published</code>, and then the Portal publishes the deployment as soon as it is valid. Creating the GitHub release is the deliberate act that starts it, and a published version cannot be taken back.</p>
-<p>Only the workflow <code>release-central.yml</code> runs the profile with real credentials. Nobody runs it from a laptop.</p>
-<h3 id="secrets">Secrets<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h3>
-<p>Four repository secrets of <code>humemai/tiervec</code> (Settings, Secrets and variables, Actions). The workflow reads nothing else.</p>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>What it holds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>CENTRAL_USERNAME</code></td>
-<td>The user name of the Central Portal user token</td>
-</tr>
-<tr>
-<td><code>CENTRAL_PASSWORD</code></td>
-<td>The password of the same token</td>
-</tr>
-<tr>
-<td><code>GPG_PRIVATE_KEY</code></td>
-<td>The armored private signing key</td>
-</tr>
-<tr>
-<td><code>GPG_PASSPHRASE</code></td>
-<td>The passphrase of that key</td>
-</tr>
-</tbody>
-</table>
-<p>Check that the four names exist (the values cannot be read, and the command shows names only):</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>gh api repos/humemai/tiervec/actions/secrets --jq '[.secrets[].name]'
-</code></pre></div>
-<p>The workflow never prints a value, never puts one on a command line and never writes one to a file. The <code>settings.xml</code> it creates has <code>${env.CENTRAL_USERNAME}</code> and <code>${env.CENTRAL_PASSWORD}</code> references, mode 600, in the runner temp directory, and it removes the file and the GnuPG home at the end.</p>
-<h3 id="the-signing-key">The signing key<a class="headerlink" href="#the-signing-key" title="Permanent link">&para;</a></h3>
-<p>Create a key (a second key is not needed if one exists), store it as secrets without printing it, and publish the public key. <code>&lt;FPR&gt;</code> is the fingerprint that <code>gpg --list-secret-keys --keyid-format long</code> shows.</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>gpg --quick-generate-key "HumemAI tiervec releases &lt;taewoon@humem.ai&gt;" ed25519 sign 3y
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>gpg --list-secret-keys --keyid-format long taewoon@humem.ai
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>gpg --armor --export-secret-keys &lt;FPR&gt; | gh secret set GPG_PRIVATE_KEY --repo humemai/tiervec
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>gh secret set GPG_PASSPHRASE --repo humemai/tiervec
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>gpg --keyserver hkps://keyserver.ubuntu.com --send-keys &lt;FPR&gt;
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>gpg --armor --export &lt;FPR&gt; &gt; tiervec-release-key.asc
-</code></pre></div>
-<p><code>gh secret set GPG_PASSPHRASE</code> asks for the value, so it does not reach the shell history. Upload <code>tiervec-release-key.asc</code> at <a href="https://keys.openpgp.org/upload">https://keys.openpgp.org/upload</a> and follow the link in the e-mail it sends, then delete the file. Central looks the public key up on these key servers when it validates a signature, so a deployment fails validation until the key is published.</p>
-<p>The token pair comes from the portal (Account, Generate User Token). Store it the same way, each command asks for its value:</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>gh secret set CENTRAL_USERNAME --repo humemai/tiervec
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>gh secret set CENTRAL_PASSWORD --repo humemai/tiervec
-</code></pre></div>
-<h3 id="dry-run">Dry run<a class="headerlink" href="#dry-run" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>gh workflow run release-central.yml --ref &lt;branch or main&gt; -f dry-run=true
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>gh run list --workflow release-central.yml --limit 1
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>gh run view &lt;run-id&gt; --log-failed
-</code></pre></div>
-<p>The dry run is the default of the manual trigger and runs on any branch (GitHub dispatches a workflow only when its file is on <code>main</code>). It also runs on every pull request that changes <code>java/pom.xml</code>, <code>java/src/main</code> or the workflow file, so a Javadoc error or a broken release profile shows up in the pull request and not at release time; that check is not required. It generates a throwaway signing key inside the job, so it needs no secret and has no Central credentials: it cannot publish. It exports that key and imports it into a second GnuPG home with the script <code>.github/scripts/import-signing-key.sh</code>, the same script the publish run uses, so the import from an environment variable and the signing with a passphrase are rehearsed. It builds with JDK 21 (<code>-Prelease -DskipTests</code>, with a <code>-SNAPSHOT</code> version written as its release form in the job's checkout, because the Central plugin writes a bundle only for a release version), signs, writes the Central bundle, and then checks the bundle: the jar, sources jar, javadoc jar and pom are all there with checksums and a valid signature, the sources jar and the javadoc jar have content, and the pom has the elements Central requires. It uploads the bundle as the run artifact <code>central-dry-run-bundle</code> (7 days).</p>
-<p>The dry run also checks and tests the scripts of the publish run: <code>bash -n</code> and <code>shellcheck</code> on every script in <code>.github/scripts</code>, and <code>.github/scripts/test-central-scripts.sh</code>. That test runs <code>verify-central-release.sh</code> and <code>check-central-absent.sh</code> against a local server that stands in for <code>repo1.maven.org</code> and the key server, throwaway signing keys and a Maven stub, so it needs nothing from the network. Each case spoils one thing (a flipped byte, a missing <code>.asc</code>, a wrong checksum, a bad signature, a signature of another key, a key that cannot be fetched, a jar that is not the built jar, a version that never appears) and the script must fail with the message of that thing; the good set must pass. To run it on a laptop: <code>PYTHON_BIN="$(uv run --no-project python -c 'import sys; print(sys.executable)')" bash .github/scripts/test-central-scripts.sh</code>.</p>
-<p>It does not prove that the real key, the passphrase and the token work, or that the key is on a key server. The publish run checks the first two early: it imports the key with the same script, signs a probe file with the passphrase, and stops before the build if that fails.</p>
-<p>The dry run covers what changes with the code, such as a Javadoc error. Run it on the release branch before the tag (step 6).</p>
-<h3 id="the-publish-run">The publish run<a class="headerlink" href="#the-publish-run" title="Permanent link">&para;</a></h3>
-<p>The run starts when a GitHub release is published, or by hand with <code>-f dry-run=false</code> on the tag. Creating the release is the deliberate act: nothing else starts a publish. It refuses to run unless the ref is a tag that equals the version in <code>java/pom.xml</code> (a bare version, no <code>-SNAPSHOT</code>), the tagged commit is on <code>main</code>, the version is not on Maven Central yet, and all four secrets are present. "Not on Central yet" means that <code>https://repo1.maven.org/maven2/ai/humem/tiervec/&lt;version&gt;/</code> answers 404, so a re-run cannot push a duplicate. An answer that is neither 404 nor 200 stops the run too, because "cannot tell" must not mean "go on".</p>
-<p>What the run does, in order:</p>
-<ol>
-<li>Checks the tag, the pom version, that the commit is on <code>main</code>, that the version is not on Central, and the four secrets.</li>
-<li>Imports the signing key with <code>.github/scripts/import-signing-key.sh</code> and signs a probe file, so a wrong passphrase fails before the build. It keeps the fingerprint of the key (a public value) for step 6.</li>
-<li>Builds with the profile <code>release</code> and the fast tests, signs the jar, the sources jar, the javadoc jar and the pom, and uploads the bundle to the Central Portal. An expired Central token shows up here as an HTTP 401.</li>
-<li>The Portal validates the bundle and, because the run passes <code>-Dcentral.autoPublish=true -Dcentral.waitUntil=published</code>, publishes it. The Central plugin waits until the deployment is <code>PUBLISHED</code>, for at most <code>central.waitMaxTime</code> (3600 seconds).</li>
-<li>Waits for the sync from the Portal to <code>repo1.maven.org</code>: it polls <code>https://repo1.maven.org/maven2/ai/humem/tiervec/&lt;version&gt;/tiervec-&lt;version&gt;.pom</code> every 30 seconds, for at most 60 minutes, and fails with the last answer when the file never appears. (The search index of <a href="https://central.sonatype.com">https://central.sonatype.com</a> and <code>search.maven.org</code> is slower than the repository; the check uses <code>repo1.maven.org</code> only.)</li>
-<li>Verifies the result with <code>.github/scripts/verify-central-release.sh</code>: it downloads the jar, the sources jar, the javadoc jar and the pom with their <code>.asc</code> and checksum files; checks md5, sha1 and sha256 (and sha512 where served) against the bytes; fetches the public key from <code>keyserver.ubuntu.com</code> by the fingerprint of step 2 and checks that every signature is valid and made by that key; compares the three jars byte for byte with the jars that step 3 built, so what is on Central is what was built; and resolves <code>ai.humem:tiervec:&lt;version&gt;</code> with <code>dependency:get</code> in an empty local Maven repository with an isolated settings file (no mirrors, Central only).</li>
-<li>Writes the result in the job summary. The first version that passes also comments on issue <a href="https://github.com/humemai/tiervec/issues/62">#62</a> and closes it. A later version has no issue to comment on (releases are tracked by milestone, and a milestone or a GitHub release takes no comment), so the job summary and the run are its record.</li>
-</ol>
-<p>To see it: <code>gh run watch &lt;run-id&gt; --exit-status</code> follows the run, and the job summary has the table of what Central serves. The Portal shows the deployment read-only at <a href="https://central.sonatype.com/publishing/deployments">https://central.sonatype.com/publishing/deployments</a>; there is nothing to press there.</p>
-<p>What a failure means:</p>
-<ul>
-<li>Red in step 3 with an HTTP 401: the Central token expired or is wrong. Rotate it (issue <a href="https://github.com/humemai/tiervec/issues/97">#97</a>, the reminder below) and run the workflow again on the same tag.</li>
-<li>Red in step 3 or 4 because the deployment is <code>FAILED</code>: nothing was published. Read the messages in the portal, drop the deployment, fix the cause, and run the workflow again on the same tag (<code>gh workflow run release-central.yml --ref &lt;version&gt; -f dry-run=false</code>). Fixing a problem in the sources needs a new version, because a tag is never moved.</li>
-<li>Red in step 5 or 6: the version is published and is not taken back, whatever the verification said. If the pom never appeared within 60 minutes, run the workflow <code>Verify on Maven Central</code> (below) later. If a checksum, a signature or a jar differs, that is a real defect of the release: the fix is the next patch version, and its changelog says so.</li>
-<li>A deployment that sits at <code>VALIDATED</code> (the run was stopped, or it was started with <code>auto-publish</code> set to <code>false</code>): press Publish for <code>ai.humem:tiervec:&lt;version&gt;</code> at <a href="https://central.sonatype.com/publishing/deployments">https://central.sonatype.com/publishing/deployments</a>, then run <code>Verify on Maven Central</code>. Do not run the publish run again while that deployment is in the portal: drop it first, because the check "not on Central yet" cannot see a deployment that is not synced.</li>
-<li>To choose the manual path from the start, run the workflow by hand on the tag with <code>-f dry-run=false -f auto-publish=false</code>. It uploads, waits for <code>VALIDATED</code> and stops without publishing, the run summary says so, and the steps above for a deployment at <code>VALIDATED</code> apply. A release event always auto-publishes.</li>
-</ul>
-<h3 id="verify-on-maven-central">Verify on Maven Central<a class="headerlink" href="#verify-on-maven-central" title="Permanent link">&para;</a></h3>
-<p>The workflow <code>Verify on Maven Central</code> (<code>verify-central.yml</code>) runs the same verification for a version that is already out, with no secret and no write permission:</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>gh workflow run verify-central.yml -f version=&lt;version&gt; -f fingerprint=&lt;FPR&gt;
-</code></pre></div>
-<p><code>&lt;FPR&gt;</code> is the 40 hex digits of the signing key: the line <code>signing key fingerprint:</code> in the log of the publish run, or <code>gpg --list-keys --with-colons</code> for the key on a laptop. It cannot compare the jars with a build, because it has none. Use it after a manual Publish, after a publish run that timed out while waiting, and to check an old version again.</p>
-<h3 id="reminder-the-central-token-expires">Reminder: the Central token expires<a class="headerlink" href="#reminder-the-central-token-expires" title="Permanent link">&para;</a></h3>
-<p>The Central user token was created on 2026-11-12 with an expiry of one year, so it expires around 2027-11. Rotate it before then: generate a new token in the portal, set <code>CENTRAL_USERNAME</code> and <code>CENTRAL_PASSWORD</code> again, and keep the date of the new expiry here. An expired token shows as an authentication error (HTTP 401) in the upload step of the publish run, and the dry run cannot catch it because it uses no token. If the signing key has an expiry (the example above has three years), that date is a second rotation point: extend it with <code>gpg --edit-key &lt;FPR&gt; expire</code>, export it again as above and upload the public key again.</p>
+<p>A tag is never moved or deleted. A published version on crates.io, PyPI or npm cannot be changed, only yanked: a mistake is fixed by the next PATCH release, and the changelog says so.</p>
 <h2 id="python-and-node-bindings">Python and Node bindings<a class="headerlink" href="#python-and-node-bindings" title="Permanent link">&para;</a></h2>
 <p>The workflow <code>release-bindings.yml</code> publishes the Python wheels and the sdist to PyPI as <code>tiervec</code> and the Node addons to npm as <code>tiervec</code> (one package per platform in the <code>@humemai</code> scope, <code>@humemai/tiervec-linux-x64-gnu</code> and so on, and the unscoped main package <code>tiervec</code> that depends on them; the scope comes from <code>napi.packageName</code> in <code>rust/node/package.json</code>). It starts when a bare version tag <code>0.MINOR.PATCH</code> is pushed. It builds everything, then stops at two approval gates: the GitHub environments <code>pypi</code> and <code>npm</code>. Nothing is published before the maintainer approves each one, and there is no token in the repository: both registries use trusted publishing (OIDC). The same release bar applies as for the rest of this page: no tag before the gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> pass.</p>
 <p>What is built: wheels for Linux x86-64 and aarch64 (manylinux and musllinux), macOS arm64 and x86-64, and Windows x64 (abi3, one wheel for every Python from 3.11), the sdist, and the Node addons of the same seven platforms. A pull request that changes the workflow, <code>scripts/check_release_version.py</code>, <code>rust/py/pyproject.toml</code> or <code>rust/node/package.json</code> runs the same builds and publishes nothing.</p>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#arcadedb-integration-notes" class="md-skip">
+        <a href="#arcadedb-on-the-rust-core" class="md-skip">
           Skip to content
         </a>
       
@@ -629,6 +629,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -717,10 +745,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#findings-in-short" class="md-nav__link">
+  <a href="#the-split-the-host-does-the-io-the-core-does-the-math" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Findings in short
+        The split: the host does the I/O, the core does the math
       
     </span>
   </a>
@@ -728,10 +756,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-a-new-index-type-has-to-implement" class="md-nav__link">
+  <a href="#the-call-boundary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What a new index type has to implement
+        The call boundary
       
     </span>
   </a>
@@ -739,49 +767,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-an-index-hears-about-writes" class="md-nav__link">
+  <a href="#packaging" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How an index hears about writes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="How an index hears about writes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#in-a-local-transaction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        In a local transaction
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#from-another-node-or-from-crash-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        From another node, or from crash recovery
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rebuild-truncate-reload-and-close" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rebuild, truncate, reload, and close
+        Packaging
       
     </span>
   </a>
@@ -789,10 +778,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#deletes-and-record-id-reuse" class="md-nav__link">
+  <a href="#why-the-rust-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deletes and record id reuse
+        Why the Rust core
       
     </span>
   </a>
@@ -800,10 +789,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-maps-cleanly" class="md-nav__link">
+  <a href="#what-the-prototype-measures-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What maps cleanly
+        What the prototype measures first
       
     </span>
   </a>
@@ -811,82 +800,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-is-missing" class="md-nav__link">
+  <a href="#what-stays-true-from-the-earlier-reading-of-arcadedb" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is missing
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="What is missing">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#on-the-tiervec-side" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On the tiervec side
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#on-the-arcadedb-side-what-a-fork-has-to-add" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On the ArcadeDB side (what a fork has to add)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#riskiest-points" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Riskiest points
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#a-shape-for-the-prototype" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A shape for the prototype
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps-and-the-tests-that-decide-trust" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next steps and the tests that decide trust
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#not-checked" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Not checked
+        What stays true from the earlier reading of ArcadeDB
       
     </span>
   </a>
@@ -944,7 +861,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -1729,10 +1646,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#findings-in-short" class="md-nav__link">
+  <a href="#the-split-the-host-does-the-io-the-core-does-the-math" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Findings in short
+        The split: the host does the I/O, the core does the math
       
     </span>
   </a>
@@ -1740,10 +1657,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-a-new-index-type-has-to-implement" class="md-nav__link">
+  <a href="#the-call-boundary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What a new index type has to implement
+        The call boundary
       
     </span>
   </a>
@@ -1751,49 +1668,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-an-index-hears-about-writes" class="md-nav__link">
+  <a href="#packaging" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How an index hears about writes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="How an index hears about writes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#in-a-local-transaction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        In a local transaction
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#from-another-node-or-from-crash-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        From another node, or from crash recovery
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rebuild-truncate-reload-and-close" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rebuild, truncate, reload, and close
+        Packaging
       
     </span>
   </a>
@@ -1801,10 +1679,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#deletes-and-record-id-reuse" class="md-nav__link">
+  <a href="#why-the-rust-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deletes and record id reuse
+        Why the Rust core
       
     </span>
   </a>
@@ -1812,10 +1690,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-maps-cleanly" class="md-nav__link">
+  <a href="#what-the-prototype-measures-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What maps cleanly
+        What the prototype measures first
       
     </span>
   </a>
@@ -1823,82 +1701,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-is-missing" class="md-nav__link">
+  <a href="#what-stays-true-from-the-earlier-reading-of-arcadedb" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is missing
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="What is missing">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#on-the-tiervec-side" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On the tiervec side
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#on-the-arcadedb-side-what-a-fork-has-to-add" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On the ArcadeDB side (what a fork has to add)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#riskiest-points" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Riskiest points
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#a-shape-for-the-prototype" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A shape for the prototype
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps-and-the-tests-that-decide-trust" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next steps and the tests that decide trust
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#not-checked" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Not checked
+        What stays true from the earlier reading of ArcadeDB
       
     </span>
   </a>
@@ -1973,322 +1779,73 @@
   
 
 
-<h1 id="arcadedb-integration-notes">ArcadeDB integration notes<a class="headerlink" href="#arcadedb-integration-notes" title="Permanent link">&para;</a></h1>
+<h1 id="arcadedb-on-the-rust-core">ArcadeDB on the Rust core<a class="headerlink" href="#arcadedb-on-the-rust-core" title="Permanent link">&para;</a></h1>
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>Under design: <a href="https://github.com/humemai/tiervec/issues/499">#499</a> puts segments and the manifest in the host's transaction.</p>
-<p>This page is the first step of <a href="https://github.com/humemai/tiervec/issues/78">#78</a>: a reading of ArcadeDB's index interface and its vector indexes, compared with the <a href="../PROVIDER-CONTRACT/">host contract</a> and the <a href="../ID-EPOCH-AND-REPLAY/">id epoch and replay protocol</a>. It comes from reading source only. Nothing was built or run, no ArcadeDB code was changed, and nothing was sent to the ArcadeDB project.</p>
-<p>The source read is ArcadeDB <code>26.12.1-SNAPSHOT</code> at commit <code>7412dc0e05</code>. A reference such as <code>index/IndexInternal.java:59</code> is a path under <code>engine/src/main/java/com/arcadedb/</code> and a line at that commit. Paths in other modules are written in full.</p>
-<h2 id="findings-in-short">Findings in short<a class="headerlink" href="#findings-in-short" title="Permanent link">&para;</a></h2>
-<ul>
-<li>The library's model (ids, one batch per committed transaction, replay from records) fits ArcadeDB, but not through the public index interface alone. A new index type has to patch the engine.</li>
-<li>Commits that arrive from another node, and commits replayed by crash recovery, do not go through <code>put</code> or <code>remove</code>. The engine applies their pages and then notifies a few index classes by name. An adapter that listens only to the commit of the local transaction misses vectors.</li>
-<li>The sparse vector index already solves the same problem with a log in the transaction's own pages and a hook that publishes under the commit's file locks. The adapter should copy that shape.</li>
-<li>A record id can be given to a new record as soon as the deleting transaction has committed. The library is safe because its ids are not record ids. The adapter's mapping from id back to record is where the hazard moves.</li>
-<li>ArcadeDB's default does not flush the log at commit, and a restore can rewind records. Either can leave persisted index state ahead of the records, which the contract forbids. The first prototype should be memory only.</li>
-</ul>
-<h2 id="what-a-new-index-type-has-to-implement">What a new index type has to implement<a class="headerlink" href="#what-a-new-index-type-has-to-implement" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Piece</th>
-<th>What ArcadeDB has</th>
-<th>Reference</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Type name</td>
-<td>A closed enum, <code>INDEX_TYPE</code>, with per-type switches such as <code>isMaintainedInTransaction()</code>. A new type is a new constant.</td>
-<td><code>schema/Schema.java:561</code></td>
-</tr>
-<tr>
-<td>Factory</td>
-<td><code>IndexFactoryHandler.create(builder)</code>, registered by type name in the schema.</td>
-<td><code>index/IndexFactoryHandler.java:26</code>, <code>schema/LocalSchema.java:625</code></td>
-</tr>
-<tr>
-<td>Files</td>
-<td>Each index is bound to a paginated component with a file id, and component factories are registered by file extension.</td>
-<td><code>schema/LocalSchema.java:600</code>, <code>index/IndexInternal.java:276</code></td>
-</tr>
-<tr>
-<td>Reads and writes</td>
-<td><code>Index.get</code>, <code>put</code>, <code>remove</code>, plus <code>putReplay</code> and <code>removeReplay</code>, which the commit calls.</td>
-<td><code>index/IndexInternal.java:395</code></td>
-</tr>
-<tr>
-<td>Build</td>
-<td><code>build(batchSize, sharesCallerTransaction, callback)</code> scans records. A build inside the caller's transaction must not commit.</td>
-<td><code>index/IndexInternal.java:59</code>, <code>index/IndexInternal.java:92</code></td>
-</tr>
-<tr>
-<td>Lifecycle</td>
-<td><code>flush</code>, <code>releaseBackgroundResources</code>, <code>close</code>, <code>drop</code>, <code>onSuperseded</code>, <code>isWarm</code>, <code>warmUp</code>, suspend and resume of maintenance, <code>checkIntegrity</code>, <code>getStats</code>.</td>
-<td><code>index/IndexInternal.java:203</code>, <code>index/IndexInternal.java:247</code></td>
-</tr>
-<tr>
-<td>DDL and queries</td>
-<td>SQL and Cypher DDL, rebuild, and the vector search functions name the vector class directly.</td>
-<td>see below</td>
-</tr>
-</tbody>
-</table>
-<p>In main sources, 27 lines in 14 files test or cast to <code>LSMVectorIndex</code>, and 19 of those lines, in 11 files, are outside the vector package. The search functions collect only that class (<code>function/sql/vector/SQLFunctionVectorNeighbors.java:215</code>), so a new type is invisible to <code>vector.neighbors</code> until a search interface is extracted. This count does not include places that switch on the type enum.</p>
-<p>An index exists once per bucket, and the search function asks each sub-index and merges the answers (<code>function/sql/vector/SQLFunctionVectorNeighbors.java:334</code>). The adapter therefore owns one tier per bucket. The default is one bucket per type (<code>GlobalConfiguration.java:283</code>); a type with many buckets pays the per-tier costs of <a href="https://github.com/humemai/tiervec/issues/165">#165</a> and <a href="https://github.com/humemai/tiervec/issues/227">#227</a> each time.</p>
-<p>The columnar index is the closest precedent for node-local derived state: a class that satisfies <code>IndexInternal</code> with an empty index file as its schema face, keeps its data in its own directory, is owned by a database-level manager, and is left out of replication snapshots (<code>index/columnar/ColumnarIndex.java:51</code>, <code>index/columnar/ColumnarIndexManager.java:127</code>, <code>ha-raft/src/main/java/com/arcadedb/server/ha/raft/SnapshotInstaller.java:781</code>).</p>
-<h2 id="how-an-index-hears-about-writes">How an index hears about writes<a class="headerlink" href="#how-an-index-hears-about-writes" title="Permanent link">&para;</a></h2>
-<h3 id="in-a-local-transaction">In a local transaction<a class="headerlink" href="#in-a-local-transaction" title="Permanent link">&para;</a></h3>
-<ol>
-<li><code>DocumentIndexer</code> calls <code>put</code> and <code>remove</code> as records change, and on an update only when an indexed value changed (<code>database/DocumentIndexer.java:778</code>).</li>
-<li>While the transaction is open, the vector index only queues the operation on the transaction (<code>index/vector/LSMVectorIndex.java:12834</code>).</li>
-<li>At commit, <code>TransactionIndexContext.commit</code> replays the queue in the first phase, under file locks and before the page versions are checked (<code>database/TransactionIndexContext.java:506</code>, <code>database/TransactionContext.java:4934</code>). The commit can still fail after this.</li>
-<li>An index with state outside the transaction's pages registers an <code>IndexReplayConclusion</code>: <code>undoIndexReplay()</code> on rollback, <code>publishIndexReplay()</code> when the changes stand (<code>index/IndexReplayConclusion.java:57</code>). The publish runs while the file locks are still held (<code>database/TransactionContext.java:5871</code>).</li>
-</ol>
-<p>This last hook is the place for <code>TieredIndex.apply</code>: after the changes stand, serialized by the locks, one batch per transaction. <code>awaitCapacity</code> belongs before the commit, where the sparse index pays its own back pressure (<code>index/sparsevector/PaginatedSparseVectorEngine.java:2259</code>).</p>
-<p>A plain after-commit callback is not enough. It runs after the locks are released, so two conflicting commits can run their callbacks in either order; ArcadeDB added <code>OrderedAfterCommitCallback</code> for that reason (<code>database/TransactionContext.java:1740</code>, <code>database/OrderedAfterCommitCallback.java:41</code>).</p>
-<p>Two details of the replay matter for a new vector type:</p>
-<ul>
-<li>The dense vector index has its own branch for the ordered lane (all removals first, then the last write per record wins), selected by <code>instanceof LSMVectorIndex</code> (<code>database/TransactionIndexContext.java:538</code>). A new type does not get that branch.</li>
-<li>The append-only lane replays in insertion order (<code>database/TransactionIndexContext.java:513</code>), which is what ids minted at replay need: delete the old id, add the new one. The comment on the switch says that an index on this lane has no in-transaction read path (<code>index/IndexInternal.java:427</code>), but the sparse index reads the lane back to build its overlay of uncommitted rows (<code>index/sparsevector/LSMSparseVectorIndex.java:709</code>). The prototype should use this lane and build its overlay the same way.</li>
-</ul>
-<h3 id="from-another-node-or-from-crash-recovery">From another node, or from crash recovery<a class="headerlink" href="#from-another-node-or-from-crash-recovery" title="Permanent link">&para;</a></h3>
-<p><code>TransactionManager.applyChanges</code> writes the pages of a logged transaction without replaying any index operation: no <code>put</code>, <code>remove</code>, or conclusion hook runs (<code>engine/TransactionManager.java:1880</code>). The replication layer calls it for entries that arrive from the cluster (<code>ha-raft/src/main/java/com/arcadedb/server/ha/raft/ArcadeStateMachine.java:3252</code>); the comment of the vector index says that this includes a follower's commit as the leader applies it (<code>index/vector/LSMVectorIndex.java:15339</code>). Recovery calls it too. Index state follows through a hard-coded dispatch on the page's component class: the sparse posting log (<code>engine/TransactionManager.java:2506</code>, then <code>engine/TransactionManager.java:2591</code>) and the dense vector pages (<code>engine/TransactionManager.java:2518</code>, then <code>engine/TransactionManager.java:2595</code>).</p>
-<p>The sparse posting log is an append-only component written inside the transaction that writes the records, so one log record covers both, a rollback removes both, and every node decodes the same entries in the same order (<code>index/sparsevector/SparsePostingLog.java:73</code>, <code>index/sparsevector/PaginatedSparseVectorEngine.java:2216</code>). It decodes past a cursor after a local commit, after a replicated apply, and at first use after an open. It does not read the log while the schema loads, because the schema loads before recovery has replayed the pages (<code>index/sparsevector/PaginatedSparseVectorEngine.java:2297</code>). The contract asks for the same: open after the host's recovery.</p>
-<p>A commit without the write-ahead log appends nothing to that log on purpose (<code>index/sparsevector/PaginatedSparseVectorEngine.java:2216</code>), so an adapter needs its own rule for bulk loads with the log off: discard persisted state after an unclean stop.</p>
-<h2 id="rebuild-truncate-reload-and-close">Rebuild, truncate, reload, and close<a class="headerlink" href="#rebuild-truncate-reload-and-close" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>REBUILD INDEX</code> uses an in-place strategy for some index kinds and otherwise drops the index and creates it again (<code>query/sql/parser/RebuildIndexStatement.java:585</code>). <code>TRUNCATE</code> outside a transaction drops the indexes, deletes in batches, and rebuilds them (<code>query/sql/parser/TruncateTypeStatement.java:53</code>). Both map to <code>drop</code> plus a new directory.</li>
-<li>A scan build goes through <code>put</code> in chunked transactions, so the prototype needs no separate path. <code>rebuildFrom</code> with a snapshot position is a later optimization.</li>
-<li>A schema reload publishes a new index instance for the same files (<code>index/IndexInternal.java:203</code>). Two instances must never open two tiers on one directory, so a database-level registry has to own the tiers, keyed by an identifier stored in the index metadata. An index name is not stable: the vector index takes the name of a new file after compaction.</li>
-<li>At close, the database calls <code>flush</code> on every index before the pages reach the disk, then <code>releaseBackgroundResources</code> (<code>database/LocalDatabase.java:4739</code>). A checkpoint written from <code>flush</code> is ahead of the data files at that moment.</li>
-<li>The dense vector index renumbers its own vector ids when it compacts (<code>index/vector/LSMVectorIndex.java:1177</code>). The adapter must mint its own ids and never take those. With its own ids, log compaction drops dead entries without renumbering, and the epoch does not change.</li>
-</ul>
-<h2 id="deletes-and-record-id-reuse">Deletes and record id reuse<a class="headerlink" href="#deletes-and-record-id-reuse" title="Permanent link">&para;</a></h2>
-<p>A freed slot is kept from reuse only by the transaction that deleted the record, and by a running statement that holds it (<code>engine/LocalBucket.java:709</code>). Any later transaction can give the record id to a new record. This breaks the "record handle as the key" model of the <a href="../ID-EPOCH-AND-REPLAY/#id-models">protocol</a>. With a minted id per vector version it does not touch the library. It does touch the adapter:</p>
-<ul>
-<li>The delete of the old id has to commit with the record delete, in the same pages.</li>
-<li>The library removes the id only at publish, and a search that started earlier can still return it, by which time the record id may name another record. The adapter has to load the record and then check that the id is still live for that record id, dropping the hit otherwise. Checking before the load is not enough.</li>
-<li><code>remove</code> receives a record id, not a vector id, so the adapter keeps a map from record id to live id, as the dense index does (<code>index/vector/LSMVectorIndex.java:13286</code>).</li>
-</ul>
-<h2 id="what-maps-cleanly">What maps cleanly<a class="headerlink" href="#what-maps-cleanly" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>ArcadeDB</th>
-<th>tiervec</th>
-<th>Note</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>publishIndexReplay</code> and <code>undoIndexReplay</code></td>
-<td><code>apply</code>, only when changes stand</td>
-<td>Staging is the replay buffer.</td>
-</tr>
-<tr>
-<td><code>put</code> and <code>remove</code> replayed at commit</td>
-<td><code>Batch</code> of adds and deletes</td>
-<td>An update is a new id plus a delete, as the contract says.</td>
-</tr>
-<tr>
-<td>Pages written in the transaction</td>
-<td><code>RecordSource</code> and the high-water id</td>
-<td>Needs the adapter's id log.</td>
-</tr>
-<tr>
-<td>Command deadline and termination (<code>WorkGuard</code>)</td>
-<td><code>SearchContext.expired()</code></td>
-<td></td>
-</tr>
-<tr>
-<td>Allow-list of record ids, <code>PredicateRidSet</code></td>
-<td><code>LongPredicate</code>, <code>SizedIdFilter</code></td>
-<td>Map id to record id, then test. <code>listCandidates</code> gives a size (<code>index/vector/PredicateRidSet.java:54</code>).</td>
-</tr>
-<tr>
-<td><code>getStats()</code> as a map</td>
-<td><code>metrics()</code> as a map</td>
-<td></td>
-</tr>
-<tr>
-<td><code>close</code>, <code>releaseBackgroundResources</code></td>
-<td><code>close()</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>drop</code>, <code>TRUNCATE</code>, rebuild</td>
-<td>Delete the directory, new tier</td>
-<td><code>drop()</code> itself is planned in the library.</td>
-</tr>
-<tr>
-<td>Index thread pools</td>
-<td><code>HostEnv.executor()</code></td>
-<td>The build permit and the memory budget need an adapter policy.</td>
-</tr>
-<tr>
-<td>Java 21</td>
-<td>Java 21</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="what-is-missing">What is missing<a class="headerlink" href="#what-is-missing" title="Permanent link">&para;</a></h2>
-<h3 id="on-the-tiervec-side">On the tiervec side<a class="headerlink" href="#on-the-tiervec-side" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Gap</th>
-<th>Why ArcadeDB needs it</th>
-<th>State</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Public scorer for one pair of vectors</td>
-<td>A transaction sees its own rows (<code>index/vector/LSMVectorIndex.java:12192</code>), which the adapter scores itself.</td>
-<td><code>planned</code>, no issue</td>
-</tr>
-<tr>
-<td>Suspend and resume of maintenance</td>
-<td><code>suspendBackgroundMaintenance</code> around bulk loads.</td>
-<td><code>planned</code>, no issue</td>
-</tr>
-<tr>
-<td><code>flush</code>, <code>drop</code>, <code>clear</code>, <code>verify</code></td>
-<td>The matching <code>IndexInternal</code> methods.</td>
-<td><code>planned</code></td>
-</tr>
-<tr>
-<td>Build of a cold index off the calling thread, streaming rebuild</td>
-<td>First search after open must not build on the query thread.</td>
-<td><a href="https://github.com/humemai/tiervec/issues/13">#13</a></td>
-</tr>
-<tr>
-<td>Check that ids increase</td>
-<td>The replay depends on it.</td>
-<td><a href="https://github.com/humemai/tiervec/issues/7">#7</a></td>
-</tr>
-<tr>
-<td>A measured threshold between scan and walk</td>
-<td>By default ArcadeDB scores an allow-list directly when it covers at most the fraction 0.2 of the vectors (<code>GlobalConfiguration.java:1643</code>); the tier scans at most <code>ef</code> ids.</td>
-<td><a href="https://github.com/humemai/tiervec/issues/12">#12</a></td>
-</tr>
-<tr>
-<td>Grouped search</td>
-<td><code>vector.neighbors</code> has <code>groupBy</code> (<code>index/vector/LSMVectorIndex.java:10811</code>).</td>
-<td>Not offered. Refuse at creation.</td>
-</tr>
-<tr>
-<td>Product and binary quantization, int8 input</td>
-<td>Dense index options. The library takes <code>float[]</code>.</td>
-<td>Refuse at creation, or decode in the adapter.</td>
-</tr>
-<tr>
-<td>A sentence on rewinds</td>
-<td>See risk 2: an epoch change on "a restore that renumbers" does not cover a restore that only goes back in time.</td>
-<td>Contract text</td>
-</tr>
-</tbody>
-</table>
-<h3 id="on-the-arcadedb-side-what-a-fork-has-to-add">On the ArcadeDB side (what a fork has to add)<a class="headerlink" href="#on-the-arcadedb-side-what-a-fork-has-to-add" title="Permanent link">&para;</a></h3>
-<ul>
-<li>A type constant, factory, component, DDL path, and a search interface in place of the direct references to <code>LSMVectorIndex</code>.</li>
-<li>A branch in <code>applyChanges</code> for the adapter's log component, or a general listener that replaces the class dispatch.</li>
-<li>A database-level owner for node-local tiers, with the order of open (after recovery), close, drop, and snapshot install.</li>
-<li>A way to know which commits are durable, to bound <code>checkpoint</code>.</li>
-<li>Exclusion of the tier directory from replication snapshots, as for the columnar directory (<code>ha-raft/src/main/java/com/arcadedb/server/ha/raft/SnapshotHttpHandler.java:1205</code>).</li>
-</ul>
-<p>Scores need a conversion. The dense index returns a distance, lower is better, computed from the JVector score (<code>index/vector/LSMVectorIndex.java:8658</code>). If JVector's scores are <code>(1 + cos) / 2</code>, <code>1 / (1 + d^2)</code>, and <code>(1 + dot) / 2</code>, then for a tiervec score <code>s</code> the distance is <code>1 - s</code> for cosine, <code>-s</code> for L2 (squared), and <code>-(1 + s) / 2</code> for dot. JVector was not read for this page, so a parity test decides.</p>
-<h2 id="riskiest-points">Riskiest points<a class="headerlink" href="#riskiest-points" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>A path that skips the adapter.</strong> Follower applies, commits a node receives only as pages, and recovery replay no index operation. A missed path loses vectors with no error.</li>
-<li><strong>Persisted state ahead of the records.</strong> The default of <code>arcadedb.txWalFlush</code> is 0, no flush at commit (<code>GlobalConfiguration.java:229</code>). With group commit the publish hook also runs before the deferred flush has finished (<code>database/TransactionContext.java:1955</code>). Bulk loads can switch the log off, and recovery can stop at a gap. A restore, a point-in-time recovery, or a snapshot install can put older records beside a newer tier directory. Ids above the recovered maximum are dropped, but a delete that the tier persisted and the host no longer has stays deleted: the record is live and never found. The adapter must delete the directory on every rewind, and an epoch stored inside the database cannot detect one, because it is rewound too.</li>
-<li><strong>Record id reuse at read time.</strong> A wrong record with a plausible distance, only under concurrent deletes and inserts.</li>
-<li><strong>Two tiers on one directory</strong> after a schema reload, or a tier opened before recovery.</li>
-<li><strong>Work under file locks.</strong> <code>apply</code> runs while the commit holds its locks. A very large transaction, or a tail past its soft limit, lengthens them. <code>apply</code> must never wait, and its time has to be measured against transaction size.</li>
-<li><strong>Filter cost.</strong> A predicate that loads records is called for candidates of the walk and, on fallback, for every live id.</li>
-<li><strong>Fork upkeep.</strong> The engine changes sit in the commit path and in files that change often.</li>
-</ol>
-<h2 id="a-shape-for-the-prototype">A shape for the prototype<a class="headerlink" href="#a-shape-for-the-prototype" title="Permanent link">&para;</a></h2>
-<p>This is a proposal, not a decision.</p>
-<ul>
-<li>One index type in a fork, one append-only log component per bucket index, written during the commit replay in the transaction's pages. An entry holds the operation, the id, the record id, and for an add the vector, so that applying never reads a record. The cost is a second copy of each vector, to be measured.</li>
-<li>Ids come from a counter in the log's header, taken under the file lock, so id order is commit order. On a cluster, a page version conflict serializes two writers.</li>
-<li>One catch-up function reads committed entries past a cursor and calls <code>apply</code>. It runs from the publish hook, after a replicated apply, and at first use after an open. The same entries serve <code>RecordSource</code>.</li>
-<li>The registry keeps, per tier, the map from id to record id and from record id to live id.</li>
-<li>Memory only at first: build from the log at open, no <code>checkpoint</code>. The contract calls this safe, and it removes risk 2 until the rest is trusted.</li>
-</ul>
-<h2 id="next-steps-and-the-tests-that-decide-trust">Next steps and the tests that decide trust<a class="headerlink" href="#next-steps-and-the-tests-that-decide-trust" title="Permanent link">&para;</a></h2>
+<p>Status: design, not built (<a href="https://github.com/humemai/tiervec/issues/649">#649</a>). Nothing here is sent to ArcadeData/arcadedb: no pull request, issue or question goes there until the owner says so. The first prototype lives in a fork (<code>humemai/arcadedb</code>).</p>
+<p>ArcadeDB is a Java database. tiervec is a Rust crate, and the Java implementation was removed on 2026-12-17 (last state: branch <code>java-final</code>). So ArcadeDB reaches tiervec through the C interface of <code>rust/c</code> (<code>rust/c/include/tiervec.h</code>, generated by cbindgen), called from Java. One implementation then serves HumemDB, SQLite and ArcadeDB.</p>
+<p>The goal is that the vectors are stored once, in ArcadeDB records, on HotSpot (embedded and server mode) and on GraalVM native image (the Python native wheel).</p>
+<h2 id="the-split-the-host-does-the-io-the-core-does-the-math">The split: the host does the I/O, the core does the math<a class="headerlink" href="#the-split-the-host-does-the-io-the-core-does-the-math" title="Permanent link">&para;</a></h2>
+<p>The Rust core never opens ArcadeDB files and never calls back into Java. Java passes buffers in through FFM (Foreign Function and Memory API) downcalls and gets ids and scores back. There are no upcall stubs, which keeps the design working in a native image.</p>
 <table>
 <thead>
 <tr>
 <th>Step</th>
-<th>Work</th>
-<th>Test that decides</th>
-<th>Pass</th>
+<th>Who</th>
+<th>What moves</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0</td>
-<td>Library only (done, <code>RewindingHostTest</code>): a test host that rewinds its records between checkpoint and open; file issues for the scorer and for suspend and resume.</td>
-<td>Rewind with and without discarding the directory.</td>
-<td>Discarding gives exactly the host's live set. Keeping it shows the loss, which documents the rule.</td>
+<td>Build or merge</td>
+<td>Java reads vectors from records in batches, Rust builds</td>
+<td>vectors in, codes and graph links out</td>
 </tr>
 <tr>
-<td>1</td>
-<td>Fork: type, log, registry, publish hook, memory only, one node.</td>
-<td>Random inserts, updates, deletes, and rollbacks, several writes per record per transaction, conflicts that fail after the replay.</td>
-<td>After every step an exact search over all ids equals a scan of the bucket.</td>
+<td>Store the index</td>
+<td>Java writes the codes and links into ArcadeDB pages, inside ArcadeDB transactions</td>
+<td>nothing new on disk outside ArcadeDB</td>
 </tr>
 <tr>
-<td>1</td>
-<td>Same.</td>
-<td>Atomic batches: transactions that move many vectors while searchers run.</td>
-<td>A search sees all of a transaction or none of it.</td>
+<td>Search, walk</td>
+<td>Rust walks the graph on the codes held in memory</td>
+<td>the query in, candidate ids out</td>
 </tr>
 <tr>
-<td>1</td>
-<td>Same.</td>
-<td>Record id reuse: delete and insert in a loop under concurrent search.</td>
-<td>The run reports reused record ids above zero, and every hit's distance equals the distance recomputed from the record returned.</td>
-</tr>
-<tr>
-<td>1</td>
-<td>Same.</td>
-<td>Kill the JVM before and after the log write (ArcadeDB's commit fail points), during recovery, and during a rebuild, then reopen.</td>
-<td>The live set equals the bucket scan.</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Replica path.</td>
-<td>Three nodes, writes sent to the leader and to followers, a restarted follower, a snapshot install, and a failover.</td>
-<td>Every node's index equals its own bucket.</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Persistence, with a checkpoint only behind durable pages.</td>
-<td>Kill during a checkpoint, power-cut directories, log off bulk load, restore into the same path.</td>
-<td>The live set equals the bucket scan, or the index goes cold and rebuilds.</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Query path: <code>vector.neighbors</code> and Cypher, filters, overlay of uncommitted rows.</td>
-<td><code>WHERE</code> filters at 100%, 50%, 20%, 5%, 1%, and 0.1% selectivity, one record, and none; search inside the writing transaction before and after commit; score parity with the dense index.</td>
-<td>Equal to brute force where the plan is a scan, a stated recall floor where it walks, predicate calls and time recorded, equal answers inside and after the transaction.</td>
-</tr>
-<tr>
-<td>5</td>
-<td>MMDBBench against the existing dense index, under the same rules as the other studies.</td>
-<td>Only after steps 1 to 4 pass.</td>
-<td>Published with the harness.</td>
+<td>Search, rerank</td>
+<td>Java reads the candidates' vectors from their records, Rust rescores</td>
+<td>the candidates' vectors in, the top k out</td>
 </tr>
 </tbody>
 </table>
-<h2 id="not-checked">Not checked<a class="headerlink" href="#not-checked" title="Permanent link">&para;</a></h2>
-<p>Read in part or not at all: the commit protocol of the replication layer, how backup and restore treat an unknown directory in a database, <code>GraphBatch</code> and the importers, the dense index's graph build and persistence, async transactions, JVector's score definitions, and the Cypher search clause. Statements about the dense index come from the cited lines and their comments, not from running them.</p>
+<p>The only extra bytes on disk are the index itself (codes plus links), as with any index. The full vectors stay in their records. The same core API serves SQLite and HumemDB, where the Rust adapter reads the rows itself, in process.</p>
+<h2 id="the-call-boundary">The call boundary<a class="headerlink" href="#the-call-boundary" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One native call per index operation (a search, an insert batch, a merge), never one per distance: a native call costs about as much as one distance.</li>
+<li>The C interface today has handles for the flat index (<code>tv_flat_*</code>), the IVF index (<code>tv_ivf_*</code>) and the tiered index (<code>tv_tier_*</code>), status codes, and a last-error call (<code>tv_last_error</code>). Panics are caught at the boundary. It does not yet have the entry points that the split above needs (build from a batch of vectors, hand back codes and links, search on codes, rescore a candidate batch): they are part of the prototype.</li>
+<li>ArcadeDB compiles for Java 21, where FFM is a preview. FFM is final from JDK 22, so the bridge is JNI unless ArcadeDB moves to JDK 25. GraalVM Native Image supports FFM downcalls by default from GraalVM 25 on Linux, Windows x64, and macOS and Linux AArch64.</li>
+</ul>
+<h2 id="packaging">Packaging<a class="headerlink" href="#packaging" title="Permanent link">&para;</a></h2>
+<p>One JAR carries a native library per platform, as sqlite-jdbc and zstd-jni do. The platforms are the seven that <code>release-bindings.yml</code> already builds for the Python and Node packages: Linux x86-64 and aarch64 (glibc and musl), macOS arm64 and x86-64, and Windows x64. The C library joins that build matrix. The JVM loads the library for its platform at start, and the native-image build links it beside the binary.</p>
+<p>Each library carries the portable kernels and the SIMD ones, picked at run time from the CPU (see <a href="../QUANTIZATION/">QUANTIZATION.md</a>), so one library per platform covers old and new CPUs. No build is tied to one CPU.</p>
+<h2 id="why-the-rust-core">Why the Rust core<a class="headerlink" href="#why-the-rust-core" title="Permanent link">&para;</a></h2>
+<p>Rust reaches the CPU's int8 dot product (AVX-VNNI, Arm <code>sdot</code>) and F16C. Java's Vector API has no int8 dot product operation (it is still incubating in JDK 26, JEP 529; the request from the Lucene developers is JDK-8377386, open). Elasticsearch closed the same gap with native C++ kernels called through Panama (its <code>simdvec</code> library).</p>
+<h2 id="what-the-prototype-measures-first">What the prototype measures first<a class="headerlink" href="#what-the-prototype-measures-first" title="Permanent link">&para;</a></h2>
+<p>Before any API is fixed:</p>
+<ol>
+<li>The cost of one FFM downcall per search and per rerank batch, on HotSpot and on native image, against the search time at 1M rows, so the call boundary is sized.</li>
+<li>The same for JNI on Java 21.</li>
+<li>Build and merge throughput through the boundary, on one host.</li>
+</ol>
+<h2 id="what-stays-true-from-the-earlier-reading-of-arcadedb">What stays true from the earlier reading of ArcadeDB<a class="headerlink" href="#what-stays-true-from-the-earlier-reading-of-arcadedb" title="Permanent link">&para;</a></h2>
+<p>The first reading of ArcadeDB's index interface (26.12.1-SNAPSHOT, commit <code>7412dc0e05</code>) is in this file at <code>java-final</code>. Its findings still hold, because they are about ArcadeDB and not about tiervec:</p>
+<ul>
+<li>A new index type has to patch the engine: commits from another node, and commits replayed by crash recovery, do not go through <code>put</code> or <code>remove</code>.</li>
+<li>A record id can be reused as soon as the deleting transaction commits, so the mapping from tiervec id back to record is where the reuse hazard lives (see <a href="../ID-EPOCH-AND-REPLAY/">ID-EPOCH-AND-REPLAY.md</a>).</li>
+<li>ArcadeDB's default does not flush the log at commit, so a first prototype should keep the index in memory.</li>
+</ul>
+<p>The contract between the core and a host is <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a>. Storing tiervec inside a host database is <a href="https://github.com/humemai/tiervec/issues/499">#499</a>.</p>
 
 
 

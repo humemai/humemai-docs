@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -629,6 +629,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -720,7 +748,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -2153,7 +2181,7 @@
 <ul>
 <li>The host owns threads (contract item 4). The Rust core takes a <code>HostEnv</code>-like trait (<code>spawn</code>, <code>permit</code>, <code>memory_budget</code>, <code>metrics</code>, <code>schedule</code>), and a standalone implementation with one worker thread and a few build threads, as Java has. No <code>tokio</code> dependency in the core.</li>
 <li>Seal: freeze the tail under the write lock, build the graph and write the segment off the lock, publish with one swap. Merge and compaction (layout change) work as in <a href="../DESIGN/#merge">DESIGN.md</a>: build off to the side, copy the marks set meanwhile at the swap, swap once. The work lock that keeps <code>checkpoint</code>, <code>sealNow</code>, <code>mergeNow</code> and a rebuild from overlapping is a second <code>Mutex</code>.</li>
-<li><strong>Corrected in phase 3 (<a href="https://github.com/humemai/tiervec/issues/431">#431</a>).</strong> This page said that graph builds need not equal Java's graph bit for bit. That was too weak: the build of Java with one thread is a function of its input, and <a href="../GRAPH-BUILD/">GRAPH-BUILD.md</a> specifies it. The Rust build follows it and writes the segment files of the conformance set byte for byte, so where Java is deterministic the check is equality of bytes. Only a build with several threads, which depends on thread scheduling, is checked by recall and structure (<a href="../CONFORMANCE/#graphs-that-no-build-reproduces">CONFORMANCE.md</a>).</li>
+<li><strong>Corrected in phase 3 (<a href="https://github.com/humemai/tiervec/issues/431">#431</a>).</strong> This page said that graph builds need not equal Java's graph bit for bit. That was too weak: the build of Java with one thread is a function of its input, and <a href="../GRAPH-BUILD/">GRAPH-BUILD.md</a> specifies it. The Rust build follows it and writes the segment files of the conformance set byte for byte, so where Java is deterministic the check is equality of bytes. Only a build with several threads, which depends on thread scheduling, is checked by recall and structure (<a href="../CONFORMANCE/#graphs-that-are-not-reproducible">CONFORMANCE.md</a>).</li>
 <li>As built in phase 3: <code>TieredIndex::seal_now</code> takes a second mutex (the work lock) for the whole seal, freezes the active tail under the write lock (the tail writer moves into the writer as the frozen tail, and a view holds a snapshot of both), builds off the write lock, and publishes under it. A write that hides a row of the frozen tail retires the slot in the frozen tail and remembers <code>(id, version)</code>; at the swap those become marks of the new segment, as <code>frozen.late</code> does in Java. A failed build leaves the frozen tail, and the next call seals it. The segment goes through the bytes of its file (<code>image</code>, then <code>Segment::from_image</code>), so what a search reads is what a reader of the file reads. Left: the worker that seals by itself, the build with several threads, the permit and the memory budget of a seal, and mapped vectors.</li>
 </ul>
 <h3 id="as-built-in-phase-5a-merge-439">As built in phase 5a: merge (<a href="https://github.com/humemai/tiervec/issues/439">#439</a>)<a class="headerlink" href="#as-built-in-phase-5a-merge-439" title="Permanent link">&para;</a></h3>

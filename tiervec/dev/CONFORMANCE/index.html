@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Java and in Rust (experimental)">
+        <meta name="description" content="Documentation for tiervec, a tiered vector index for agent-memory databases, in Rust (experimental)">
       
       
         <meta name="author" content="HumemAI">
@@ -629,6 +629,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../QUANTIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ID-EPOCH-AND-REPLAY/" class="md-nav__link">
         
   
@@ -720,7 +748,7 @@
   <span class="md-ellipsis">
     
   
-    Rust parity with Java
+    Rust parity with Java (record)
   
 
     
@@ -846,10 +874,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#graphs-that-no-build-reproduces" class="md-nav__link">
+  <a href="#graphs-that-are-not-reproducible" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Graphs that no build reproduces
+        Graphs that are not reproducible
       
     </span>
   </a>
@@ -862,10 +890,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tolerance-of-the-cross-tests" class="md-nav__link">
+  <a href="#the-order-of-summation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tolerance of the cross tests
+        The order of summation
       
     </span>
   </a>
@@ -884,10 +912,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#add-a-case" class="md-nav__link">
+  <a href="#change-a-case" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Add a case
+        Change a case
       
     </span>
   </a>
@@ -1691,10 +1719,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#graphs-that-no-build-reproduces" class="md-nav__link">
+  <a href="#graphs-that-are-not-reproducible" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Graphs that no build reproduces
+        Graphs that are not reproducible
       
     </span>
   </a>
@@ -1707,10 +1735,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tolerance-of-the-cross-tests" class="md-nav__link">
+  <a href="#the-order-of-summation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tolerance of the cross tests
+        The order of summation
       
     </span>
   </a>
@@ -1729,10 +1757,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#add-a-case" class="md-nav__link">
+  <a href="#change-a-case" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Add a case
+        Change a case
       
     </span>
   </a>
@@ -1811,18 +1839,17 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>The conformance set is the shared test of the Java build and the Rust build (<a href="../RUST-PARITY/">RUST-PARITY.md</a>, phase 1, <a href="https://github.com/humemai/tiervec/issues/418">#418</a>). It is a folder of golden index directories, written by the Java build from fixed operation lists, with the answers that Java gave to a fixed list of searches. Both builds read it in CI. A case that the Rust build cannot pass yet is marked, with the row of the parity table that it waits on, so the table is a test result and not a list that someone keeps by hand.</p>
+<p>The conformance set is a folder of golden index directories with the answers that were recorded for a fixed list of searches (<a href="../RUST-PARITY/">RUST-PARITY.md</a>, phase 1, <a href="https://github.com/humemai/tiervec/issues/418">#418</a>). The Java implementation, which was removed on 2026-12-17 (its last state is the branch <code>java-final</code>), wrote the directories from fixed operation lists. The files are now frozen test data: nothing in the repository writes them again. The Rust test reads them in CI, and it also replays the operation lists and compares what it writes with the recorded files. A case that the Rust build cannot pass yet is marked, with the row of the parity table that it waits on, so the table is a test result and not a list that someone keeps by hand.</p>
 <h2 id="what-is-in-it">What is in it<a class="headerlink" href="#what-is-in-it" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>conformance/
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  cases/&lt;name&gt;/index/    the files of the directory, as the library wrote them
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  cases/&lt;name&gt;/case.tsv  operations, hashes, answers
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  rust-expected-fail.tsv the cases that Rust does not pass yet
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  generate.sh            writes cases/ again
 </code></pre></div>
 <p>The files are kept in git and not in LFS: they are a few MB in all (CI fails above 4 MB), and the largest directory is a few hundred KB. Each case has tens to hundreds of rows of 3 to 37 dimensions. The cases cover fp32 and SQ8 segments, the three metrics, deletes and replaced ids (hidden rows), a segment whose rows are all hidden, several segments, the result of a merge, an empty directory, a persisted tail (fp32 and SQ8), filters (an allowed set, a modulus, scan-first, walk-first), writes after a reopen (<code>add</code>, <code>delete</code>, replace, <code>apply</code>), operation lists that a writer must replay (flat tail, seal, merge, checkpoint and reopen), and the flat index with fp32 and with binary codes. The table of cases per row of the parity table is at the end of <a href="../RUST-PARITY/#conformance-cases">RUST-PARITY.md</a>.</p>
-<p>Java has no persisted form of binary codes: <code>Quant.BINARY</code> exists only in <code>FlatIndex</code>, so the binary case is an operation list with answers and no files.</p>
+<p>The binary case of the flat index is an operation list with answers and no files: binary codes have no persisted form.</p>
 <h2 id="determinism">Determinism<a class="headerlink" href="#determinism" title="Permanent link">&para;</a></h2>
-<p>The data is seeded and the generator runs in the scalar twin kernels (<code>-Dai.humem.tiervec.scalar=true</code>), whose order of summation is the same on every machine and is <code>SumOrder::Scalar</code> in Rust. So the files and the score bits do not depend on the CPU, and <code>conformance/generate.sh</code> gives the same bytes anywhere. CI writes the set again on every pull request that touches it, the Java library, or the generator, and fails on any difference except the line <code>javaCommit</code>. A change of the library that changes the bytes of a segment must come with the new files in the same pull request.</p>
+<p>The data is seeded, and the answers were recorded with the scalar order of summation, which is the same on every machine (<code>SumOrder::Scalar</code> in <code>rust/src/kernel.rs</code>). So the files and the score bits do not depend on the CPU. A change of the library that changes the bytes of a segment makes <code>build_check</code> fail until the golden files are replaced on purpose, in the same pull request.</p>
 <p>A vector is a pure function of a seed and an id, so that no library of any language is needed. Let <code>mix(z)</code> be the finalizer of splitmix64 applied to <code>z + 0x9E3779B97F4A7C15</code> (64-bit wrap-around: <code>z = (z ^ (z &gt;&gt; 30)) * 0xBF58476D1CE4E5B9; z = (z ^ (z &gt;&gt; 27)) * 0x94D049BB133111EB; return z ^ (z &gt;&gt; 31)</code> after the addition). Start with <code>x = seed * 2^32 + id</code>; for each component <code>x = mix(x)</code> and the component is <code>((x &gt;&gt; 40) - 2^23) / 2^23</code>, a number in [-1, 1) that is exact in fp32. Queries use the same function with the <code>qseed</code> of the case and the number of the query as the id.</p>
 <h2 id="casetsv">case.tsv<a class="headerlink" href="#casetsv" title="Permanent link">&para;</a></h2>
 <p>One tab-separated line per entry. In this order:</p>
@@ -1844,7 +1871,7 @@
 </tr>
 <tr>
 <td><code>kind</code></td>
-<td><code>tier</code> (a <code>TieredIndex</code> directory) or <code>flat</code> (a <code>FlatIndex</code>, no files)</td>
+<td><code>tier</code> (a <code>TieredIndex</code> directory) or <code>flat</code> (a flat index, no files)</td>
 </tr>
 <tr>
 <td><code>dim</code>, <code>metric</code>, <code>sq8</code>, <code>tailQuant</code>, <code>flatQuant</code>, <code>mergeMaxSegmentRows</code></td>
@@ -1856,11 +1883,11 @@
 </tr>
 <tr>
 <td><code>qseed</code>, <code>lanes</code></td>
-<td>the seed of the queries, and the float lanes of the JVM that wrote the answers (0: scalar)</td>
+<td>the seed of the queries, and the float lanes of the machine that wrote the answers (0: scalar)</td>
 </tr>
 <tr>
 <td><code>javaCommit</code></td>
-<td>the commit of the Java build that wrote the files (the commit before the one that adds them)</td>
+<td>the commit of the Java build that wrote the files</td>
 </tr>
 <tr>
 <td><code>segments</code>, <code>rows</code></td>
@@ -1880,7 +1907,7 @@
 </tr>
 <tr>
 <td><code>exact</code></td>
-<td><code>k ef scanBelow filter queryIndex hits</code>: the answer of Java, <code>id:scoreBits</code> with the bits of the float in hex</td>
+<td><code>k ef scanBelow filter queryIndex hits</code>: the recorded answer, <code>id:scoreBits</code> with the bits of the float in hex</td>
 </tr>
 <tr>
 <td><code>bound</code></td>
@@ -1911,7 +1938,7 @@
 </tr>
 <tr>
 <td><code>seal</code></td>
-<td><code>sealNow()</code>, then wait until the tier is idle</td>
+<td><code>seal_now</code>, then wait until the tier is idle</td>
 </tr>
 <tr>
 <td><code>checkpoint</code></td>
@@ -1923,58 +1950,27 @@
 </tr>
 <tr>
 <td><code>merge</code></td>
-<td>checkpoint, reopen with <code>maxSegmentRows = mergeMaxSegmentRows</code>, <code>mergeNow()</code></td>
+<td>checkpoint, reopen with <code>maxSegmentRows = mergeMaxSegmentRows</code>, <code>merge_now</code></td>
 </tr>
 </tbody>
 </table>
 <p>Filters: <code>none</code>; <code>eq:m:r</code> and <code>ne:m:r</code> (the id modulo <code>m</code>, floored, is or is not <code>r</code>); <code>set:a;b;c</code> (these ids, and the count is known).</p>
 <h2 id="three-kinds-of-answer">Three kinds of answer<a class="headerlink" href="#three-kinds-of-answer" title="Permanent link">&para;</a></h2>
-<p>Opening the golden files must give the recorded <code>exact</code> answers, ids and score bits.</p>
-<p>A build that writes the files itself builds a graph (<a href="../GRAPH-BUILD/">GRAPH-BUILD.md</a>). Where Java is deterministic, the graph is the graph of Java bit for bit, and the check is equality of bytes (phase 3, <a href="https://github.com/humemai/tiervec/issues/431">#431</a>): the generator builds every case with one build thread (<code>Conformance.config</code> passes <code>buildThreads</code> 1), so the tier of the Rust build that runs the operation list of a case (<code>add</code>, <code>delete</code>, <code>apply</code>, <code>seal</code>; a <code>checkpoint</code> writes files and is left out) must give the recorded <code>exact</code> answers and write each segment as the file <code>seg-&lt;n&gt;.tvs</code> of the case, byte for byte. The test is <code>build_check</code> in <code>rust/tests/conformance.rs</code>; it runs for every case whose operations the Rust build can run and that has a <code>seal</code>. Since phase 4 (<a href="https://github.com/humemai/tiervec/issues/434">#434</a>) a <code>checkpoint</code> and a <code>reopen</code> run too: the Rust build writes the directory, and <code>files_check</code> in the same test compares each file that Java writes for the case (the generation file with its tombstone and tail sections, segments) byte for byte where the graph is deterministic, and the recorded answers after the reopen. A case with a <code>merge</code> waits for phase 5 and keeps its own check.</p>
+<p>Opening the golden files must give the recorded <code>exact</code> answers, ids and score bits (<code>read_check</code> in <code>rust/tests/conformance.rs</code>).</p>
+<p>A build that writes the files itself builds a graph (<a href="../GRAPH-BUILD/">GRAPH-BUILD.md</a>). Every case was written with one build thread, so its graph is deterministic, and the check is equality of bytes (phase 3, <a href="https://github.com/humemai/tiervec/issues/431">#431</a>): the tier that runs the operation list of a case (<code>add</code>, <code>delete</code>, <code>apply</code>, <code>seal</code>; a <code>checkpoint</code> writes files and is left out) must give the recorded <code>exact</code> answers and write each segment as the file <code>seg-&lt;n&gt;.tvs</code> of the case, byte for byte. The test is <code>build_check</code> in <code>rust/tests/conformance.rs</code>; it runs for every case whose operations the Rust build can run and that has a <code>seal</code>. Since phase 4 (<a href="https://github.com/humemai/tiervec/issues/434">#434</a>) a <code>checkpoint</code> and a <code>reopen</code> run too: the Rust build writes the directory, and <code>files_check</code> compares each recorded file (the generation file with its tombstone and tail sections, the segments) byte for byte, and the recorded answers after the reopen. A case with a <code>merge</code> has its own check.</p>
 <p>A case with <code>replay bound</code> is, besides that, checked by recall against the exact top-k, for the replay of an operation list in which the build is not reproducible. A case with <code>replay exact</code> (a flat scan, which has no graph) is checked by the same bits.</p>
-<h3 id="graphs-that-no-build-reproduces">Graphs that no build reproduces<a class="headerlink" href="#graphs-that-no-build-reproduces" title="Permanent link">&para;</a></h3>
-<p>A build with several threads (<code>buildThreads</code> above 1, which Java uses from 256 rows on: <code>min(buildThreads, rows / 256 + 1)</code> threads) inserts the rows of ranges at the same time, and the links that a row finds depend on the schedule of the threads. Two runs of Java give two graphs. No other implementation can be required to equal one of them, and the golden files do not hold such a graph (the generator uses one thread). For such a build, and for a graph that the Rust build makes with its own order of inserts, the check is what a user sees: the recall of its answers against the exact top-k (the <code>bound</code> lines), the structure of the file (it passes every check of the reader of the other build, which checks every section and the CRC of each: <code>SealedGraph.load</code> for a file of Rust, <code>Segment::load</code> for a file of Java), and the same ids and score bits when both builds search the same file. The last one is the cross test of CI in both directions: <code>tests/seal_interop.rs</code> with <code>RustSealInterop.java</code> (Rust builds and writes 36 segment files of 700 rows, Java opens and searches them), and <code>tests/interop.rs</code> with <code>RustInterop.java</code> (Java writes, Rust reads). The Rust build uses <code>min(buildThreads, rows / 256 + 1)</code> threads as Java does (row <code>graph-build-parallel</code> of <a href="../RUST-PARITY/">RUST-PARITY.md</a>); its check is <code>tests/graph_build_parallel.rs</code>: the recall of a build with four threads against that of one thread.</p>
-<h2 id="tolerance-of-the-cross-tests">Tolerance of the cross tests<a class="headerlink" href="#tolerance-of-the-cross-tests" title="Permanent link">&para;</a></h2>
-<p>A float score depends on the order of the additions, and the Rust build adds in the order of the Java kernels: the graph and the SQ8 codes in the order of <code>VKern</code>, the flat tier and the normalization of a stored vector in the order of <code>VKernels</code> (the rest of the elements of a vector is one masked step into the first accumulator, not one by one after the lane sum), and the scalar twins of <code>Kernels</code> without the Vector API. The two vector orders differ at 91 of the lengths from 1 to 140 at 8 lanes.</p>
-<p>What is checked, in CI, on both architectures (<a href="https://github.com/humemai/tiervec/issues/437">#437</a>): <code>KernelProbe</code> (Java) writes the score bits of every kernel at every length from 1 to 140, which covers every block boundary of 4, 8 and 16 lanes minus 1, exact and plus 1, and the Rust test <code>java_kernels_give_equal_bits_at_every_block_boundary</code> must give the same bits. It runs against the first calls of a JVM, against a JVM that called every kernel 300,000 times (C2), against C1 only, and against 4 lanes and the scalar twins. On an AVX2 host (8 lanes) every one of them is equal to the bit, so a block of lanes plus a remainder is not a cause of a difference, and cold and warm kernels give the same bits.</p>
-<p>On aarch64 one kernel is not a fixed order: the SQ8 dot of a JVM with 4 lanes (<code>NKernels.dotF8N</code>) ends in <code>reduceLanes(ADD)</code>, which the interpreter, C1 and C2 do not add in the same order (the first CI probe, from the first calls of the JVM, differed at length 80). The Rust kernel has the order of C2 (pairs: (l0 + l1) + (l2 + l3)), so on arm64 only the probe of a C2-compiled JVM is exact for that one kernel, and the others compare it within 1e-6 relative. No other kernel uses <code>reduceLanes</code>.</p>
-<p>The rule for the cross tests of whole directories:</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Scalar twins</th>
-<th>Vector code (4, 8 or 16 lanes)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>L2, dot</td>
-<td>same ids, same score bits</td>
-<td>same ids, same score bits</td>
-</tr>
-<tr>
-<td>cosine</td>
-<td>same ids, same score bits</td>
-<td>same ids; scores within 1e-6, relative to 1 plus the score; two ids that are that close may change places</td>
-</tr>
-</tbody>
-</table>
-<p>The cosine rule is a measured fact about Java, not a Rust choice. The same directory searched in 8 fresh JVMs with <code>-Xbatch</code> gave one answer 7 times and another once; <code>-Xcomp</code> gives a third; the interpreter, C1 only, and C2 with <code>-XX:-EnableVectorSupport</code> give the bits of the Rust build every time. The kernels alone do not show it (the probe is equal under every one of those flags), so it is a property of the C2 compilation of the Vector API calls in the search of a cosine index, and no order of additions in Rust can match a result that changes from run to run. A test that wants exact bits for cosine runs the JVM with <code>-Xint</code>, <code>-XX:TieredStopAtLevel=1</code> or <code>-Dai.humem.tiervec.scalar=true</code>.</p>
+<h3 id="graphs-that-are-not-reproducible">Graphs that are not reproducible<a class="headerlink" href="#graphs-that-are-not-reproducible" title="Permanent link">&para;</a></h3>
+<p>A build with several threads inserts the rows of ranges at the same time, and the links that a row finds depend on the schedule of the threads, so two runs give two graphs. The golden files do not hold such a graph. For a build with several threads, the check is what a user sees: the recall of its answers against the exact top-k (the <code>bound</code> lines), and the structure of the file (it passes every check of the reader, which checks every section and the CRC of each: <code>Segment::load</code>). The Rust build uses <code>min(buildThreads, rows / 256 + 1)</code> threads (row <code>graph-build-parallel</code> of <a href="../RUST-PARITY/">RUST-PARITY.md</a>); its check is <code>tests/graph_build_parallel.rs</code>: the recall of a build with four threads against that of one thread.</p>
+<h2 id="the-order-of-summation">The order of summation<a class="headerlink" href="#the-order-of-summation" title="Permanent link">&para;</a></h2>
+<p>A float score depends on the order of the additions, so the recorded score bits are tied to a <code>SumOrder</code> (<code>rust/src/kernel.rs</code>): <code>Scalar</code>, <code>Lanes4</code>, <code>Lanes8</code> and <code>Lanes16</code>, the orders of the kernels that wrote the answers. The golden answers were recorded with the scalar order, and the test reads the directories with it, so the same bits come out on every CPU. Scores of a vector order can differ from the scalar order in the last bits for cosine, so a comparison across orders for cosine is by ids and a small relative tolerance, and for L2 and dot it is by ids and score bits.</p>
 <h2 id="who-reads-it">Who reads it<a class="headerlink" href="#who-reads-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>java/src/test/java/ai/humem/tiervec/ConformanceTest.java</code> checks the hashes, opens a copy of every directory, applies the <code>after</code> operations, compares every answer bit for bit, and replays the cases that have a replay from scratch. It runs in the scalar twin execution of Maven, in the fast shards of the main CI.</li>
-<li><code>rust/tests/conformance.rs</code> does the same checks that Rust can do: it opens a copy with <code>TieredIndex</code>, applies the <code>add</code>, <code>delete</code> and <code>apply</code> operations of <code>after</code>, and compares every answer; then it replays the operation list (the build check above). It fails when a case that is not in <code>rust-expected-fail.tsv</code> fails, and when a case that is in it passes. It writes <code>rust/target/tmp/conformance-results.tsv</code>.</li>
+<li><code>rust/tests/conformance.rs</code> opens a copy of every directory with <code>TieredIndex</code>, checks the hashes, applies the <code>add</code>, <code>delete</code> and <code>apply</code> operations of <code>after</code>, and compares every answer; then it replays the operation list (the build check above). It fails when a case that is not in <code>rust-expected-fail.tsv</code> fails, and when a case that is in it passes. It writes the outcome of every case to <code>target/conformance-results.tsv</code>, or to the path in <code>TIERVEC_CONFORMANCE_RESULTS</code>.</li>
 <li><code>scripts/parity.py</code> reads that file and checks, or with <code>--write</code> rewrites, the counts and the states of the rows in <a href="../RUST-PARITY/">RUST-PARITY.md</a>. A row whose cases all pass is done, one with some passing is partial.</li>
 </ul>
-<p>The workflow is <code>.github/workflows/conformance.yml</code>: the job <code>conformance (java)</code> writes the set again and compares it with the checked-in files, then runs <code>ConformanceTest</code>; the job <code>conformance (rust)</code> runs the Rust test and the parity check.</p>
-<h2 id="add-a-case">Add a case<a class="headerlink" href="#add-a-case" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Add it to <code>cases()</code> in <code>java/src/test/java/ai/humem/tiervec/Conformance.java</code>, with the id of its row in the parity table.</li>
-<li>Run <code>conformance/generate.sh</code> (a new case goes at the end of <code>cases()</code>: the query seed of a case is its place in the list, and a case inserted in the middle changes the answers of the cases after it) and <code>cd rust &amp;&amp; cargo test --release --test conformance</code>.</li>
-<li>If Rust fails it, add the name to <code>conformance/rust-expected-fail.tsv</code> (sorted). Run <code>uv run scripts/parity.py --write</code> and commit the page.</li>
-</ol>
-<p>When the Rust build learns a capability, the cases that wait on it start to pass, the test fails with "passes now", and the fix is the same: remove the names from the list and run the script.</p>
+<p>The workflow is <code>.github/workflows/conformance.yml</code>: the job <code>conformance (rust)</code> runs the Rust test and the parity check, and checks that <code>conformance/</code> stays small.</p>
+<h2 id="change-a-case">Change a case<a class="headerlink" href="#change-a-case" title="Permanent link">&para;</a></h2>
+<p>The golden directories cannot be written again from this repository. A new case needs a writer for the golden files, which is not in the tree, so a case is added by checking out <code>java-final</code>, writing it there, and copying the folder in. When the Rust build learns a capability, the cases that wait on it start to pass, the test fails with "passes now", and the fix is to remove the names from <code>conformance/rust-expected-fail.tsv</code> and run <code>uv run scripts/parity.py --write</code>.</p>
 
 
 
@@ -2010,7 +2006,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../RUST-PARITY/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Rust parity with Java">
+          <a href="../RUST-PARITY/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Rust parity with Java (record)">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2020,7 +2016,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Rust parity with Java
+                Rust parity with Java (record)
               </div>
             </div>
           </a>
