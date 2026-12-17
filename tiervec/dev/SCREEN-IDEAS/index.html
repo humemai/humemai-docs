@@ -3718,6 +3718,13 @@
 <td>The three bars of <a href="#the-construction-precision-screen">S45</a>, unchanged, on <code>dbpedia768</code> and <code>dbpedia1536</code> with each of the seeds 1, 2, and 3, judged for each architecture (x86-64 and Arm runners) on its own; the rules are those of the plan comment</td>
 <td>run 50084356699, 12 jobs; <code>sq8sym</code> passes the three bars on both architectures, <code>fp16</code> and <code>sq8</code> miss bar 2; see <a href="#s46-results">S46 results</a></td>
 </tr>
+<tr>
+<td>S47</td>
+<td>The code width of the walk: the arms <code>rabitq1</code>, <code>rabitq2</code> and <code>rabitq4</code> (graph built from fp32, walk on RaBitQ codes of that many bits, rerank on fp32, <code>graph.codes</code>) next to <code>fp32</code>, <code>sq8</code> and <code>sq8sym</code> of S46; <a href="https://github.com/humemai/tiervec/issues/74">#74</a>, scope update of 2026-12-17</td>
+<td>The width of the codes decides the bytes a row costs in memory and the beam that a walk needs for a recall; 1 bit has the cheapest distance and the most error, and the screen shows where the rerank makes up for it.</td>
+<td>Recall@10 over the <code>ef</code> grid, build time and resident bytes after the build, on <code>dbpedia768</code> and <code>dbpedia1536</code> with the seeds 1, 2 and 3, per architecture; no bar is set before the first run, <code>results/74/report.py</code> prints the table</td>
+<td>not run; the program is <code>rust/examples/build642.rs</code>, and the workflow is <code>quant-recall.yml</code> with <code>study=codes-rust</code></td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>

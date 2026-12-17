@@ -911,6 +911,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rabitq-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RaBitQ codes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2045,6 +2056,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rabitq-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RaBitQ codes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2544,6 +2566,9 @@
 </tr>
 </tbody>
 </table>
+<p>| 14 | <code>RABITQ_CODES</code> | u8 | <code>n * code_bytes</code> | The RaBitQ codes of the rows (see "RaBitQ codes"). Required, and present only with sections 15 and 16. |
+| 15 | <code>RABITQ_FACTORS</code> | f32 | <code>5 * n</code> | The five factors of each row. Required. |
+| 16 | <code>RABITQ_CENTROID</code> | f32 | <code>dim</code> | The centre that the residuals were taken from. Required. |</p>
 <p>Section ids are never reused. The <code>REQUIRED</code> flag (bit 0 of the section flags) is set on the sections a reader cannot do without, and matters only for ids a reader does not know.</p>
 <h3 id="footer">Footer<a class="headerlink" href="#footer" title="Permanent link">&para;</a></h3>
 <p>The footer starts with 64 bytes of metadata, then one 40-byte entry per section.</p>
@@ -2604,7 +2629,7 @@
 <tr>
 <td>48</td>
 <td>4</td>
-<td>flags: bit 0 is the SQ8 parameter flag, bit 1 is the fp16 copy flag (set exactly when the file has <code>VEC16</code>), bit 2 is the external vectors flag (see "External vectors"), bit 3 is the codes-only flag (see "Codes only")</td>
+<td>flags: bit 0 is the SQ8 parameter flag, bit 1 is the fp16 copy flag (set exactly when the file has <code>VEC16</code>), bit 2 is the external vectors flag (see "External vectors"), bit 3 is the codes-only flag (see "Codes only"), bits 4 to 7 are the width of the RaBitQ codes (0, 1, 2 or 4; see "RaBitQ codes")</td>
 </tr>
 <tr>
 <td>52</td>
@@ -2657,6 +2682,14 @@
 <li>The distance of a walk, an exact scan of the segment, and the last step of a search are all computed from the decoded row, so they agree: a hit carries the code score and the search does no rerank.</li>
 <li>The manifest records the mode as bit 1 of its SQ8 byte (bit 0 is the SQ8 flag; bit 1 without bit 0 is damage), so a checkpoint that holds only a tail, with no sealed segment to say it, still carries it. The fingerprint text of the configuration carries <code>;graph.sq8Only=true</code>. <code>open</code> refuses a manifest whose mode differs from the configuration, and a directory in which a segment is codes-only and the configuration is not, or the other way round, with a <code>Error::Mismatch</code> that names the stored mode: open with the stored setting, or rebuild. The fp32 vectors cannot be made back from the codes, and a seal under the wrong mode would drop the exact vectors of the tail.</li>
 </ul>
+<h3 id="rabitq-codes">RaBitQ codes<a class="headerlink" href="#rabitq-codes" title="Permanent link">&para;</a></h3>
+<p>A segment can carry RaBitQ codes of 1, 2 or 4 bits per dimension (<a href="https://github.com/humemai/tiervec/issues/74">#74</a>, configuration key <code>graph.codes</code> = <code>rabitq1</code>, <code>rabitq2</code> or <code>rabitq4</code>; the default <code>none</code> writes the file of before, byte for byte). The walk of the segment, and an exact scan of its passing rows, run on the RaBitQ estimates, and the search ranks the answer on the full vectors of the segment, as it does for SQ8 codes: the vectors stay in the file (<code>VEC</code> or <code>VEC16</code>), and the scores that a search returns are exact. The code, the estimator and the error bound are <code>src/rabitq.rs</code>, which a segment calls and does not contain, so that an IVF list can call it too.</p>
+<ul>
+<li>Footer flag bits 4 to 7 hold the width (1, 2 or 4; 0 is none) and the file has the three sections <code>RABITQ_CODES</code>, <code>RABITQ_FACTORS</code> and <code>RABITQ_CENTROID</code>, all three or none. All three are marked required. The file has <strong>minor version 3</strong> (the fp16 copy and the external vectors are told apart by their flag and section, not by the minor). A reader that does not know the sections refuses the file (<code>UnsupportedException</code>), so it never walks a graph without the codes it was written with. A reader that knows them refuses a file where the flag bits and the sections disagree, where the width is not 1, 2 or 4, where the dimension is below 2, or that is also external or codes-only (<code>CorruptException</code>).</li>
+<li><code>RABITQ_CODES</code> has <code>code_bytes = ceil(dim / 64) * 64 * bits / 8</code> bytes a row, in the layout of <code>src/rabitq.rs</code> (1 bit: bit <code>d % 8</code> of byte <code>d / 8</code>; 2 bits: 16 bytes a block of 64 dimensions; 4 bits: 32 bytes a block). <code>RABITQ_FACTORS</code> has, a row, <code>nr</code>, <code>1 / kappa</code>, <code>err</code>, the bits of the sum of the code values <code>sumu</code> (a u32 in an f32 slot), and <code>rc</code>. <code>RABITQ_CENTROID</code> is the mean of the rows of the segment. The rotation is seeded with the constant <code>0x524251540001</code>, which a file does not record.</li>
+<li>The codes are made from the stored vectors of the rows (for <code>VEC16</code>, the widened fp16 values), when the segment is built, in a seal and in a merge, so the centroid is that of the rows of the new segment. An open with another width, or with none, makes the codes in memory from the vectors, or drops them, and leaves the file as it is: the next seal or merge writes the width of the configuration.</li>
+<li>The fingerprint has <code>;graph.codes=rabitq&lt;bits&gt;</code> only when the width is not 0, so the text and the SHA-256 of every other configuration are what they were. A configuration with <code>graph.sq8Only</code> or an index over a host column (external vectors) does not take the key: the codes need the vectors of the segment.</li>
+</ul>
 <h2 id="integrity-rules">Integrity rules<a class="headerlink" href="#integrity-rules" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A reader reads the header block, the locator and the footer first, and checks the magic, the header CRC, the version, the byte-order probe, the locator against the real file length, and the footer CRC. This costs the same for a file of any size and happens before any section is read.</li>
@@ -2689,8 +2722,8 @@
 <tbody>
 <tr>
 <td>Segment</td>
-<td>1.0, 1.1 with <code>VEC16</code>, 1.2 with external vectors, or 2.0 codes only</td>
-<td>1.0, 1.1 and 2.0 (Rust also 1.2, from the host's storage only)</td>
+<td>1.0, 1.1 with <code>VEC16</code>, 1.2 with external vectors, 1.3 with RaBitQ codes, or 2.0 codes only</td>
+<td>1.0, 1.1, 1.3 and 2.0 (Rust also 1.2, from the host's storage only)</td>
 </tr>
 <tr>
 <td>Tombstone section</td>
