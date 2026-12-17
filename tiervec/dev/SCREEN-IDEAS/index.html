@@ -1988,6 +1988,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s45-rerun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S45 rerun
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3024,6 +3035,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s45-rerun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S45 rerun
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3574,7 +3596,7 @@
 <td>Graph construction that reads the fp16 copy (widened per distance) or the SQ8 codes (code distances during neighbour selection) instead of the fp32 vectors, so that a large seal or merge needs half or a quarter of the vector bytes at its peak; arms <code>fp16</code> and <code>sq8</code> against <code>fp32</code> (today) of the <a href="#the-construction-precision-screen">construction precision screen</a>; <a href="https://github.com/humemai/tiervec/issues/642">#642</a>, step 1</td>
 <td>Recall@10 within 0.005 of the fp32 build at every <code>ef</code> of the grid, build time within 2.0 times, and at most 0.51 (<code>fp16</code>) and 0.30 (<code>sq8</code>) times the bytes per vector that construction reads</td>
 <td>The three bars of the <a href="#the-construction-precision-screen">construction precision screen</a>, on <code>dbpedia768</code> and <code>dbpedia1536</code> with each of the seeds 1, 2, and 3</td>
-<td>both arms miss bar 2 (build time); recall and bytes held; see <a href="#s45-results">S45 results</a></td>
+<td>both arms miss bar 2 (build time); recall and bytes held, also at 768 and with the fp16 widening vectorized; see <a href="#s45-results">S45 results</a> and <a href="#s45-rerun">S45 rerun</a></td>
 </tr>
 </tbody>
 </table>
@@ -12133,6 +12155,39 @@
 <p>What went wrong with the data. The three jobs labelled <code>dbpedia768</code> ran on the same 1,536-dimensional vectors as the three labelled <code>dbpedia1536</code>: <code>BuildPrecisionScreen</code> takes its dimension from the data file and the workflow's <code>dbpedia768</code> truncation (<code>--dim 768</code>) is passed only to <code>QuantRecall</code> and <code>QuantScreen</code>, not to this program. All six <code>arm.tsv</code> say <code>dim 1536</code>, and the vector files have the same sha256 in all six jobs. So the screen measured one data set at dimension 1536 with seeds 1, 2, and 3, each twice. The registered 768-dimensional runs did not happen.</p>
 <p>What is not claimed: nothing about dimension 768 (bar 3's arithmetic is 0.50 and 0.25 there too, but it was not measured, and nothing was measured about recall or time); nothing above 100,000 rows; nothing about peak memory, since the fp32 vectors are still held; no figure about the Rust build; the build times are not from a quiet host. The 2.0 bound of bar 2 was set after a smoke on generated vectors and the <code>sq8</code> arm lands on it, so a rerun on other runners could move <code>sq8</code> either way; this result is not read as "<code>sq8</code> fails by a margin".</p>
 <p>Next, as the plan of <a href="https://github.com/humemai/tiervec/issues/642">#642</a> has it. The arms are parked as measured, and the order is: (1) the workflow and the program now cut <code>dbpedia768</code> to 768 (<code>--dim</code> and <code>--name</code> reach <code>BuildPrecisionScreen</code>, which writes the dimension it used to <code>arm.tsv</code> and refuses a run of another dimension), and (2) <code>fp16</code> is re-screened after the widening and the fp16 distances were vectorized (<code>VKern.widenF16</code>, <code>dotF16</code>, <code>sqF16</code>, with scalar twins), on the same workflow at both dimensions; its recall is the figure of that rerun, and its build time stays "not from a quiet host" because the runner is shared. <code>sq8</code> goes on to step 2 of the plan, a construction that does not hold the fp32 vectors on the heap, measured for peak RSS and build time on a quiet host as a timed kit (1M Cohere Wikipedia 768, then 10M if the 1M result is worth it); the shared-runner times above do not decide it. No arm passed bar 2 here, so a change of a default goes through its own issue and pull request.</p>
+<h3 id="s45-rerun">S45 rerun<a class="headerlink" href="#s45-rerun" title="Permanent link">&para;</a></h3>
+<p>The two fixes named above were made (PR <a href="https://github.com/humemai/tiervec/pull/647">#647</a>) and the screen ran again under the same rules: run <a href="https://github.com/humemai/tiervec/actions/runs/50069486296">50069486296</a> (<code>quant-recall.yml</code>, <code>study=build</code>, seeds 1, 2, and 3) on commit <code>ea9619ada26c79cce314ff110236f78725b4ff03</code>, the head of that pull request, 6 jobs, all finished with success. Build time is again wall time on shared GitHub runners. Files: <a href="https://github.com/humemai/tiervec/tree/main/results/screen/50069486296">results/screen/50069486296</a>; figures: <a href="https://github.com/humemai/tiervec/blob/main/results/642/analysis-50069486296.txt">analysis-50069486296.txt</a>, printed by the same <code>report.py</code>.</p>
+<p>The data. The three <code>dbpedia768</code> jobs now ran at dimension 768: their <code>arm.tsv</code> say <code>dim 768</code>, and the bytes per vector are those of 768 (3072 for fp32). The vector file has the same sha256 in all six jobs, as it should: the file holds the 1,536-dimensional embeddings, and the program cuts each row to its first 768 coordinates and makes it a unit vector again, as <code>QuantRecall</code> does. The embeddings come from OpenAI <code>text-embedding-3-large</code>, which was trained so that a prefix of the coordinates is an embedding on its own, so the cut rows are 768-dimensional embeddings of that model, not a second copy of the 1536 data.</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Bar 1: largest recall@10 deficit, at most 0.005</th>
+<th>Bar 2: build time over fp32, at most 2.0</th>
+<th>Bar 3: bytes read per vector over fp32</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fp16</code></td>
+<td>0.0001 to 0.0009 in 6 of 6 runs</td>
+<td>2.78 to 3.62, held in 0 of 6</td>
+<td>0.500 in 6 of 6 (bound 0.51)</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td><code>sq8</code></td>
+<td>0.0000 to 0.0028 in 6 of 6 runs</td>
+<td>1.81 to 2.37, held in 4 of 6</td>
+<td>0.252 (1536) and 0.254 (768) in 6 of 6 (bound 0.30)</td>
+<td>miss (bar 2)</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed. Recall held at both dimensions: the largest deficit at 768 was 0.0009 for <code>fp16</code> and 0.0011 for <code>sq8</code>, and the first <code>ef</code> that reaches recall 0.99 was the same for the three arms in every run. With the widening vectorized, <code>fp16</code> built in 2.78 to 3.62 times the fp32 time (3.44 to 5.77 before), still well over the bound; reading an fp16 row and widening it costs more than reading the fp32 row it replaces, when the whole set fits in memory. <code>sq8</code> landed at 1.81 to 2.37 (mean 2.03), on the bound again, as in the first run. The heap after the build was 1.263 to 1.307 times fp32 for <code>fp16</code> and 0.990 to 1.003 for <code>sq8</code>; reported, not judged, since the fp32 vectors are still held.</p>
+<p>What is not claimed: the same limits as above (100,000 rows, shared runners, no peak-memory claim, no Rust figure). The 768 result is for a prefix of a 1536 model, not for a model whose native dimension is 768.</p>
+<p>Next. <code>fp16</code> construction is parked as measured: in memory it is slower than fp32 by about three times, and it has no case unless reading from disk is what bounds the build, which step 2 measures. This does not touch the fp16 copy for the rerank of the search (<a href="https://github.com/humemai/tiervec/issues/646">#646</a>), which is a different use of the same copy. <code>sq8</code> goes on to step 2 of <a href="https://github.com/humemai/tiervec/issues/642">#642</a> as planned: a construction that does not hold the fp32 vectors, timed for peak memory and build time on a quiet host at 1M rows.</p>
 
 
 
