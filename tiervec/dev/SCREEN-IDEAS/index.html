@@ -1559,6 +1559,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-dead-share-and-hard-tail-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The dead-share and hard-tail screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2551,6 +2562,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-dead-share-and-hard-tail-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The dead-share and hard-tail screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3474,6 +3496,13 @@
 <td>recall@10 at matched <code>ef</code> against the layered graph, with <code>bytesHeldPerRow</code>. Equal recall is the bar; the memory saving is expected to be small here.</td>
 <td>not run</td>
 </tr>
+<tr>
+<td>S44</td>
+<td>The two defaults of the tier that no screen has swept: <code>deadFraction</code> (0.3, the share of hidden rows above which a segment is compacted) and <code>hardTailFactor</code> (4, the bound on the tail as a multiple of <code>max(tailLimit, smallLimit)</code> when seals fall behind), both marked "not swept" in <a href="../TIER-POLICY/#3-a-configuration-shape-per-tier-proposal">TIER-POLICY.md</a>; <a href="https://github.com/humemai/tiervec/issues/636">#636</a></td>
+<td>Under a long delete-heavy churn a compaction at 0.1 or 0.2 holds fewer hidden rows (fewer distances and bytes per search) and a compaction at 0.5 builds fewer rows per row written. Against a writer faster than its seals, a factor of 2 caps the tail at half the rows and a factor of 8 seals less often, so it builds fewer rows per row written.</td>
+<td>The three rules of <a href="#the-dead-share-and-hard-tail-screen">the dead-share and hard-tail screen</a>, in each of 6 cells per shape</td>
+<td>not run</td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3913,6 +3942,21 @@
 </ol>
 <p><strong>Outcomes.</strong> Passed: all four bars hold in all 12 cells for one arm, so a code passes if either overlap does; the report says which overlap passed and gives both. A pass sends the code to the serialized IVF segment and the timed comparison at 1M and 10M rows of #404, under rules written before it. Second batch, 1-bit codes (RaBitQ-style, as in Milvus <code>IVF_RABITQ</code>): bars 1 to 3 hold in all cells for one arm, its distances per row written are at most 0.8 times those of <code>hnsw</code>, and its bytes per row are more than 1.25 times. Second batch, split and merge of lists instead of a retrain (SPFresh's LIRE): bars 1 and 2 hold in all cells for one arm, and in at least one cell bar 3 fails or its distances per row written are more than 0.8 times those of <code>hnsw</code> (the problem a split and merge would remove shows somewhere, while recall holds everywhere). Parked, with the revisit condition below: no code passes and no second batch is admitted. A second batch can be admitted together with a pass. The two second-batch arms need new index code and get their own rules.</p>
 <p>What is not claimed: no time, so nothing about latency or throughput; no size above 30,000 rows, so nothing about the 1M and 10M rows of the release gates; no tuning of <code>IvfIndex</code> (its retrain triggers, <code>nlist</code>, and <code>rerankFactor</code> are as shipped, and only <code>overlap</code> and <code>nprobe</code> are set, and <code>overlap</code> is swept); 1-bit codes on the graph (#164) are not an arm, because they exist only as a walk over a static sealed graph in <code>OneBitScreen</code>, not under churn. A parked result says that <code>IvfIndex</code> as it is does not match the graph on these sizes and this churn, not that no partition index could; it is revisited when the graph misses the memory or latency gates of <a href="https://github.com/humemai/tiervec/issues/321">#321</a> at 10 million rows, or when <code>IvfIndex</code> changes how it assigns rows.</p>
+<h2 id="the-dead-share-and-hard-tail-screen">The dead-share and hard-tail screen<a class="headerlink" href="#the-dead-share-and-hard-tail-screen" title="Permanent link">&para;</a></h2>
+<p>Screen S44, <a href="https://github.com/humemai/tiervec/issues/636">#636</a>: the sweep of <code>deadFraction</code> and <code>hardTailFactor</code>, the two defaults of the tier that <a href="../TIER-POLICY/">the tier policy</a> still lists as not swept, in the form of <a href="#s26-results">S26</a>: counts only, generated data and the real pool, seeds 1, 2, and 3. These rules were written before the first run. It times nothing and changes no default and no public API; a value that passes is a candidate, and a change of default goes through its own issue and pull request.</p>
+<ul>
+<li>Data: the generated data of the screen and the real pool of <a href="#the-outside-slot-on-real-embeddings">S23</a> (DBpedia, <code>text-embedding-3-large</code>, first 768 coordinates, 8 k-means clusters), 768 dimensions, cosine, with each of the seeds 1, 2, and 3, so 6 cells per shape. With the pool, the collections of a shape are made one after the other from it. The counters of a shape add up over its collections, so the peak tail of <code>p2000</code> is a sum over 5 collections and is not judged; only <code>a10k</code> (one collection) is judged on it.</li>
+<li>Shapes. Part <code>dead</code>: the long delete-heavy churn, <code>p2000</code> and <code>a10k</code> with turnover 15 and 15 checkpoints (the settings of <a href="#the-long-churn">the long churn</a>), so that every row is replaced 15 times and segments gather hidden rows. Part <code>hard</code>: a writer faster than the seals, <code>a10k</code> with the defaults of the screen (turnover 3, 10 checkpoints). There the host's executor keeps the maintenance task and runs it only every 20,000 written rows (<code>sealLag=20000</code> of the arm <code>tier</code>, new in the benchmark), so seals fall behind; a write that finds the tail at <code>hardTailFactor * max(tailLimit, smallLimit)</code> rows (<code>awaitCapacity</code> says no) runs the task at once, as a host that waits for room does. At the defaults (<code>tailLimit</code> 2000, <code>smallLimit</code> 1000) that is 4,000, 8,000, and 16,000 rows for the factors 2, 4, and 8, and the 10,000 rows of the load fill the tail past the first two.</li>
+<li>Arms (<code>java/src/bench/dead-screen.variants</code>, <code>java/src/bench/hard-screen.variants</code>): <code>exact</code>; <code>df10</code>, <code>df20</code>, <code>df30</code> (the default and the control), and <code>df50</code> for <code>deadFraction</code> 0.1, 0.2, 0.3, and 0.5; <code>hf2</code>, <code>hf4</code> (the default and the control), and <code>hf8</code> for <code>hardTailFactor</code> 2, 4, and 8. Every tier arm keeps the clock of S26 at 3 written rows a minute with no seal by age (<code>virtualAgeMs=0</code>), so that the tiny segments of the seal by age (<a href="https://github.com/humemai/tiervec/issues/297">#297</a>) do not mix into the compactions; the other settings are the defaults.</li>
+<li>Columns, counts only: <code>recallChurnMean</code> (recall@10 under churn), <code>rowsBuiltPerRowWritten</code>, segments met per search (<code>segmentsSearched / searchCalls</code> of the <code>COUNTERS</code> line), <code>distancesPerSearch</code>, <code>bytesHeldPerRow</code>, and the peak tail rows (<code>tailMax</code> of the <code>COUNTERS</code> line, new), with the merges, <code>bigMerges</code>, <code>hostWaits</code> (the writes that found the tail full), and <code>segmentsMax</code> reported.</li>
+</ul>
+<p>The rules. A shape is judged for an arm only if that arm and its control ran on it with each seed on both data without a failing violation or a failed maintenance; otherwise the rule does not hold there. All comparisons are per seed and data, so each needs 6 of 6 on each shape named. The tolerance of recall is that of S26: <code>recallChurnMean</code> at least the control's minus 0.005.</p>
+<ol>
+<li><strong>A lower <code>deadFraction</code> is a candidate.</strong> <code>df10</code> or <code>df20</code> is a candidate when, on <code>p2000</code> and <code>a10k</code>, its <code>recallChurnMean</code> is within the tolerance and one of <code>distancesPerSearch</code> or <code>bytesHeldPerRow</code> is at most 0.9 times that of <code>df30</code>.</li>
+<li><strong>A higher <code>deadFraction</code> is a candidate.</strong> <code>df50</code> is a candidate when, on <code>p2000</code> and <code>a10k</code>, its <code>recallChurnMean</code> is within the tolerance and its <code>rowsBuiltPerRowWritten</code> is at most 0.8 times that of <code>df30</code>.</li>
+<li><strong>Another <code>hardTailFactor</code> is a candidate.</strong> On <code>a10k</code>, <code>hf2</code> is a candidate when its <code>recallChurnMean</code> is within the tolerance and its peak tail rows are at most 0.6 times those of <code>hf4</code>; <code>hf8</code> is a candidate when its <code>recallChurnMean</code> is within the tolerance and its <code>rowsBuiltPerRowWritten</code> is at most 0.8 times that of <code>hf4</code>.</li>
+</ol>
+<p>The columns that a rule does not name are reported next to it and decide nothing; a candidate's issue states what it costs in them. A value that fails its rule stays as a parked idea with the numbers and the condition "revisit when a timed study or a larger churn shows a cost the counts do not". <code>exact</code> shows the work of a tier that never builds a graph. There is no rerun after a result; a job that does not finish is rerun once unchanged.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All runs are the screen preset on its data above, and none has a violation. Nothing is timed. Every variant and shape ran on commit <code>9754ef8</code> (<a href="https://github.com/humemai/tiervec/pull/177">#177</a>), the commit with the bars, once for each of the seeds 1, 2, and 3.</p>
 <h3 id="s1-results">S1 results<a class="headerlink" href="#s1-results" title="Permanent link">&para;</a></h3>
