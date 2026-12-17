@@ -3428,7 +3428,7 @@
 <tr>
 <td>S37</td>
 <td>Walk with <code>ef</code>, then rescore only about <code>k</code> times a small factor in fp32, so the rerank count is decoupled from the beam. Glass does it with <code>reorder_mul</code> (<a href="https://github.com/zilliztech/pyglass/blob/d2296ec447/glass/searcher/refiner.hpp">refiner.hpp:46</a>), and JVector with <code>rerankK</code> separate from <code>topK</code> (<a href="https://github.com/datastax/jvector/blob/be97ed66ba/jvector-base/src/main/java/io/github/jbellis/jvector/graph/GraphSearcher.java">GraphSearcher.java</a>). Item 2 of <a href="https://github.com/humemai/tiervec/issues/607">#607</a>.</td>
-<td>Today <code>SealedGraph.collect</code> (<code>SealedGraph.java:724</code>) rescores all <code>ef</code> code-ranked candidates in fp32 (<code>compactEfSearch</code> 60), and Rust <code>graph.rs:537</code> does the same. Inferred: up to <code>ef</code> minus the new rerank count fewer random fp32 or fp16 row reads per segment (3 KB each at 768 dimensions). The recall cost is not measured.</td>
+<td>Today <code>SealedGraph.collect</code> (<code>SealedGraph.java:724</code>) rescores all <code>ef</code> code-ranked candidates in fp32 (<code>compactEfSearch</code> 70 since #627), and Rust <code>graph.rs:537</code> does the same. Inferred: up to <code>ef</code> minus the new rerank count fewer random fp32 or fp16 row reads per segment (3 KB each at 768 dimensions). The recall cost is not measured.</td>
 <td>recall@10 no lower than the control at every <code>ef</code> of the grid, with the fp32 rows read per query reported beside it. Speed waits for a timed run on the mini through the Tower.</td>
 <td>not run</td>
 </tr>

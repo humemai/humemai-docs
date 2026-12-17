@@ -2487,8 +2487,8 @@
 </tr>
 <tr>
 <td><code>compactEfSearch</code></td>
-<td>60</td>
-<td>The search beam of a segment that walks on SQ8 codes (the compact layout), and the number of candidates that the tier rescores for them in fp32. A compact segment needs a shorter beam than a heap segment: the tier walks every compact segment with the whole beam and rescores the best of all of them once, so the beam of 100 that a heap segment needs cost 5.8 ms where 1.97 ms was before and failed the pace of the writes at 1,000,000 rows and 1,536 dimensions (issue #321). A search that names its <code>ef</code> uses it in every segment.</td>
+<td>70</td>
+<td>The search beam of a segment that walks on SQ8 codes (the compact layout), and the number of candidates that the tier rescores for them in fp32. A compact segment needs a shorter beam than a heap segment: the tier walks every compact segment with the whole beam and rescores the best of all of them once, so the beam of 100 that a heap segment needs cost 5.8 ms where 1.97 ms was before and failed the pace of the writes at 1,000,000 rows and 1,536 dimensions (issue #321). It is 70 and not 60 since issue #627: at 10,000,000 rows and 768 dimensions the gate's recall after the load sat on the bar at 60 (0.9499 to 0.9521 over three runs). A search that names its <code>ef</code> uses it in every segment.</td>
 </tr>
 <tr>
 <td><code>buildThreads</code></td>
