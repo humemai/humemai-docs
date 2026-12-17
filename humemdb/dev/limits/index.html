@@ -983,7 +983,7 @@
 <ul>
 <li>HumemDB is an early release. The Python and Rust APIs are unstable and will change.</li>
 <li>The Python package is on PyPI as <code>humemdb</code> <code>0.3.0</code> (<a href="../install/">install</a>). There is no crate on crates.io: <a href="../install/#rust">build the Rust crates from source</a>.</li>
-<li>DuckDB, query routing, and tiervec are not built. Everything runs on SQLite.</li>
+<li>Everything runs on SQLite. The DuckDB copy and the routing of reads to it exist only behind the <code>analytics</code> build feature, off by default and not in the published wheel, until the routing answers equal SQLite's (<a href="https://github.com/humemai/humemdb/issues/627">#627</a>, <a href="https://github.com/humemai/humemdb/issues/648">#648</a>) and the agent-memory scenario shows the routing pays for itself (<a href="https://github.com/humemai/humemdb/issues/651">#651</a>). tiervec is not built in.</li>
 </ul>
 <h2 id="cypher">Cypher<a class="headerlink" href="#cypher" title="Permanent link">&para;</a></h2>
 <ul>
