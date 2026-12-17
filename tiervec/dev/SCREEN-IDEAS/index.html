@@ -1515,6 +1515,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-construction-precision-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The construction precision screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-size-threshold-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1960,6 +1971,17 @@
     <span class="md-ellipsis">
       
         S44 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s45-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S45 results
       
     </span>
   </a>
@@ -2529,6 +2551,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-construction-precision-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The construction precision screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-size-threshold-screen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2974,6 +3007,17 @@
     <span class="md-ellipsis">
       
         S44 results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s45-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S45 results
       
     </span>
   </a>
@@ -3525,6 +3569,13 @@
 <td>The three rules of <a href="#the-dead-share-and-hard-tail-screen">the dead-share and hard-tail screen</a>, in each of 6 cells per shape</td>
 <td>no candidate for <code>deadFraction</code> (0.1, 0.2, and 0.5 each failed a rule on <code>a10k</code>), so 0.3 stays; <code>hardTailFactor</code> 2 and 8 each passed rule 3 and are candidates, and 4 stays until a change of default is decided on its own issue (<a href="#s44-results">results</a>)</td>
 </tr>
+<tr>
+<td>S45</td>
+<td>Graph construction that reads the fp16 copy (widened per distance) or the SQ8 codes (code distances during neighbour selection) instead of the fp32 vectors, so that a large seal or merge needs half or a quarter of the vector bytes at its peak; arms <code>fp16</code> and <code>sq8</code> against <code>fp32</code> (today) of the <a href="#the-construction-precision-screen">construction precision screen</a>; <a href="https://github.com/humemai/tiervec/issues/642">#642</a>, step 1</td>
+<td>Recall@10 within 0.005 of the fp32 build at every <code>ef</code> of the grid, build time within 2.0 times, and at most 0.51 (<code>fp16</code>) and 0.30 (<code>sq8</code>) times the bytes per vector that construction reads</td>
+<td>The three bars of the <a href="#the-construction-precision-screen">construction precision screen</a>, on <code>dbpedia768</code> and <code>dbpedia1536</code> with each of the seeds 1, 2, and 3</td>
+<td>both arms miss bar 2 (build time); recall and bytes held; see <a href="#s45-results">S45 results</a></td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-long-churn">The long churn<a class="headerlink" href="#the-long-churn" title="Permanent link">&para;</a></h3>
@@ -3908,6 +3959,14 @@
 </ul>
 <p><strong>Bars of S34</strong>, judged for <code>sq8-f16</code> in each run: (1) reach, both targets at some <code>ef</code> of the grid whenever <code>sq8</code> reaches them; (2) at most 1.05 times the code distances of <code>sq8</code> at each target, and when neither <code>sq8</code> nor <code>sq8-f16</code> reaches a target (a joint miss) the bar holds for that target, so identical curves that both top out below it do not park <code>sq8-f16</code>; (3) the largest difference of recall@10 to <code>sq8</code> over the grid is at most 0.002; (4) the bytes per vector of the SQ8 codes plus the copy are at most 0.61 times those of <code>sq8</code> with the fp32 copy (arithmetic: 0.60 at both dimensions). A pass leads to an issue for the format change (a copy in fp16 for the rerank, in both builds); it changes no default. A miss parks the idea with the measured gap as its revisit condition. <code>sq8-bf16</code> is reported only. The joint-miss outcome in bar (2) was written into the rule on 2026-12-14 after the f16 run and before its verdict was read; the verdict is recomputed from that run's raw files with the clarified rule.</p>
 <p><strong>Bars of S35</strong>, judged for <code>q4</code> against <code>sq8</code> and for <code>q4-only</code> against <code>sq8-only</code>: (1) reach, both targets at some <code>ef</code> of the grid; (2) at most 1.5 times the code distances of the control at each target; (3) at most 0.55 times the code bytes of <code>sq8</code> (arithmetic: 0.50); (4) and (5) the bars 1 and 2 again after the third round, for <code>q4-stale</code> and <code>q4-refit</code> (with the rerank) and for <code>q4-stale-only</code> and <code>q4-refit-only</code> (without it), in each kind. The curves of every round, and the difference between <code>stale</code> and <code>refit</code>, are reported and not judged. A pass leads to a design issue for a code in the tier through its updates and merges; a miss parks it, with the gap as the revisit condition. Related and not repeated here: SQ8 without the rerank (<a href="https://github.com/humemai/tiervec/issues/562">#562</a>, <code>sq8-only</code> of the 1-bit code screen).</p>
+<h2 id="the-construction-precision-screen">The construction precision screen<a class="headerlink" href="#the-construction-precision-screen" title="Permanent link">&para;</a></h2>
+<p>The rules of S45 were written on 2026-12-17, before any run of the program on the data. The dispatched run 50058834316 was labelled S44 at dispatch and is the same registration (S44 went to the dead-share and hard-tail screen of #636, so this one is S45). The program is <code>java/src/bench/java/ai/humem/tiervec/BuildPrecisionScreen.java</code>, run on GitHub runners by the workflow <code>quant-recall.yml</code>: <code>gh workflow run quant-recall.yml --ref &lt;branch&gt; -f study=build -f seeds=1,2,3</code>. It is step 1 of <a href="https://github.com/humemai/tiervec/issues/642">#642</a>: quality and time of the idea, in Java; the Rust build has no such option yet, and the step that measures peak memory comes after this one.</p>
+<ul>
+<li>Option: <code>new GraphIndex(dim, metric, params, BuildPrecision)</code> with <code>FP32</code> (the default of the three-argument constructor, bit for bit the build of before), <code>FP16</code>, or <code>SQ8</code> (needs <code>graph.sq8</code>). The precision changes only the distances that pick neighbours at insert (the beam walk, the descent, the neighbour selection, the reverse links, the outside slot). <code>FP16</code> reads a copy rounded to fp16 and widens it per distance, both for the candidates and for the row that is being inserted; <code>SQ8</code> decodes the row that is being inserted from its own codes and walks and selects with the code distance of the library. The stored vectors, the codes, the sealed layout, the search, and the segment format are the same for every arm. A test checks that the default build is identical to <code>main</code> before this change (<code>BuildPrecisionTest</code>).</li>
+<li>What this step does not do: the fp32 vectors are still held while the graph is built, so no arm lowers the memory of the build here. The bytes that construction reads per vector are the layout of the arrays it reads (fp32 row, fp16 row, or codes plus base, delta, and norm), computed from <code>dim</code>; the heap after the build and the peak of the heap pools are printed and not judged. Making the builder drop the fp32 column is step 3, and only for an arm that passes here.</li>
+<li>Data, queries, and seeds as in the <a href="#the-quantization-screens">quantization screens</a>: <code>dbpedia768</code> and <code>dbpedia1536</code>, 100,000 rows in a random order drawn from the seed, 1,000 queries, cosine, <code>k</code> 10, default parameters with SQ8 codes, rows added one at a time in one thread. Every arm is searched by the library the same way (SQ8 walk, fp32 rerank) at <code>ef</code> 10, 20, 30, 40, 60, 80, 100, 140, 200, 280, 400, 560, and 800; the truth is an exact scan in fp32. Each arm runs in its own JVM. Build time is wall time on a shared runner, with the arms one after the other in the same job.</li>
+</ul>
+<p><strong>Bars of S45</strong>, judged for <code>fp16</code> and for <code>sq8</code> against <code>fp32</code>, in each run: (1) the largest recall@10 deficit to <code>fp32</code> over the grid is at most 0.005; (2) the build time is at most 2.0 times that of <code>fp32</code>; (3) the bytes per vector that construction reads are at most 0.51 times (<code>fp16</code>, arithmetic 0.50) and 0.30 times (<code>sq8</code>, arithmetic 0.25 at both dimensions) those of <code>fp32</code>. The first <code>ef</code> that reaches recall 0.95 and 0.99, the heap after the build, and the heap peak are reported and not judged. A pass leads to step 2 (the fp16 copy at 1M on Wikipedia Cohere 768 and Caselaw 1536) and step 3 (peak memory of the largest merge) for that arm, and changes no default. A miss parks the arm with the measured gap as its revisit condition; a miss of bar 2 alone, caused by the scalar widening loop of the <code>fp16</code> arm, would be revisited with a vectorized widening. A smoke of the program on generated vectors (20,000 rows, 128 dimensions, not data of the screen) ran before the bound of bar 2 was set to 2.0; it showed build times of about 2.2 times (<code>fp16</code>) and 1.7 times (<code>sq8</code>) with no recall difference.</p>
 <h2 id="the-size-threshold-screen">The size-threshold screen<a class="headerlink" href="#the-size-threshold-screen" title="Permanent link">&para;</a></h2>
 <p>Screen S26, rank 3 of the <a href="../TIER-POLICY/">tier policy</a>: the sweep of <code>smallLimit</code> and <code>tailLimit</code> that <a href="https://github.com/humemai/tiervec/issues/4">#4</a> asks for, and the seal by age that the policy read from <code>TieredIndex.sealDue</code> (once the tier holds <code>smallLimit</code> live rows, a non-empty tail older than <code>tailAgeMs</code> is sealed, one row included). These rules were written on 2026-11-30, before the first run on CI. Before them the harness had compiled and run one local smoke (shape <code>p2000</code>, one turnover, seed 1) to check the setup and the run time; it is not read as a result. It times nothing and changes no default and no public API.</p>
 <ul>
@@ -12041,6 +12100,39 @@
 </table>
 <p>What was observed. On <code>p2000</code> the share of 0.1 held 0.841 to 0.859 times the bytes of the control and the share of 0.5 built 0.621 to 0.622 times the rows, both with recall unchanged. On <code>a10k</code> (one collection of 10,000 rows) <code>df50</code> gave the same counts as <code>df30</code> (rows built per row written ratio 1.000, 76.0 big merges each on average), and <code>df20</code> gave the same distances and bytes held as <code>df30</code> (both 1.000) with more rows built (7.545 against 5.625 on average); only <code>df10</code> differed in distances (0.956 to 0.976) and rows built, with the same bytes held. Rules 1 and 2 need both shapes, so each failed on <code>a10k</code>. For <code>hardTailFactor</code>, the means over the 6 cells against <code>hf4</code>: <code>hf2</code> peaked at 0.501 times the tail, built 2.095 times the rows per row written, searched 0.567 times the distances, ran 3.000 times the big merges, and made the writer wait 7.000 times as often; <code>hf8</code> built 0.764 times the rows, searched 1.139 times the distances, peaked at 1.251 times the tail, ran 0.667 times the big merges, and the writer never waited (<code>hostWaits</code> 0.0, against 1.0 for <code>hf4</code>). What is inferred: the two values trade the peak tail against the build work in opposite directions, so a change of default would have to name which one the tier wants; the rule names no preference. The values that failed stay parked with the revisit condition "revisit when a timed study or a larger churn shows a cost the counts do not".</p>
 <p>What is not claimed: nothing about time, so nothing about latency, write stalls, or throughput (the waits are counts of writes that found the tail full, not durations); nothing above 30,000 rows; the peak tail of <code>p2000</code> is a sum over 5 collections and is not judged. The defaults stay (<code>deadFraction</code> 0.3, <code>hardTailFactor</code> 4); a change of either goes through its own issue and pull request.</p>
+<h3 id="s45-results">S45 results<a class="headerlink" href="#s45-results" title="Permanent link">&para;</a></h3>
+<p>Both arms miss bar 2 (build time at most 2.0 times fp32), so neither passes, and no default changes. <a href="#the-construction-precision-screen">The rules</a> were written before the run. Run <a href="https://github.com/humemai/tiervec/actions/runs/50058834316">50058834316</a> (<code>quant-recall.yml</code>, <code>study=build</code>, seeds 1, 2, and 3) on commit <code>6401a6646421c9f1d9631a96703fc2c7625711ab</code>, 6 jobs, all finished with success; the branch head differs from that commit only in the S36 to S45 renumbering of a comment and of this file. Nothing here is a timed run: build time is wall time on shared GitHub runners. The result files are in <a href="https://github.com/humemai/tiervec/tree/main/results/screen/50058834316">results/screen/50058834316</a>; <code>results/642/report.py</code> recomputes every figure from <code>arm.tsv</code> and <code>curve.tsv</code> and prints <a href="https://github.com/humemai/tiervec/blob/main/results/642/analysis.txt">analysis.txt</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Bar 1: largest recall@10 deficit, at most 0.005</th>
+<th>Bar 2: build time over fp32, at most 2.0</th>
+<th>Bar 3: bytes read per vector over fp32</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fp16</code></td>
+<td>0.0001 in 6 of 6 runs</td>
+<td>3.44 to 5.77, held in 0 of 6</td>
+<td>0.500 in 6 of 6 (bound 0.51)</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td><code>sq8</code></td>
+<td>0.0000 to 0.0028 in 6 of 6 runs</td>
+<td>1.74 to 2.14, held in 2 of 6</td>
+<td>0.252 in 6 of 6 (bound 0.30)</td>
+<td>miss (bar 2)</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed. Recall did not suffer: the largest deficit over the <code>ef</code> grid was 0.0001 for <code>fp16</code> and at most 0.0028 for <code>sq8</code>, and the first <code>ef</code> that reaches recall 0.95 and 0.99 was the same for all three arms in every run. The bytes that construction reads per vector are the layout (0.500 and 0.252 of fp32). Build time is the problem: <code>fp16</code>, whose widening loop is scalar, took 3.44 to 5.77 times the fp32 time; <code>sq8</code> took 1.74 to 2.14 times, with a mean of 2.01 over the 6 runs, so the bound of 2.0 sits in the middle of its spread. The runs repeat each other (see the next paragraph), and the same seed gave different <code>sq8</code> ratios (seed 2: 1.74 and 2.03; seed 1: 2.13 and 1.98), so the spread is runner noise as much as an effect. The heap after the build was 1.258 to 1.262 times fp32 for <code>fp16</code> (the fp16 copy sits beside the fp32 vectors) and 1.000 to 1.003 for <code>sq8</code>; the heap peak was 1.134 to 1.269 and 0.980 to 1.031 times. These are reported, not judged, and step 1 holds the fp32 vectors on purpose.</p>
+<p>What went wrong with the data. The three jobs labelled <code>dbpedia768</code> ran on the same 1,536-dimensional vectors as the three labelled <code>dbpedia1536</code>: <code>BuildPrecisionScreen</code> takes its dimension from the data file and the workflow's <code>dbpedia768</code> truncation (<code>--dim 768</code>) is passed only to <code>QuantRecall</code> and <code>QuantScreen</code>, not to this program. All six <code>arm.tsv</code> say <code>dim 1536</code>, and the vector files have the same sha256 in all six jobs. So the screen measured one data set at dimension 1536 with seeds 1, 2, and 3, each twice. The registered 768-dimensional runs did not happen.</p>
+<p>What is not claimed: nothing about dimension 768 (bar 3's arithmetic is 0.50 and 0.25 there too, but it was not measured, and nothing was measured about recall or time); nothing above 100,000 rows; nothing about peak memory, since the fp32 vectors are still held; no figure about the Rust build; the build times are not from a quiet host. The 2.0 bound of bar 2 was set after a smoke on generated vectors and the <code>sq8</code> arm lands on it, so a rerun on other runners could move <code>sq8</code> either way; this result is not read as "<code>sq8</code> fails by a margin".</p>
+<p>Next. The arms are parked as measured: <code>fp16</code> with a vectorized widening loop as its revisit condition (bar 2 alone failed, by a wide margin, and the scalar loop is the known cause); <code>sq8</code> with a rerun that measures both dimensions, on the registered bound, as its revisit condition. No arm passed, so no follow-up issue for step 2 or 3 is opened; the workflow's missing <code>--dim</code> is fixed with the rerun, not in this change. A change of a default goes through its own issue and pull request.</p>
 
 
 
