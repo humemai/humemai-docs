@@ -2044,6 +2044,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s46-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S46 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3108,6 +3119,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s46-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S46 results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3666,7 +3688,7 @@
 <td>The Rust form of S45, with the instructions that the CPU has for int8 and fp16: arms <code>fp32</code> (today), <code>fp16</code> (rows widened with F16C), <code>sq8</code> (today's asymmetric SQ8 kernel), and <code>sq8sym</code> (the query row quantized like the rows, and an int8 dot product with AVX-VNNI <code>vpdpbusd</code>, AVX2 <code>vpmovsxbw</code> and <code>vpmaddwd</code>, or NEON <code>sdot</code>, with a portable form that every SIMD form equals exactly); <a href="https://github.com/humemai/tiervec/issues/642">#642</a>, step 2 (the plan of its <a href="https://github.com/humemai/tiervec/issues/642#issuecomment-7809833321">comment of 2026-12-17</a>)</td>
 <td>The Java <code>sq8</code> arm was no faster than <code>fp32</code> because its distance does more arithmetic per code than the fp32 one. An integer dot product does less, so <code>sq8sym</code> is expected to build faster than <code>fp32</code>; that is the question, not a given.</td>
 <td>The three bars of <a href="#the-construction-precision-screen">S45</a>, unchanged, on <code>dbpedia768</code> and <code>dbpedia1536</code> with each of the seeds 1, 2, and 3, judged for each architecture (x86-64 and Arm runners) on its own; the rules are those of the plan comment</td>
-<td>not run; the program is <code>rust/examples/build642.rs</code>, and the workflow is <code>quant-recall.yml</code> with <code>study=build-rust</code></td>
+<td>run 50084356699, 12 jobs; <code>sq8sym</code> passes the three bars on both architectures, <code>fp16</code> and <code>sq8</code> miss bar 2; see <a href="#s46-results">S46 results</a></td>
 </tr>
 </tbody>
 </table>
@@ -12260,6 +12282,97 @@
 <p>What was observed. Recall held at both dimensions: the largest deficit at 768 was 0.0009 for <code>fp16</code> and 0.0011 for <code>sq8</code>, and the first <code>ef</code> that reaches recall 0.99 was the same for the three arms in every run. With the widening vectorized, <code>fp16</code> built in 2.78 to 3.62 times the fp32 time (3.44 to 5.77 before), still well over the bound; reading an fp16 row and widening it costs more than reading the fp32 row it replaces, when the whole set fits in memory. <code>sq8</code> landed at 1.81 to 2.37 (mean 2.03), on the bound again, as in the first run. The heap after the build was 1.263 to 1.307 times fp32 for <code>fp16</code> and 0.990 to 1.003 for <code>sq8</code>; reported, not judged, since the fp32 vectors are still held.</p>
 <p>What is not claimed: the same limits as above (100,000 rows, shared runners, no peak-memory claim, no Rust figure). The 768 result is for a prefix of a 1536 model, not for a model whose native dimension is 768.</p>
 <p>Next. <code>fp16</code> construction is parked as measured: in memory it is slower than fp32 by about three times, and it has no case unless reading from disk is what bounds the build, which step 2 measures. This does not touch the fp16 copy for the rerank of the search (<a href="https://github.com/humemai/tiervec/issues/646">#646</a>), which is a different use of the same copy. <code>sq8</code> goes on to step 2 of <a href="https://github.com/humemai/tiervec/issues/642">#642</a> as planned: a construction that does not hold the fp32 vectors, timed for peak memory and build time on a quiet host at 1M rows.</p>
+<h3 id="s46-results">S46 results<a class="headerlink" href="#s46-results" title="Permanent link">&para;</a></h3>
+<p><code>sq8sym</code> passes all three bars on both architectures, and <code>fp16</code> and <code>sq8</code> miss bar 2 on both; no default changes. <a href="https://github.com/humemai/tiervec/issues/642#issuecomment-7809833321">The rules</a> were written before the run. Run <a href="https://github.com/humemai/tiervec/actions/runs/50084356699">50084356699</a> (<code>quant-recall.yml</code>, <code>study=build-rust</code>, seeds 1, 2, and 3) on commit <code>0313a6bde868e22166ac9f0ffe5b0a6f69bf3b6a</code>, the head of PR <a href="https://github.com/humemai/tiervec/pull/650">#650</a>, 12 jobs (6 on x86-64, 6 on the Arm runner), all finished with success. Nothing here is a timed run: build time is wall time on shared GitHub runners, so the time ratios are a screen and not a timed result. The result files are in <a href="https://github.com/humemai/tiervec/tree/main/results/screen/50084356699">results/screen/50084356699</a>; <code>results/642/report.py</code> recomputes every figure from <code>arm.tsv</code> and <code>curve.tsv</code> and prints <a href="https://github.com/humemai/tiervec/blob/main/results/642/analysis-50084356699.txt">analysis-50084356699.txt</a>, and the ranges below are read from it by script. Each row is one architecture and kernel set, because a shared runner has whatever CPU it has; the report judges each separately.</p>
+<table>
+<thead>
+<tr>
+<th>Arch, kernel of <code>sq8sym</code>, CPU</th>
+<th>Arm</th>
+<th>Bar 1: largest recall@10 deficit, at most 0.005</th>
+<th>Bar 2: build time over fp32, at most 2.0</th>
+<th>Bar 3: bytes read per vector over fp32</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x86-64, <code>avxvnni</code>, AMD EPYC 9V45 and Intel Xeon 6975P-C (5 runs)</td>
+<td><code>fp16</code> (<code>f16c</code>)</td>
+<td>0.0001 to 0.0009 in 5 of 5</td>
+<td>2.02 to 2.27, held in 0 of 5</td>
+<td>0.500 in 5 of 5 (bound 0.51)</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sq8</code> (<code>avx2-fma</code>)</td>
+<td>0.0000 to 0.0028 in 5 of 5</td>
+<td>2.05 to 2.41, held in 0 of 5</td>
+<td>0.252 to 0.254 in 5 of 5 (bound 0.30)</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sq8sym</code> (<code>avxvnni</code>)</td>
+<td>0.0000 to 0.0028 in 5 of 5</td>
+<td>0.46 to 0.50, held in 5 of 5</td>
+<td>0.253 to 0.255 in 5 of 5 (bound 0.30)</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>x86-64, <code>avx2</code>, AMD EPYC 7763, no VNNI (1 run, <code>dbpedia1536</code> seed 3)</td>
+<td><code>fp16</code> (<code>f16c</code>)</td>
+<td>0.0001 in 1 of 1</td>
+<td>2.83, held in 0 of 1</td>
+<td>0.500 in 1 of 1</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sq8</code> (<code>avx2-fma</code>)</td>
+<td>0.0000 in 1 of 1</td>
+<td>3.21, held in 0 of 1</td>
+<td>0.252 in 1 of 1</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sq8sym</code> (<code>avx2</code>)</td>
+<td>0.0000 in 1 of 1</td>
+<td>0.50, held in 1 of 1</td>
+<td>0.253 in 1 of 1</td>
+<td>pass (one run)</td>
+</tr>
+<tr>
+<td>Arm (aarch64), <code>neon-dotprod</code>, part 0xd49 (6 runs)</td>
+<td><code>fp16</code> (<code>portable</code>)</td>
+<td>0.0001 to 0.0009 in 6 of 6</td>
+<td>5.95 to 8.21, held in 0 of 6</td>
+<td>0.500 in 6 of 6</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sq8</code> (<code>neon</code>)</td>
+<td>0.0000 to 0.0028 in 6 of 6</td>
+<td>1.85 to 2.37, held in 2 of 6</td>
+<td>0.252 to 0.254 in 6 of 6</td>
+<td>miss (bar 2)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sq8sym</code> (<code>neon-dotprod</code>)</td>
+<td>0.0000 to 0.0028 in 6 of 6</td>
+<td>0.41 to 0.45, held in 6 of 6</td>
+<td>0.253 to 0.255 in 6 of 6</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+<p>What was observed. Recall held in every run and arm: the largest deficit to <code>fp32</code> was at most 0.0028, and <code>sq8sym</code> has the same deficit as <code>sq8</code> in every run. The bytes that construction reads per vector are the layout. Build time separates the arms: <code>sq8sym</code> took 0.41 to 0.50 times the fp32 time on both architectures, with the VNNI, AVX2, and <code>sdot</code> kernels alike, so the integer dot product is the faster distance, as the plan expected; <code>sq8</code>, whose kernel widens each code to fp32, took 1.85 to 3.21 times, as the Java arm did. <code>fp16</code> took 2.02 to 2.83 times on x86-64 with F16C, and 5.95 to 8.21 times on Arm, where the program has no hardware widening and ran the <code>portable</code> form (the <code>kernel</code> column says so). The heap after the build and the heap peak were within 0.997 to 1.002 times of fp32 for all three arms (the fp32 vectors are still held), reported and not judged. The x86-64 runners were of three CPU types (the jobs of one seed differ), and only one run landed on a CPU without AVX-VNNI, so the <code>avx2</code> row is one run.</p>
+<p>What is inferred: the speed of <code>sq8sym</code> is a property of the integer dot product, since the runs of three CPUs and of both architectures agree on a ratio of 0.41 to 0.50. What is not claimed: nothing about a quiet host (the shared-runner times are not a timed result, and bar 2 is read here as a screen); nothing above 100,000 rows; nothing about peak memory, since step 1 holds the fp32 vectors on purpose; nothing about <code>fp16</code> on Arm with a hardware widening, which was not written; <code>sq8sym</code> quantizes the query, so its recall equals that of <code>sq8</code> here and is not claimed for other data.</p>
+<p>Next, as the plan of <a href="https://github.com/humemai/tiervec/issues/642">#642</a> has it: <code>sq8sym</code> goes on to step 3, a build that never holds the fp32 vectors, timed on a quiet host for peak RSS and build time at 1M rows, then 10M. <code>fp16</code> and <code>sq8</code> construction are parked as measured. A change of a default goes through its own issue and pull request.</p>
 
 
 
