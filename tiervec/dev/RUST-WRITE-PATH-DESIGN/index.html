@@ -1191,7 +1191,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../PROVIDER-CONTRACT/" class="md-nav__link">
+      <a href="../HOST-CONTRACT/" class="md-nav__link">
         
   
   
@@ -2062,7 +2062,7 @@
 <p>Design for <a href="https://github.com/humemai/tiervec/issues/71">#71</a>, written on 2026-12-08 before any write-path code. It follows the decision of that day: the Rust build aims at full parity with the Java build (<a href="../RUST-PARITY/">RUST-PARITY.md</a> lists what exists). Marks: <strong>(read)</strong> was read in the source of the project named, <strong>(claim)</strong> is the project's own statement, <strong>(inferred)</strong> is a conclusion drawn here. The figures of the sources are from 2026-12-08 (GitHub and crates.io APIs).</p>
 <h2 id="method">Method<a class="headerlink" href="#method" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Port from the specification, not line by line.</strong> The specification is <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>, <a href="../DESIGN/">DESIGN.md</a> and <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a>. The Java build is the reference that conformance and cross-implementation tests check against. Where Java and the specification disagree, the disagreement is an issue, and the specification is fixed first.</li>
+<li><strong>Port from the specification, not line by line.</strong> The specification is <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>, <a href="../DESIGN/">DESIGN.md</a> and <a href="../HOST-CONTRACT/">HOST-CONTRACT.md</a>. The Java build is the reference that conformance and cross-implementation tests check against. Where Java and the specification disagree, the disagreement is an issue, and the specification is fixed first.</li>
 <li><strong>Never a third implementation.</strong> Other languages bind to the Rust core (see <a href="#bindings-and-layout">Bindings and layout</a>).</li>
 <li><strong>Java stays pure Java</strong>, for ArcadeDB and the native image. Java as a binding over Rust is not decided (see <a href="#questions-for-the-owner">Questions for the owner</a>).</li>
 </ol>
@@ -2169,7 +2169,7 @@
 </ul>
 <p>Rejected: <code>RwLock&lt;Arc&lt;View&gt;&gt;</code> (a writer waits for readers, which breaks "a search never waits for a batch"), and a copy of the Java object graph with hazard pointers (more unsafe code for no gain here).</p>
 <h2 id="batch-and-apply-semantics-identical-to-java">Batch and apply semantics, identical to Java<a class="headerlink" href="#batch-and-apply-semantics-identical-to-java" title="Permanent link">&para;</a></h2>
-<p>The contract is <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a> items 6 and 7, and <a href="../DESIGN/#batches">DESIGN.md</a>. In Rust:</p>
+<p>The contract is <a href="../HOST-CONTRACT/">HOST-CONTRACT.md</a> items 6 and 7, and <a href="../DESIGN/#batches">DESIGN.md</a>. In Rust:</p>
 <ul>
 <li><code>apply(batch)</code> takes the write lock once, applies the adds, then the deletes, takes one version per add and per delete of a live id from one counter (a delete of an absent id takes none, as in Java), and publishes one view with one swap. A search that started earlier answers from its view; one that starts later sees the adds and not the deleted ids.</li>
 <li>Applying the same batch again changes nothing visible (idempotent): a delete of an absent id is a no-op, and an add of an id with the same vector replaces it by an equal row.</li>
@@ -2339,7 +2339,7 @@
 <tbody>
 <tr>
 <td><code>spec/</code></td>
-<td>the format, contract and design pages (today <code>docs/SEGMENT-FORMAT.md</code>, <code>PROVIDER-CONTRACT.md</code>, <code>DESIGN.md</code>, <code>ID-EPOCH-AND-REPLAY.md</code>)</td>
+<td>the format, contract and design pages (today <code>docs/SEGMENT-FORMAT.md</code>, <code>HOST-CONTRACT.md</code>, <code>DESIGN.md</code>, <code>ID-EPOCH-AND-REPLAY.md</code>)</td>
 </tr>
 <tr>
 <td><code>conformance/</code></td>

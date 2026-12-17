@@ -12,7 +12,7 @@
         <meta name="author" content="HumemAI">
       
       
-        <link rel="canonical" href="https://docs.humem.ai/tiervec/dev/PROVIDER-CONTRACT/">
+        <link rel="canonical" href="https://docs.humem.ai/tiervec/dev/HOST-CONTRACT/">
       
       
         <link rel="prev" href="../API/">
@@ -2047,7 +2047,38 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>This page states what a database (the host) must provide to embed tiervec, and what tiervec guarantees in return. It is written for an engine developer who reviews the contract before writing an adapter. The word provider appears in the file name: tiervec is the provider of a vector index, and the host is the database that calls it. The code is the Rust crate in <code>rust/</code>. The Java implementation that first defined this contract was removed on 2026-12-17 (its last state is the branch <code>java-final</code>).</p>
+<p>This page states what a database (the host) must provide to embed tiervec, and what tiervec guarantees in return. It is written for an engine developer who reviews the contract before writing an adapter. The code is the Rust crate in <code>rust/</code>. The Java implementation that first defined this contract was removed on 2026-12-17 (its last state is the branch <code>java-final</code>).</p>
+<p>Terms used here and in the rest of the docs:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>core</td>
+<td>the tiervec library itself (the Rust crate in <code>rust/</code>): index logic and kernels</td>
+</tr>
+<tr>
+<td>host</td>
+<td>the database tiervec runs inside, such as SQLite, HumemDB or ArcadeDB</td>
+</tr>
+<tr>
+<td>host contract</td>
+<td>this page: what the host provides and what the core guarantees</td>
+</tr>
+<tr>
+<td>adapter</td>
+<td>the code, one per host, that implements this contract; it ships in the host's own form (a SQLite extension, a PostgreSQL index access method, a DuckDB extension, an ArcadeDB index type)</td>
+</tr>
+<tr>
+<td>binding</td>
+<td>a language wrapper of the core for direct use without a database (Python, Node, the C interface)</td>
+</tr>
+</tbody>
+</table>
 <p>The library is experimental. It is wired into SQLite through the adapter in <code>rust/src/sqlite.rs</code> (<a href="https://github.com/humemai/tiervec/issues/576">#576</a>), and not yet into HumemDB or ArcadeDB. Most lines below describe where the library is going, not where it is. Every line carries a mark, so a reader can tell a promise from a plan. Nothing here is a measurement.</p>
 <p>Two companion pages go deeper where a topic is large: <a href="../ID-EPOCH-AND-REPLAY/">ID-EPOCH-AND-REPLAY.md</a> for ids, epochs, and recovery after a crash, and <a href="../DESIGN/">DESIGN.md</a> for what the code does today.</p>
 <h2 id="purpose-and-non-goals">Purpose and non-goals<a class="headerlink" href="#purpose-and-non-goals" title="Permanent link">&para;</a></h2>

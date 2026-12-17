@@ -1086,7 +1086,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../PROVIDER-CONTRACT/" class="md-nav__link">
+      <a href="../HOST-CONTRACT/" class="md-nav__link">
         
   
   
@@ -1849,7 +1849,7 @@
 <div class="hm-banner">
 <p><strong>Experimental.</strong> The API is not stable and nothing here is wired into a database engine yet. <a href="../API/#stability-policy-for-0x">What may change</a>.</p>
 </div>
-<p>This page specifies how a host numbers the vectors it gives to tiervec, how it tells the library that the numbering changed, and what the host and the library do after a restart. It belongs to the <a href="../PROVIDER-CONTRACT/">host contract</a> and answers the questions that page leaves open about ids and recovery.</p>
+<p>This page specifies how a host numbers the vectors it gives to tiervec, how it tells the library that the numbering changed, and what the host and the library do after a restart. It belongs to the <a href="../HOST-CONTRACT/">host contract</a> and answers the questions that page leaves open about ids and recovery.</p>
 <p>Status: specification, partly built. A piece is built only when it is marked <code>exists today</code> and names the test that shows it; everything else is <code>planned</code>. The tracking issues are <a href="https://github.com/humemai/tiervec/issues/7">#7</a> (epoch, snapshot rebuild, replay) and <a href="https://github.com/humemai/tiervec/issues/9">#9</a> (the manifest that stores the epoch). Nothing here is a measurement.</p>
 <h2 id="why-it-exists">Why it exists<a class="headerlink" href="#why-it-exists" title="Permanent link">&para;</a></h2>
 <p>The library keys every vector by an opaque <code>long</code> id that the host supplies. A host can renumber its ids (for example when it compacts its own storage), can reuse them, and can replay writes after a crash. A persisted segment that does not know which numbering its ids belong to can, after a restart, return the wrong vector for an id, and nobody notices. Without a replay protocol, every host invents its own recovery and gets the edge cases differently wrong.</p>

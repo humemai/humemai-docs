@@ -18,7 +18,7 @@
         <link rel="prev" href="../RUST-WRITE-PATH-DESIGN/">
       
       
-        <link rel="next" href="../PROVIDER-CONTRACT/">
+        <link rel="next" href="../HOST-CONTRACT/">
       
       
         
@@ -1020,7 +1020,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../PROVIDER-CONTRACT/" class="md-nav__link">
+      <a href="../HOST-CONTRACT/" class="md-nav__link">
         
   
   
@@ -1720,7 +1720,7 @@
 <p>This page says what a host may depend on and what may change. The crate is <code>tiervec</code> (<code>rust/Cargo.toml</code>), the Python and Node packages wrap it (<code>rust/py</code>, <code>rust/node</code>), and <code>rust/c</code> (the crate <code>tiervec-c</code>) exports a C interface over it. The page describes the Rust crate. The first releases (<code>0.1.x</code>) were a Java library, removed on 2026-12-17 (last state: branch <code>java-final</code>); their classes are not described here.</p>
 <p>Everything the crate exports is re-exported from the crate root (<code>rust/src/lib.rs</code>); the modules themselves are private. The <code>sqlite</code> feature adds the SQLite adapter.</p>
 <h2 id="supported-items">Supported items<a class="headerlink" href="#supported-items" title="Permanent link">&para;</a></h2>
-<p>The supported surface is these items, their public members, and the behavior that <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a> marks <code>exists today</code>.</p>
+<p>The supported surface is these items, their public members, and the behavior that <a href="../HOST-CONTRACT/">HOST-CONTRACT.md</a> marks <code>exists today</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1835,7 +1835,7 @@
 <ul>
 <li>A breaking change to the supported surface needs a new minor version, and a line in <code>CHANGELOG.md</code> that says what to change.</li>
 <li>A patch release never makes a breaking change to the supported surface.</li>
-<li>Breaking means: a supported item or member is removed, renamed or moved; a signature or a return type changes; a public field is added to a struct that callers build field by field; an enum variant is removed; or behavior changes against a guarantee that <a href="../PROVIDER-CONTRACT/">PROVIDER-CONTRACT.md</a> marks <code>exists today</code>. Callers build <code>Config</code> and <code>GraphParams</code> from <code>defaults()</code>, so a new field with a default is not breaking.</li>
+<li>Breaking means: a supported item or member is removed, renamed or moved; a signature or a return type changes; a public field is added to a struct that callers build field by field; an enum variant is removed; or behavior changes against a guarantee that <a href="../HOST-CONTRACT/">HOST-CONTRACT.md</a> marks <code>exists today</code>. Callers build <code>Config</code> and <code>GraphParams</code> from <code>defaults()</code>, so a new field with a default is not breaking.</li>
 <li>Not breaking: a new item, a new method, or a new variant of an enum that callers do not match exhaustively. A new variant is listed in the changelog.</li>
 <li>A guarantee marked <code>partly</code> or <code>planned</code> in the contract can change in any minor release.</li>
 <li>The members that are not in the table above can change in any release.</li>
@@ -1895,7 +1895,7 @@
         
         
           
-          <a href="../PROVIDER-CONTRACT/" class="md-footer__link md-footer__link--next" aria-label="Next: Host contract">
+          <a href="../HOST-CONTRACT/" class="md-footer__link md-footer__link--next" aria-label="Next: Host contract">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
