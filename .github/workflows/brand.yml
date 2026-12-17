@@ -1,7 +1,7 @@
-# The only CI in this repository. brand/ is the HumemAI design system, vendored
-# byte for byte; verify.sh fails when a file in it was edited by hand or the copy
-# is partial. The bots that write the project folders never touch brand/, so
-# their pushes do not start this.
+# The CI for brand/. It runs beside workflows.yml, which checks .github/.
+# brand/ is the HumemAI design system, vendored byte for byte; verify.sh fails
+# when a file in it was edited by hand or the copy is partial. The bots that
+# write the project folders never touch brand/, so their pushes do not start this.
 name: Brand copy
 
 on:
