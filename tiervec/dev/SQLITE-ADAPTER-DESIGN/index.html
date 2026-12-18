@@ -1099,6 +1099,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#6-precision-of-the-host-column-692" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Precision of the host column (#692)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1723,6 +1734,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#6-precision-of-the-host-column-692" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Precision of the host column (#692)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2018,6 +2040,11 @@
 <td>exists (#577), keep</td>
 </tr>
 <tr>
+<td>Host column in fp16 (<code>sqlite_host_fp16.rs</code>)</td>
+<td><code>create_over_as</code> with <code>HostPrecision::F16</code>: hits and score bits equal those of an fp32 index over the widened values (plain, <code>sq8Only</code>, three metrics, tail, updates, deletes, merge); the precision is stored and checked on reopen; wrong lengths and non-finite values; section 6</td>
+<td>exists (#692)</td>
+</tr>
+<tr>
 <td>Cold start and WAL growth</td>
 <td>time and bytes of the first search after reopen; WAL size after a merge. Measured on the Tower queue, not on the laptop</td>
 <td>4</td>
@@ -2034,6 +2061,15 @@
 <li><strong>ArcadeDB adapter</strong> from the same rules (<a href="https://github.com/humemai/tiervec/issues/499">#499</a>, second half): the host's transaction is the unit, shadow storage is the host's, the core is unchanged.</li>
 </ol>
 <p>A later change to the core that adds mutable in-memory state (a delete bitmap kept across calls, a built-in tail copy) must be added to this page under "Rollback reaches the core's memory" first.</p>
+<h2 id="6-precision-of-the-host-column-692">6. Precision of the host column (<a href="https://github.com/humemai/tiervec/issues/692">#692</a>)<a class="headerlink" href="#6-precision-of-the-host-column-692" title="Permanent link">&para;</a></h2>
+<p><code>create_over</code> reads each vector from the host column as little-endian fp32. <code>create_over_as(.., HostPrecision::F16, ..)</code> reads it as little-endian IEEE 754 binary16 (<code>2 * dim</code> bytes), so the host stores half the bytes. This is the precision of the host's own column. It is not <code>graph.fp16</code> (<a href="../DESIGN/">DESIGN.md</a>, <a href="../SEGMENT-FORMAT/#the-fp16-copy">SEGMENT-FORMAT.md</a>), which is tiervec's fp16 copy inside a segment and which an index over a host column refuses, because it keeps no vector of its own.</p>
+<ul>
+<li><strong>Declared, stored, checked.</strong> The precision is an argument at creation and a nullable manifest column <code>host_prec</code> (<code>NULL</code> is fp32). <code>open</code> reads it, so a connection needs no argument; <code>open_as(.., precision)</code> returns <code>Error::Mismatch</code> when the index holds another one; <code>host_precision()</code> reports it. It is never guessed from the length of a blob, and a blob of the wrong length for the declared precision is refused as before (<code>Corrupt</code> in a seal or a tail scan, a missing candidate in a rescore, a refused merge plan). A manifest from before the column opens as fp32. The precision is not in <code>Config</code> and not in the fingerprint, so the fingerprint of every index is what it was.</li>
+<li><strong>Where the column is read.</strong> The tail of a search, the rescore (<code>HostRows</code>), the tail of a seal, and the live rows of a merge with its unreadable-row check. Each widens through one function, with the <code>widen_f16</code> kernel of <code>quantkernel</code> (F16C, NEON, or portable). Widening is exact, and everything after it is the code of the fp32 path, so the hits and score bits equal those of an index over the same values as fp32. <code>graph.sq8Only</code> reads the column in the tail, seals, and merges only, and needs nothing else. The triggers test the column for NULL, and the plan hashes are over the raw bytes, so both are independent of the precision.</li>
+<li><strong>Values that fp16 cannot hold.</strong> The host writes the blob. A read applies the rules that fp32 has: no check of a stored NaN or infinity (an fp32 column is not checked either), and an all-zero vector is as for fp32. <code>encode_fp16(&amp;[f32])</code> makes a blob and refuses a component that is NaN, infinite, or too large (65,520 or more, which would round to an infinity), so a host that uses it never writes an infinity; a component too small for fp16 rounds to a subnormal or zero.</li>
+<li><strong>What is not claimed.</strong> Recall and speed of a host column in fp16 are not measured here. S34 judged tiervec's own fp16 copy at 100,000 rows (see S34 in <a href="../SCREEN-IDEAS/">SCREEN-IDEAS.md</a>); the host column's fp16 values are the same rounding, and the tests show equality with the widened fp32 values, but a result at scale needs its own measurement.</li>
+<li><strong>Bindings.</strong> The C interface, Python, and Node do not expose <code>create_over</code>, so they have no change.</li>
+</ul>
 
 
 
