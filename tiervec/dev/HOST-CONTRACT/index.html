@@ -2277,7 +2277,7 @@
 <td><code>verify()</code></td>
 <td>Calls it from the host's own integrity check.</td>
 <td>Returns a list of problems and never fails for a damaged file.</td>
-<td><code>missing</code>: the Java implementation had it. <code>Segment::load</code> and <code>TieredIndex::open</code> check every section CRC and return <code>Error::Corrupt</code></td>
+<td><code>partly</code>: <code>TieredIndex::verify()</code> returns one line for each damaged mapped vector section (the check that <code>open</code> no longer makes, <a href="https://github.com/humemai/tiervec/issues/716">#716</a>) and never fails; <code>Segment::load</code> and <code>TieredIndex::open</code> check every other section CRC and return <code>Error::Corrupt</code>. A directory-wide check of every generation (the Java <code>verify(Path)</code>) is <code>missing</code></td>
 </tr>
 <tr>
 <td><code>on_renumber(new_epoch)</code></td>
@@ -2347,7 +2347,7 @@
 <li>Open: the host opens after its own recovery has finished, so the records and ids it exposes are final. The result is a tier that is ready.</li>
 <li>Readiness: a cold index is built from the record source by <code>open_records</code>, on the calling thread. A build on the host executor under a host permit is <code>missing</code> (see the operations table).</li>
 <li>Rebuild from records: always available, and always correct, because the vectors in the host's records are the truth. It is the answer to every integrity failure.</li>
-<li>Checkpoint and close: as in the operations table. Drop, clear, and verify are <code>missing</code> for a directory tier.</li>
+<li>Checkpoint and close: as in the operations table. Drop and clear are <code>missing</code> for a directory tier; verify is <code>partly</code> (mapped vectors only).</li>
 <li>Files: a host may keep the library's files outside its own storage. The library never registers a file with the host's storage manager, writes only inside the directory it is given, and treats a restored or replicated copy that has no files as a cold index. <code>planned</code> (<a href="https://github.com/humemai/tiervec/issues/9">#9</a>).</li>
 <li>Persistence: the format is in <a href="../SEGMENT-FORMAT/">SEGMENT-FORMAT.md</a>. A tier is written by <code>TieredIndex::checkpoint</code> and read by <code>TieredIndex::open</code>, with the rows that deletes and replaces have hidden and the rows of its tail (<code>Capability::PersistedTail</code>).</li>
 </ul>
@@ -2518,7 +2518,7 @@
 <td><code>partly</code></td>
 <td><code>TieredIndex::checkpoint</code>, <code>TieredIndex::open</code>, <code>Segment::write</code>, <code>Segment::load</code></td>
 <td><code>tests/crash.rs</code>, <code>tests/model.rs</code>, <code>tests/conformance.rs</code></td>
-<td><code>flush</code>, <code>drop</code>, <code>clear</code>, <code>verify</code> and <code>open_async</code> are <code>missing</code></td>
+<td><code>flush</code>, <code>drop</code>, <code>clear</code> and <code>open_async</code> are <code>missing</code>; <code>verify</code> is <code>partly</code></td>
 </tr>
 <tr>
 <td>Corruption and crash tests</td>
