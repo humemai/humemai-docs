@@ -2106,7 +2106,7 @@
 <li><code>CALL</code> of any procedure other than the two search procedures below</li>
 <li><code>SHOW INDEXES</code> and <code>SHOW CONSTRAINTS</code></li>
 </ul>
-<p>A statement that is wrong, and not only unsupported, raises <code>ProgrammingError</code>, for example a syntax error or a missing parameter.</p>
+<p>A statement that is wrong, and not only unsupported, raises <code>ProgrammingError</code>, for example a syntax error or a missing parameter. A relationship needs a dash on both sides, as in Neo4j: <code>(a)&gt;(b)</code>, <code>(a)-&gt;(b)</code>, <code>(a)-(b)</code> and <code>(a)-[r]&gt;(b)</code> are syntax errors that name the place of the missing dash (#679).</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>    <span class="n">conn</span><span class="o">.</span><span class="n">cypher</span><span class="p">(</span><span class="s2">"MATCH (p:person) WHERE p.id = $id RETURN p.name"</span><span class="p">)</span>
 <a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="k">except</span> <span class="n">humemdb</span><span class="o">.</span><span class="n">ProgrammingError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
