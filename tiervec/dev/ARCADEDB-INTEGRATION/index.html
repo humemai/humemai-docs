@@ -1958,7 +1958,7 @@
 <ul>
 <li>One native call per index operation (a search, an insert batch, a merge), never one per distance: a native call costs about as much as one distance.</li>
 <li>The C interface today has handles for the flat index (<code>tv_flat_*</code>), the IVF index (<code>tv_ivf_*</code>) and the tiered index (<code>tv_tier_*</code>), status codes, and a last-error call (<code>tv_last_error</code>). Panics are caught at the boundary. It does not yet have the entry points that the split above needs (build from a batch of vectors, hand back codes and links, search on codes, rescore a candidate batch): they are part of the prototype.</li>
-<li>ArcadeDB compiles for Java 21, where FFM is a preview. FFM is final from JDK 22, so the bridge is JNI unless ArcadeDB moves to JDK 25. GraalVM Native Image supports FFM downcalls by default from GraalVM 25 on Linux, Windows x64, and macOS and Linux AArch64.</li>
+<li>The bridge is FFM only, with no JNI (<a href="https://github.com/humemai/tiervec/issues/649">#649</a>). FFM is final from JDK 22, and ArcadeDB compiles for Java 21, so the tiervec index is optional: it needs Java 22 or newer, and ArcadeDB on Java 21 keeps its own vector index. ArcadeDB's Docker images already run Java 25, and a Java 25 minimum is tracked in <a href="https://github.com/ArcadeData/arcadedb/issues/4537">ArcadeData/arcadedb#4537</a>. GraalVM Native Image supports FFM downcalls by default from GraalVM 25 on Linux, Windows x64, and macOS and Linux AArch64.</li>
 </ul>
 <h2 id="packaging">Packaging<a class="headerlink" href="#packaging" title="Permanent link">&para;</a></h2>
 <p>One JAR carries a native library per platform, as sqlite-jdbc and zstd-jni do. The platforms are the seven that <code>release-bindings.yml</code> already builds for the Python and Node packages: Linux x86-64 and aarch64 (glibc and musl), macOS arm64 and x86-64, and Windows x64. The C library joins that build matrix. The JVM loads the library for its platform at start, and the native-image build links it beside the binary.</p>
@@ -2042,7 +2042,6 @@
 <p>Before any API is fixed:</p>
 <ol>
 <li>The cost of one FFM downcall per search and per rerank batch, on HotSpot and on native image, against the search time at 1M rows, so the call boundary is sized.</li>
-<li>The same for JNI on Java 21.</li>
 <li>Build and merge throughput through the boundary, on one host.</li>
 </ol>
 <h2 id="what-stays-true-from-the-earlier-reading-of-arcadedb">What stays true from the earlier reading of ArcadeDB<a class="headerlink" href="#what-stays-true-from-the-earlier-reading-of-arcadedb" title="Permanent link">&para;</a></h2>
