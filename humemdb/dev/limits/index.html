@@ -1063,7 +1063,7 @@
 </table>
 </li>
 <li>
-<p>DuckDB's <code>ANTI JOIN</code>, <code>SEMI JOIN</code>, <code>ASOF JOIN</code>, and <code>POSITIONAL JOIN</code> are not supported, and they can return wrong rows without an error: SQLite reads <code>trade ANTI JOIN price</code> as a plain join of a table named <code>anti</code> (<a href="https://github.com/humemai/humemdb/issues/696">#696</a>). Write <code>NOT EXISTS</code>, <code>EXISTS</code>, the <a href="../data-models/#time-series">as-of subquery</a>, or a join on <code>row_number()</code>.</p>
+<p>DuckDB's <code>ANTI JOIN</code>, <code>SEMI JOIN</code>, <code>ASOF JOIN</code>, and <code>POSITIONAL JOIN</code> are not supported. Release 0.4.0 can return wrong rows for them without an error, and later releases refuse them with an error that names the form to write: SQLite reads <code>trade ANTI JOIN price</code> as a plain join of a table named <code>anti</code> (<a href="https://github.com/humemai/humemdb/issues/696">#696</a>). Write <code>NOT EXISTS</code>, <code>EXISTS</code>, the <a href="../data-models/#time-series">as-of subquery</a>, or a join on <code>row_number()</code>.</p>
 </li>
 </ul>
 <h2 id="cypher">Cypher<a class="headerlink" href="#cypher" title="Permanent link">&para;</a></h2>
