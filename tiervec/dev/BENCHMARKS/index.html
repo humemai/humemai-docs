@@ -3832,9 +3832,13 @@
 <p>The runner is a shared machine of 4 vCPU and 16 GB, so the budget that a run gives the library is not the posted one: 10 GiB at 768 dimensions (the posted 48 GiB cannot be given), and at 1,536 dimensions 4.8 GiB, the budget of the plan scaled to 1,000,000 rows, so that the library takes the layout of the large size at that size (SQ8 codes in memory, fp32 vectors mapped from disk). The same 4.8 GiB is given at 100,000 rows: a budget scaled to the rows (0.48 GiB) is too small for the library to merge two segments of 100,000 rows, and the load never settled in the first run of the workflow (the <code>LAYOUT</code> line of a job says which layout the library chose). At 100,000 rows and 1,536 dimensions the library then keeps fp32 on the heap (as it does at 1,000,000 rows with the default 48 GiB), and the check <code>bytesHeldOverExpected</code>, which is written for the layout of the large size, is shown there as not judged (31 checks judged); it is judged at 1,000,000 rows. The JVM maximum heap is the budget, and the whole job runs in a control group with a memory limit of the budget plus 3 GiB and no swap. The data is downloaded from the host of the manifest and checked (size, sha256, md5) before the run; the same base prefix of 1,000,000 rows serves both sizes, with the published answers of the size. A run that finds less free disk than it needs stops with a message before it downloads.</p>
 <p>What a run shows: a wrong answer, a lost or resurrected row, a rebuild or changed answers after a restart, a recall below its bar, a memory limit that the layout does not keep, a kill that the library does not survive. The recall is not the same number twice (merges run in the background and the segment layout varies), so a runner verdict is one pass or fail, not a figure to compare to the mini's. The verdict of the release is still the three runs on the mini with the posted bars, and the sizes of 3,000,000 rows and above stay there.</p>
 <h2 id="the-small-memory-gates">The small-memory gates<a class="headerlink" href="#the-small-memory-gates" title="Permanent link">&para;</a></h2>
-<p><code>SmallMemoryGate</code> runs the gates of <a href="https://github.com/humemai/tiervec/issues/331">issue #331</a>: thousands of small collections on one machine, one <code>TieredIndex</code> per collection, one <code>HostEnv</code> for all, the library's defaults, and no call of <code>sealNow</code>. The pass values are in <a href="https://github.com/humemai/tiervec/blob/main/results/331/bars.properties"><code>results/331/bars.properties</code></a>, the bars of the issue as confirmed on 2026-12-02. A change to a bar is posted on the issue before the run it applies to, and is made in that file with it.</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(the command ran the Java harness at java-final; it is not on main)
+<p><code>small_gate</code> (<code>rust/examples/small_gate.rs</code>) runs the gates of <a href="https://github.com/humemai/tiervec/issues/331">issue #331</a>: thousands of small collections on one machine, one <code>TieredIndex</code> per collection, one <code>HostEnv</code> for all, the library's defaults, and no call of <code>sealNow</code>. The pass values are in <a href="https://github.com/humemai/tiervec/blob/main/results/331/bars.properties"><code>results/331/bars.properties</code></a>, the bars of the issue as confirmed on 2026-12-02. A change to a bar is posted on the issue before the run it applies to, and is made in that file with it.</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>cargo build --release --locked --example small_gate
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>small_gate gate --dim 768 --scale 100 --dir EMPTY_DIR --drop-cache 'sync; uv run --no-project python -I research/331-small-memory-gates/kits/20261218/dropcache.py EMPTY_DIR'
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>small_gate gate --smoke --dim 128 --dir EMPTY_DIR
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>uv run --no-project python -I research/331-small-memory-gates/score.py results/331/bars.properties EMPTY_DIR
 </code></pre></div>
+<p>The program is the Rust port of the Java <code>SmallMemoryGate</code> (removed with the Java build, <a href="https://github.com/humemai/tiervec/issues/651">#651</a>; <code>git show a178fa60^:java/src/bench/java/ai/humem/tiervec/SmallMemoryGate.java</code>): the same eleven gates, the same check names, the same bars file. It shares its output, host, random-number, and file-reading code with <code>scale_gate</code> (<code>rust/examples/gate_common/mod.rs</code>). It prints one line per check as it is made (<code>GATE gate=G check=NAME value=V op=&lt;= bar=B status=PASS|FAIL|NOT-MEASURED|NOT-RUN|REPORTED</code>), and exits 0 when every check passed, 1 when one failed, 2 for a wrong option, 3 when nothing failed but a check was not measured or a gate was not run, 4 when the program itself failed. A gate that cannot run says so and is never counted as passed. <code>research/331-small-memory-gates/score.py</code> reads the bars from <code>bars.properties</code>, works the bar of every check out again from the run's own shape (dimension, collections of each size, the sum of <code>bytes_held()</code>), compares it with the program's row and the status with the value, and checks that every check the run had to make is there.</p>
 <table>
 <thead>
 <tr>
@@ -3849,7 +3853,7 @@
 </tr>
 <tr>
 <td><code>--scale</code></td>
-<td>The mix of the issue in steps of 100 collections: 80 of 20 rows, 15 of 200, 4 of 2,000, and 1 of 20,000. <code>10</code> is the 1,000-collection rehearsal, <code>100</code> the 10,000 of the gate</td>
+<td>The mix of the issue in steps of 100 collections: 80 of 20 rows, 15 of 200, 4.5 of 2,000, and 0.5 of 20,000, so the scale must be even. <code>10</code> is the 1,000-collection rehearsal (800, 150, 45, 5), <code>100</code> the 10,000 of the gate (8,000, 1,500, 450, 50: 2.36 million rows, 7.25 GB raw at 768). The Java program built 4 and 1 per step, 400 of 2,000 rows and 100 of 20,000 (3.26 million rows), which is not the mix of the issue</td>
 </tr>
 <tr>
 <td><code>--smoke</code></td>
@@ -3868,8 +3872,8 @@
 <td><code>true</code> (default): the host has a timer. <code>false</code>: it has none, and the library asks for <code>maintain()</code> calls instead</td>
 </tr>
 <tr>
-<td><code>--report-only</code></td>
-<td>The exit code is 0 when every measured gate ran, whether or not a bar was met, so that a run that is expected to miss a bar is a result and not a failure</td>
+<td><code>--repo</code></td>
+<td>The repository root that the posted bars file is read from (default <code>.</code>)</td>
 </tr>
 <tr>
 <td><code>--mixed-seconds</code></td>
@@ -3885,7 +3889,7 @@
 </tr>
 <tr>
 <td><code>--bars</code>, <code>--threads</code>, <code>--memory-budget-gb</code>, <code>--host-label</code></td>
-<td>The bars file (default: the posted one), the threads of the host's executor (4), the memory budget given to the library in GiB (48), and a label for the result</td>
+<td>The bars file (default: the posted one under <code>--repo</code>), the threads of the host's executor (4), the memory budget given to the library in GiB (48), and a label for the result</td>
 </tr>
 </tbody>
 </table>
@@ -3900,7 +3904,7 @@
 <tbody>
 <tr>
 <td>1 closed</td>
-<td>The heap that one more closed collection leaves (the slope over the second half of the build, after a full collection), and the open file descriptors below the directory</td>
+<td>The heap that one more closed collection leaves (the slope over the second half of the build), and the open file descriptors below the directory</td>
 </tr>
 <tr>
 <td>2 empty</td>
@@ -3940,18 +3944,20 @@
 </tr>
 <tr>
 <td>11 crash safety</td>
-<td><code>--crash-collections</code> collections (every fifth of 1,500 rows, the others of 50) are built and checkpointed, then <code>--kills</code> times: a child JVM runs random writes (10 adds and the deletes of the ids i with i % 5 == 2, as one batch), checkpoints, <code>sealNow</code> on the large ones, unloads, and opens across them, and appends <code>collection high delHigh</code> to a ledger after each batch checkpoint that returned (the checkpoints of unloads do not advance it, so the check is against the last state that the ledger acknowledges). After the parent kills it with SIGKILL after 0.3 to 2.5 s, every collection is opened with no rebuild source and no manual step, and a sample of the ledger's live ids has to be found and a sample of its deleted ids must not be returned. Power loss is not covered</td>
+<td><code>--crash-collections</code> collections (every fifth of 1,500 rows, the others of 50) are built and checkpointed, then <code>--kills</code> times: a child process runs random writes (10 adds and the deletes of the ids i with i % 5 == 2, as one batch), checkpoints, <code>sealNow</code> on the large ones, unloads, and opens across them, and appends <code>collection high delHigh</code> to a ledger after each batch checkpoint that returned (the checkpoints of unloads do not advance it, so the check is against the last state that the ledger acknowledges). After the parent kills it with SIGKILL after 0.3 to 2.5 s, every collection is opened with no rebuild source and no manual step, and a sample of the ledger's live ids has to be found and a sample of its deleted ids must not be returned. Power loss is not covered</td>
 </tr>
 </tbody>
 </table>
-<p>The exit code is 3 when nothing failed but a gate was not run (<code>--no-mixed</code>, <code>--no-crash</code>), 1 when a bar was missed, 2 for a wrong option. The result is <code>result.txt</code> and <code>gates.tsv</code> (<code>gate</code>, <code>check</code>, <code>value</code>, <code>op</code>, <code>bar</code>, <code>status</code>) in <code>--dir</code>.</p>
+<p>The result is <code>result.txt</code> and <code>gates.tsv</code> (<code>gate</code>, <code>check</code>, <code>value</code>, <code>op</code>, <code>bar</code>, <code>status</code>, <code>note</code>) in <code>--dir</code>; the status is <code>PASS</code>, <code>FAIL</code>, <code>NOT-MEASURED</code> (no cache-drop command, no <code>/proc</code>), <code>NOT-RUN</code> (<code>--no-mixed</code>, <code>--no-crash</code>), or <code>REPORTED</code> (a figure without a bar: the delete and unload p99 of gate 8).</p>
+<p>What "heap" is. The Java program read the live heap after full collections. This program installs a counting global allocator and reads the bytes that the process has asked of it and not yet freed: the arrays of the segments, the tails, the tasks, everything the library owns on the heap, exact to the byte, after the background tasks have settled. Files that the library maps into memory are not on the heap and are not counted (a mapped segment's vectors are no heap in the Java build either). What the allocator keeps from the system after a free is not counted; the peak of <code>RssAnon</code> plus <code>VmSwap</code> of gate 5 does count it. A tier that runs on a host has to be shared (<code>TieredIndex::shared</code>), or it cannot hand itself to the host's tasks and no seal ever runs; the program does that for every collection.</p>
 <p>What the program does not do yet, and what to read with its figures:</p>
 <ul>
-<li>The vectors are generated (clustered unit vectors, seeded), not real embeddings. The result lines say <code>data=generated</code>. Memory and latency depend on the rows and the dimension, not on the values; recall on clusters is easier than on real data.</li>
-<li>Each run is one run in one JVM, not three runs in fresh JVMs on the benchmark host's performance cores. A runner is a shared machine: its figures are a rehearsal.</li>
-<li>Heap is read after four calls of <code>System.gc()</code>; it is the live heap, not the footprint of the process.</li>
+<li>The vectors are generated (clustered unit vectors, seeded), not real embeddings. The result lines say <code>data=generated</code>. Memory and latency depend on the rows and the dimension, not on the values; recall on clusters is easier than on real data. The stream of random numbers is not the JVM's (<code>SplittableRandom.nextGaussian</code> is not ported), so the rows are the same construction as the Java rows, not the same numbers.</li>
+<li>The mix is the one of the issue (450 collections of 2,000 rows and 50 of 20,000). The Java program built 400 and 100, so its figures at 10,000 collections are for 3.26 million rows, not 2.36 million.</li>
+<li>Each run is one run of one process. The gate asks for three runs per dimension; the kit <a href="https://github.com/humemai/tiervec/tree/main/research/331-small-memory-gates/kits/20261218"><code>research/331-small-memory-gates/kits/20261218</code></a> has one claim for each, and says in its README how a loaded host affects each gate.</li>
+<li>The unload of gates 6 and 7 times <code>checkpoint</code> and <code>close</code>; the release of the memory when the tier is dropped afterwards is not timed, as the garbage collection after <code>close</code> was not in Java.</li>
 </ul>
-<p>The workflow <code>small-memory-gates.yml</code> runs the self-check and a smoke on every pull request that changes the program, its bars, or the workflow (about 3 minutes), and the rehearsal at 768 and 1,536 dimensions when it is started by hand (<code>workflow_dispatch</code>, inputs <code>scale</code> and <code>dims</code>). The rehearsal ends green when every gate was measured; its figures are the artifact and the job summary.</p>
+<p>The tests of the example (<code>cargo test --release --locked</code>, which CI runs) check the mix of the issue, the percentile and the ledger, the counting allocator, and run every gate at the smoke size (11 collections, 2 s of mixed load, 2 kills): the correctness checks must pass, a timing or memory bar may fail on a shared runner. There is no rehearsal workflow yet; the kit in <a href="https://github.com/humemai/tiervec/tree/main/research/331-small-memory-gates/kits/20261218"><code>research/331-small-memory-gates/kits/20261218</code></a> is the run on the benchmark host.</p>
 <h2 id="memory-per-row">Memory per row<a class="headerlink" href="#memory-per-row" title="Permanent link">&para;</a></h2>
 <p>The program <code>MemoryPerRow</code> (<code>java/src/bench/java/ai/humem/tiervec/MemoryPerRow.java</code>) measures the memory that the library holds per row, in counts and bytes. It reads no clock, so a shared runner changes none of its figures (<a href="https://github.com/humemai/tiervec/issues/181">issue #181</a>, the memory half; <a href="https://github.com/humemai/tiervec/issues/164">issue #164</a>). The script <code>.github/scripts/memory-per-row.sh</code> runs it, and the workflow <code>memory-per-row.yml</code> runs the script.</p>
 <table>
