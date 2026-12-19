@@ -6,8 +6,8 @@ Current doc sets, each with a card on the landing page:
 
 - `mmdbbench/`
 - `audit-ready-memory/`
-- `humemdb/`: pre-alpha and unreleased. The version `dev` follows `main` of [humemai/humemdb](https://github.com/humemai/humemdb) and is the default; its pages are at `https://docs.humem.ai/humemdb/dev/<page>/`, and the card links https://docs.humem.ai/humemdb/dev/. The folders `0.1.0.dev0` to `0.1.0.dev4` (alias `latest`) are the docs of the earlier Python HumemDB, a different codebase, kept as published.
-- `tiervec/`: experimental. `latest` is the newest release and the default; `dev` follows `main` of [humemai/tiervec](https://github.com/humemai/tiervec) and has changes that are not released yet. Pages are at `https://docs.humem.ai/tiervec/latest/<page>/` or `.../dev/<page>/`, and the card links https://docs.humem.ai/tiervec/.
+- `humemdb/`: early releases, the API will change. `latest` is the newest release and the default; pages are at `https://docs.humem.ai/humemdb/latest/<page>/`, and the card links https://docs.humem.ai/humemdb/. The folders `0.1.0.dev0` to `0.1.0.dev4` are the docs of the earlier Python HumemDB, a different codebase, kept as published.
+- `tiervec/`: experimental. `latest` is the newest release and the default; pages are at `https://docs.humem.ai/tiervec/latest/<page>/`, and the card links https://docs.humem.ai/tiervec/.
 
 External cards (no folder here): "ArcadeDB" links the engine manual, https://docs.arcadedb.com/arcadedb/, and "ArcadeDB in Python" links the Python package's docs, https://docs.arcadedb.com/arcadedb-python/. The two names match the two research pages and the two software pages on humem.ai.
 
@@ -23,6 +23,7 @@ Versions published before the design system (up to arcadedb 26.9.1, humemdb 0.1.
 
 Each project's own repository builds its docs, and its deploy workflow pushes them here with mike under `<project>/<version>/` and an alias `latest`; the bot commits read "Deployed <sha> to <version> in <project>". The project folders are written by those workflows: do not edit or delete them by hand (the restyle script above is the one exception, for old versions). What is edited by hand is `index.html`, `README.md`, `favicon.ico`, `CNAME` and, through the design system, `brand/`.
 
+- Only released versions are published here: no project deploys a `dev` version of its `main` branch. The docs of unreleased changes are read in the project's repository.
 - A link to a doc page needs the version segment: `https://docs.humem.ai/<project>/latest/<page>/` works and `https://docs.humem.ai/<project>/<page>/` is a 404. Only the project root `https://docs.humem.ai/<project>/` redirects.
 - To add, remove, hide or show a project, change its landing card in `index.html` and the lists above in the same pull request: every folder is either listed with a card or named as unlisted. A new project's deploy workflow can be copied from `humemai/mmdbbench` and needs the `HUMEMAI_DOCS_TOKEN` secret.
 - The bots push to `main` at any time: pull with rebase before you push, and never force-push.
