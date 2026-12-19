@@ -1,10 +1,5 @@
 [
   {
-    "version": "dev",
-    "title": "dev (unreleased changes)",
-    "aliases": []
-  },
-  {
     "version": "0.4.1",
     "title": "0.4.1",
     "aliases": [
@@ -14,31 +9,6 @@
   {
     "version": "0.4.0",
     "title": "0.4.0",
-    "aliases": []
-  },
-  {
-    "version": "0.1.0.dev4",
-    "title": "0.1.0.dev4",
-    "aliases": []
-  },
-  {
-    "version": "0.1.0.dev3",
-    "title": "0.1.0.dev3",
-    "aliases": []
-  },
-  {
-    "version": "0.1.0.dev2",
-    "title": "0.1.0.dev2",
-    "aliases": []
-  },
-  {
-    "version": "0.1.0.dev1",
-    "title": "0.1.0.dev1",
-    "aliases": []
-  },
-  {
-    "version": "0.1.0.dev0",
-    "title": "0.1.0.dev0",
     "aliases": []
   }
 ]
