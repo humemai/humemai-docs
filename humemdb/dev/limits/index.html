@@ -1027,12 +1027,12 @@
 
 <h1 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h1>
 <div class="hm-banner">
-<p><strong>Early release.</strong> <code>0.4.0</code> is on PyPI (<code>uv add humemdb</code>), and the API will change.</p>
+<p><strong>Early release.</strong> <code>0.4.1</code> is on PyPI (<code>uv add humemdb</code>), and the API will change.</p>
 </div>
 <h2 id="status">Status<a class="headerlink" href="#status" title="Permanent link">&para;</a></h2>
 <ul>
 <li>HumemDB is an early release. The Python and Rust APIs are unstable and will change.</li>
-<li>The Python package is on PyPI as <code>humemdb</code> <code>0.4.0</code> (<a href="../install/">install</a>). There is no crate on crates.io: <a href="../install/#rust">build the Rust crates from source</a>.</li>
+<li>The Python package is on PyPI as <code>humemdb</code> <code>0.4.1</code> (<a href="../install/">install</a>). There is no crate on crates.io: <a href="../install/#rust">build the Rust crates from source</a>.</li>
 <li>Everything runs on SQLite. The DuckDB copy and the routing of reads to it exist only behind the <code>analytics</code> build feature, off by default and not in the published wheel, until the routing answers equal SQLite's (<a href="https://github.com/humemai/humemdb/issues/627">#627</a>, <a href="https://github.com/humemai/humemdb/issues/648">#648</a>) and the agent-memory scenario shows the routing pays for itself (<a href="https://github.com/humemai/humemdb/issues/651">#651</a>). tiervec is not built in.</li>
 </ul>
 <h2 id="sql">SQL<a class="headerlink" href="#sql" title="Permanent link">&para;</a></h2>
@@ -1063,7 +1063,7 @@
 </table>
 </li>
 <li>
-<p>DuckDB's <code>ANTI JOIN</code>, <code>SEMI JOIN</code>, <code>ASOF JOIN</code>, and <code>POSITIONAL JOIN</code> are not supported. Release 0.4.0 can return wrong rows for them without an error, and later releases refuse them with an error that names the form to write: SQLite reads <code>trade ANTI JOIN price</code> as a plain join of a table named <code>anti</code> (<a href="https://github.com/humemai/humemdb/issues/696">#696</a>). Write <code>NOT EXISTS</code>, <code>EXISTS</code>, the <a href="../data-models/#time-series">as-of subquery</a>, or a join on <code>row_number()</code>.</p>
+<p>DuckDB's <code>ANTI JOIN</code>, <code>SEMI JOIN</code>, <code>ASOF JOIN</code>, and <code>POSITIONAL JOIN</code> are not supported. Release 0.4.0 can return wrong rows for them without an error, and 0.4.1 and later refuse them with an error that names the form to write: SQLite reads <code>trade ANTI JOIN price</code> as a plain join of a table named <code>anti</code> (<a href="https://github.com/humemai/humemdb/issues/696">#696</a>). Write <code>NOT EXISTS</code>, <code>EXISTS</code>, the <a href="../data-models/#time-series">as-of subquery</a>, or a join on <code>row_number()</code>.</p>
 </li>
 </ul>
 <h2 id="cypher">Cypher<a class="headerlink" href="#cypher" title="Permanent link">&para;</a></h2>
