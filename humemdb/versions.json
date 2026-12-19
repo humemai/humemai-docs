@@ -1,10 +1,5 @@
 [
   {
-    "version": "dev",
-    "title": "dev (unreleased changes)",
-    "aliases": []
-  },
-  {
     "version": "0.4.1",
     "title": "0.4.1",
     "aliases": [
