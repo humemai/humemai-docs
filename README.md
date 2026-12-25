@@ -7,13 +7,14 @@ Current doc sets, each with a card on the landing page:
 - `mmdbbench/`
 - `audit-ready-memory/`
 - `humemdb/`: early releases, the API will change. `latest` is the newest release and the default; pages are at `https://docs.humem.ai/humemdb/latest/<page>/`, and the card links https://docs.humem.ai/humemdb/.
-- `tiervec/`: experimental. `latest` is the newest release and the default; pages are at `https://docs.humem.ai/tiervec/latest/<page>/`, and the card links https://docs.humem.ai/tiervec/.
 
 External cards (no folder here): "ArcadeDB" links the engine manual, https://docs.arcadedb.com/arcadedb/, and "ArcadeDB in Python" links the Python package's docs, https://docs.arcadedb.com/arcadedb-python/. The two names match the two research pages and the two software pages on humem.ai.
 
 Unlisted (no card, files kept so existing links and the package's own links keep working): `dbbench/`, the docs of MMDBBench under its old name (renamed 2026-11-07; its root `index.html` redirects to `/mmdbbench/`, the pages under `dbbench/latest/` stay as published).
 
 Retired and removed: `arcadedb/`, the docs of the old `arcadedb-embedded` package. Since 2026-10-29 every path under `docs.humem.ai/arcadedb` (root, `latest` and the version folders) answers with a 301 to https://docs.arcadedb.com/arcadedb-python/ through a Cloudflare Single Redirect rule on the humem.ai zone (302 for the first hours). The folder was deleted the same day because no path under it could be reached any more; it is in the git history before that commit.
+
+Also removed, on 2026-12-25: `tiervec/`, the docs of a project that is not developed any more. Its files are in the git history.
 
 The landing page (`index.html`) takes its colours, type, logo and favicon from the HumemAI design system, vendored into `brand/` from [humemai/design-system](https://github.com/humemai/design-system) (`brand/verify.sh` checks the copy). Each doc set's own theme is vendored in its source repo, under `docs/brand`.
 
