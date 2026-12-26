@@ -4,17 +4,16 @@ Shared documentation hub for published HumemAI project docs.
 
 Current doc sets, each with a card on the landing page:
 
-- `mmdbbench/`
 - `audit-ready-memory/`
 - `humemdb/`: early releases, the API will change. `latest` is the newest release and the default; pages are at `https://docs.humem.ai/humemdb/latest/<page>/`, and the card links https://docs.humem.ai/humemdb/.
 
 External cards (no folder here): "ArcadeDB" links the engine manual, https://docs.arcadedb.com/arcadedb/, and "ArcadeDB in Python" links the Python package's docs, https://docs.arcadedb.com/arcadedb-python/. The two names match the two research pages and the two software pages on humem.ai.
 
-Unlisted (no card, files kept so existing links and the package's own links keep working): `dbbench/`, the docs of MMDBBench under its old name (renamed 2026-11-07; its root `index.html` redirects to `/mmdbbench/`, the pages under `dbbench/latest/` stay as published).
-
 Retired and removed: `arcadedb/`, the docs of the old `arcadedb-embedded` package. Since 2026-10-29 every path under `docs.humem.ai/arcadedb` (root, `latest` and the version folders) answers with a 301 to https://docs.arcadedb.com/arcadedb-python/ through a Cloudflare Single Redirect rule on the humem.ai zone (302 for the first hours). The folder was deleted the same day because no path under it could be reached any more; it is in the git history before that commit.
 
 Also removed, on 2026-12-25: `tiervec/`, the docs of a project that is not developed any more. Its files are in the git history.
+
+Removed on 2026-12-26: `mmdbbench/`, and `dbbench/`, the same docs under the old name. MMDBBench has no docs site: its results are at https://humem.ai/research/mmdbbench and its documents are in [humemai/mmdbbench](https://github.com/humemai/mmdbbench). There are no redirects. The files are in the git history.
 
 The landing page (`index.html`) takes its colours, type, logo and favicon from the HumemAI design system, vendored into `brand/` from [humemai/design-system](https://github.com/humemai/design-system) (`brand/verify.sh` checks the copy). Each doc set's own theme is vendored in its source repo, under `docs/brand`.
 
@@ -26,6 +25,6 @@ Each project's own repository builds its docs, and its deploy workflow pushes th
 
 - Only released versions are published here: the deploy workflow of each project skips a version with `dev` in its name, and none deploys its `main` branch. The docs of unreleased changes are read in the project's repository.
 - A link to a doc page needs the version segment: `https://docs.humem.ai/<project>/latest/<page>/` works and `https://docs.humem.ai/<project>/<page>/` is a 404. Only the project root `https://docs.humem.ai/<project>/` redirects.
-- To add, remove, hide or show a project, change its landing card in `index.html` and the lists above in the same pull request: every folder is either listed with a card or named as unlisted. A new project's deploy workflow can be copied from `humemai/mmdbbench` and needs the `HUMEMAI_DOCS_TOKEN` secret.
+- To add, remove, hide or show a project, change its landing card in `index.html` and the lists above in the same pull request: every folder is either listed with a card or named as unlisted. A new project's deploy workflow can be copied from `humemai/humemdb` and needs the `HUMEMAI_DOCS_TOKEN` secret.
 - The bots push to `main` at any time: pull with rebase before you push, and never force-push.
 - The CI here has two workflows. `.github/workflows/brand.yml` (Brand copy) runs `brand/verify.sh` on a change to `brand/`, so a hand edit of the vendored copy fails. `.github/workflows/workflows.yml` (Workflows) runs on a change to `.github/`: it checks that every action is pinned to a full commit SHA, runs actionlint on every workflow, and parses `.github/dependabot.yml`. The bots that write the project folders touch neither path, so their pushes start neither workflow. Before you merge, open `index.html` in a browser at a wide desktop width and a phone width, in light and dark mode, and run `brand/verify.sh`.
